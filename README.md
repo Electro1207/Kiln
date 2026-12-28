@@ -1,23 +1,84 @@
 # Kiln
 
-Kiln is a free, MIT-licensed set of 242 animated React components that work in light and dark mode. It's built on React 19, Tailwind CSS v4, Motion (formerly Framer Motion) and lucide-react. Every component works from the keyboard, takes an `accessibilityFeatures` prop, and is smoke-tested in CI. There is no Pro tier and no paid component.
+Free, MIT-licensed React components that press, stretch and confirm like real things: 243 of them, for React 19, Tailwind CSS v4 and Motion, in TypeScript, light and dark.
 
-**[Gallery](https://usekiln.pages.dev)** · [What's new](https://usekiln.pages.dev/whats-new) · [npm](https://www.npmjs.com/package/@electro1207/kiln) · [shadcn registry](https://usekiln.pages.dev/r/registry.json) · [Guide for AI agents](https://github.com/Electro1207/Kiln/blob/main/src/kiln/CLAUDE.md)
+[![npm version](https://img.shields.io/npm/v/@electro1207/kiln)](https://www.npmjs.com/package/@electro1207/kiln) [![licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](https://github.com/Electro1207/Kiln/blob/main/LICENSE)
+
+**[Try every component in the live playground](https://usekiln.pages.dev)** · [Why Kiln](https://usekiln.pages.dev/why) · [What's new](https://usekiln.pages.dev/whats-new) · [npm](https://www.npmjs.com/package/@electro1207/kiln) · [shadcn registry](https://usekiln.pages.dev/r/registry.json) · [Guide for AI agents](https://github.com/Electro1207/Kiln/blob/main/src/kiln/CLAUDE.md)
 
 ```bash
 npm i @electro1207/kiln motion lucide-react                        # the whole library
 npx shadcn@latest add https://usekiln.pages.dev/r/card-journey.json # or one component, copied in
 ```
 
-You can see every component working in the gallery at https://usekiln.pages.dev, where each one has its own page with a live demo, a Code tab and its install commands. (The address is set once, as `KILN_SITE` in `src/gallery/site.ts`.)
+```tsx
+import { Button } from "@electro1207/kiln";
+// Return a promise from save: spinner, tick and screen-reader announcement come with it.
+<Button onClick={save}>Save</Button>
+```
 
-There are two ways to use it. Install the npm package `@electro1207/kiln`, or copy just the components you want into your own project. Both ship the same code from the same release. Either way, the words on screen are yours: titles, labels and messages all come from props and children, so you never need to edit Kiln's source to change text.
+Every component in the playground has its own page with a live demo, Code and Docs tabs and its install commands. (The address is set once, as `KILN_SITE` in `src/gallery/site.ts`.) The npm package and the copy-in registry ship the same code from the same release. Setup is one CSS import: see [Install from npm](#install-from-npm). Titles, labels and messages all come from props and children, so you never need to edit Kiln's source to change text.
+
+## It fits its box, not the screen
+
+Drop a Kiln component into a sidebar, a split view or a phone, and it lays itself out for the space it gets. No wrapper, no breakpoints to pass in.
+
+- **Make a control taller and its text and icon follow:** `<Button className="h-20">`. Nothing else to set.
+- **Most layouts measure their own box, not the window,** so a checkout form in a narrow column stacks like it would on a phone.
+- **Nothing pokes out.** `tests/fit.spec.ts` resizes every preview in the playground and fails if a word, button or picture leaves its box.
+- **Enlarge anything with one number:** `scale={1.25}`. It stops growing where it would no longer fit.
+
+Pull the corner yourself: [usekiln.pages.dev/why](https://usekiln.pages.dev/why).
 
 ## Why Kiln
 
 I started Kiln while using AI to build full-stack apps faster. The code came together quickly, but the interface didn't: good UI and UX was always the slow part. There are other component libraries, but many of them keep their best pieces behind a paywall.
 
-Kiln is free, all of it: 242 components, no Pro tier, no paid parts. It's a passion project, made so anyone can ship a product that looks and feels good without paying for the parts that make it so. Accessibility is part of that: every component supports it, so you don't have to bolt it on afterwards.
+Kiln is free, all of it: 243 components, no Pro tier, no paid parts. It's a passion project, made so anyone can ship a product that looks and feels good without paying for the parts that make it so. Accessibility is part of that: every component supports it, so you don't have to bolt it on afterwards.
+
+## For AI coding agents
+
+Paste this line into your project's agent instructions file (`CLAUDE.md`, `AGENTS.md` or similar):
+
+```text
+This project can use Kiln (@electro1207/kiln) for UI. Before writing UI, read node_modules/@electro1207/kiln/CLAUDE.md (copied in: src/kiln/CLAUDE.md; online: https://usekiln.pages.dev/llms-full.txt).
+```
+
+The library's summary for language models is at [usekiln.pages.dev/llms.txt](https://usekiln.pages.dev/llms.txt).
+
+If you're an AI coding agent, read `src/kiln/CLAUDE.md` before writing any UI with Kiln. After an npm install it's at `node_modules/@electro1207/kiln/CLAUDE.md`. A copy-in install puts it at `src/kiln/CLAUDE.md`, because it comes with `kiln-base`. It covers setup, lists every component by folder, and sets out the rules to follow.
+
+The short version:
+
+1. Look for a Kiln component in the catalogue before writing your own.
+2. Never edit Kiln's source to change text. Use props, children and `labels`. If some text can't be changed from outside, that's a bug in Kiln.
+3. Take colours only from the token utilities (`bg-surface`, `text-ink`, `border-line`, `bg-btn-primary`), never raw hex or arbitrary colours. To change the look, edit `tokens.css`.
+4. Filled controls use `bg-btn-primary text-btn-primary-ink`. `accent` is for text, rings and small marks, never a large fill.
+5. Animate with the presets in `motion.ts`, only on `transform` and `opacity`, and respect `MotionConfig reducedMotion="user"`.
+6. Selection indicators fade in where they are. They never slide across other items.
+7. Keep the API consistent: `size` is `sm | md | lg`, state can be controlled or uncontrolled, `className` goes on the outer element, and every control has an accessible name (`label` or `aria-label`).
+8. Overlays are controlled. Toasts need a `<ToastProvider>` somewhere above `useToast()`.
+9. Don't edit generated files: `src/kiln/index.ts`, `src/kiln/groups/`, `public/r/` and `packages/kiln/lib/`.
+
+To change the library itself, follow the rules in [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md).
+
+## When not to use it
+
+- Your app isn't on React 19 and Tailwind CSS v4. Kiln needs both.
+- You want unstyled, headless parts to design from nothing.
+- You need certified accessibility conformance. Kiln isn't certified, and its screen reader testing isn't finished.
+
+## Feel
+
+Buttons give when pressed and tick when the work is done. Lists stretch at the edge. Icons change through a small blur. Text and icons follow the size of the control they sit in, and a new theme spreads over the page like ink. All of it is on by default, and all of it is a prop:
+
+```tsx
+<Button onClick={save}>Save</Button>                 // return a promise: spinner, tick and pulse are done for you
+<Button pressFeedback={false} primaryColor="#0f766e">Save</Button>
+<Table rubberBand={false} … />
+```
+
+The nine props work on every component: see [docs/FEEL.md](docs/FEEL.md), or [try them](https://usekiln.pages.dev/tokens/feel). [docs/components](docs/components/README.md) lists what each component does, how it works and every prop it takes.
 
 ## Accessibility
 
@@ -42,7 +103,7 @@ Everything goes through GitHub, which is free. You only need a GitHub account.
 
 ## Contents
 
-[Why Kiln](#why-kiln) · [Accessibility](#accessibility) · [Requests](#requests-bugs-and-questions) · [Install from npm](#install-from-npm) · [Copy components in](#copy-components-in) · [Usage](#usage) · [Theming](#theming) · [Sizing and className](#sizing-and-classname) · [Controlled and uncontrolled](#controlled-and-uncontrolled) · [For AI agents](#for-ai-agents) · [Develop this repo](#develop-this-repo) · [Contributing](#contributing) · [Licence](#licence) · [Security](#security)
+[Why Kiln](#why-kiln) · [For AI coding agents](#for-ai-coding-agents) · [When not to use it](#when-not-to-use-it) · [Accessibility](#accessibility) · [Requests](#requests-bugs-and-questions) · [Install from npm](#install-from-npm) · [Copy components in](#copy-components-in) · [Usage](#usage) · [Theming](#theming) · [Sizing and className](#sizing-and-classname) · [Controlled and uncontrolled](#controlled-and-uncontrolled) · [Develop this repo](#develop-this-repo) · [Contributing](#contributing) · [Licence](#licence) · [Security](#security)
 
 ## Install from npm
 
@@ -263,24 +324,6 @@ const [on, setOn] = useState(true);
 ```
 
 Dialogs, drawers and other overlays are always controlled: you pass `open` and `onOpenChange`. A few whole flows, like checkout and sign-in, keep their own state and tell you through a callback such as `onSubmit`. `docs/API.md` lists the prop names for each component and which ones are exceptions. For your own components, `useControllable(value, defaultValue, onChange)` gives you the same behaviour.
-
-## For AI agents
-
-If you're an AI coding agent, read `src/kiln/CLAUDE.md` before writing any UI with Kiln. After an npm install it's at `node_modules/@electro1207/kiln/CLAUDE.md`. A copy-in install puts it at `src/kiln/CLAUDE.md`, because it comes with `kiln-base`. It covers setup, lists every component by folder, and sets out the rules to follow.
-
-The short version:
-
-1. Look for a Kiln component in the catalogue before writing your own.
-2. Never edit Kiln's source to change text. Use props, children and `labels`. If some text can't be changed from outside, that's a bug in Kiln.
-3. Take colours only from the token utilities (`bg-surface`, `text-ink`, `border-line`, `bg-btn-primary`), never raw hex or arbitrary colours. To change the look, edit `tokens.css`.
-4. Filled controls use `bg-btn-primary text-btn-primary-ink`. `accent` is for text, rings and small marks, never a large fill.
-5. Animate with the presets in `motion.ts`, only on `transform` and `opacity`, and respect `MotionConfig reducedMotion="user"`.
-6. Selection indicators fade in where they are. They never slide across other items.
-7. Keep the API consistent: `size` is `sm | md | lg`, state can be controlled or uncontrolled, `className` goes on the outer element, and every control has an accessible name (`label` or `aria-label`).
-8. Overlays are controlled. Toasts need a `<ToastProvider>` somewhere above `useToast()`.
-9. Don't edit generated files: `src/kiln/index.ts`, `src/kiln/groups/`, `public/r/` and `packages/kiln/lib/`.
-
-To change the library itself, follow the rules in [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md).
 
 ## Develop this repo
 
