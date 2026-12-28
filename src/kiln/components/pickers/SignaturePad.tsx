@@ -6,6 +6,7 @@ import { fade } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { announce } from "../accessibility/announce";
 import { Button } from "../buttons/Button";
+import { useFeelProps, zoomOf, type FeelProps } from "../../feel";
 
 type Pt = { x: number; y: number; w: number };
 type Stroke = Pt[];
@@ -114,7 +115,7 @@ export const SignaturePad = forwardRef<SignaturePadHandle, {
   onChange?: (empty: boolean) => void;
   /** Stroke width range in CSS pixels. */
   minWidth?: number;
-  maxWidth?: number;
+  /** Thickest the line gets, in pixels. */ maxWidth?: number;
   height?: number;
   className?: string;
   /** File name used by the built-in Download button. Leave out to hide it. */
@@ -125,8 +126,9 @@ export const SignaturePad = forwardRef<SignaturePadHandle, {
   icons?: Partial<SignaturePadIcons>;
   /** Accessibility features to add for this pad only (adds to the person's settings). */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}>(function SignaturePad({ label: labelProp, onChange, minWidth = 1.2, maxWidth = 3.6, height = 200, className, downloadName, labels, icons, accessibilityFeatures }, ref) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps>(function SignaturePad(kilnProps, ref) {
+  const [{ label: labelProp, onChange, minWidth = 1.2, maxWidth = 3.6, height = 200, className, downloadName, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...signaturePadLabels, ...labels };
   const ic = useMemo(() => ({ ...signaturePadIcons, ...icons }), [icons]);
   const label = labelProp ?? l.label;
@@ -219,7 +221,8 @@ export const SignaturePad = forwardRef<SignaturePadHandle, {
 
   const point = (e: PointerEvent | React.PointerEvent) => {
     const r = canvas.current!.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top };
+    const z = zoomOf(canvas.current!);
+    return { x: (e.clientX - r.left) / z, y: (e.clientY - r.top) / z };
   };
 
   const onDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -368,7 +371,10 @@ export const SignaturePad = forwardRef<SignaturePadHandle, {
       <div className="flex flex-wrap gap-2">
         {mode === "draw" && <Button size="sm" variant="ghost" leading={ic.undo} onClick={undo} disabled={!count}>{l.undo}</Button>}
         <Button size="sm" variant="ghost" leading={ic.clear} onClick={clear} disabled={!has}>{l.clear}</Button>
-        <Button size="sm" variant="ghost" leading={mode === "draw" ? ic.typeMode : ic.drawMode} onClick={switchMode}>{mode === "draw" ? l.typeInstead : l.drawInstead}</Button>
+        <Button size="sm" variant="ghost" leading={<span className="grid [&>*]:[grid-area:1/1]" aria-hidden>
+            <span className="k-swap grid place-items-center [&>svg]:size-4" data-on={mode === "draw" || undefined}>{ic.typeMode}</span>
+            <span className="k-swap grid place-items-center [&>svg]:size-4" data-on={!(mode === "draw") || undefined}>{ic.drawMode}</span>
+          </span>} onClick={switchMode}>{mode === "draw" ? l.typeInstead : l.drawInstead}</Button>
         {downloadName && <Button size="sm" variant="secondary" leading={ic.download} onClick={download} disabled={!has} className="ml-auto">{l.download}</Button>}
       </div>
     </div>

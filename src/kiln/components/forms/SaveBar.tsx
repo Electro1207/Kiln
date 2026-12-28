@@ -5,6 +5,7 @@ import { springSoft } from "../../motion";
 import { Button } from "../buttons/Button";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { announce } from "../accessibility/announce";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by SaveBar. Pass a partial via `labels` to translate or reword. */
 export interface SaveBarLabels {
@@ -23,9 +24,7 @@ export const saveBarLabels: SaveBarLabels = { region: "Unsaved changes", message
  * Rises from the bottom of its container when there are unsaved changes.
  * Place it last inside a `relative` container with bottom padding, or let it stick to the viewport (`sticky`).
  */
-export function SaveBar({
-  dirty, saving, onSave, onReset, message, saveLabel, resetLabel, className, sticky, labels, accessibilityFeatures,
-}: {
+export function SaveBar(kilnProps: {
   dirty: boolean;
   saving?: boolean;
   onSave: () => void;
@@ -40,8 +39,11 @@ export function SaveBar({
   labels?: Partial<SaveBarLabels>;
   /** Accessibility features to add for this bar only. `reduceMotion` makes it appear without rising. Its appearance is always announced politely. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{
+  dirty, saving, onSave, onReset, message, saveLabel, resetLabel, className, sticky, labels, accessibilityFeatures,
+}, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...saveBarLabels, ...labels };
   const spoken = typeof message === "string" ? message : l.message;
   useEffect(() => { if (dirty) announce(spoken); }, [dirty, spoken]);

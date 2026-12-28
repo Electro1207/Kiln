@@ -3,10 +3,11 @@ import { motion, useAnimate } from "motion/react";
 import { RefreshCw, ThumbsDown, ThumbsUp } from "lucide-react";
 import { cn } from "../../cn";
 import { useControllable } from "../../controllable";
-import { fade, springSoft } from "../../motion";
+import { springSoft } from "../../motion";
 import { CopyButton, copyButtonIcons } from "../buttons/CopyButton";
 import { Tooltip } from "../overlays/Tooltip";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { CONTROL_FIT, useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by MessageActions. Pass a partial via `labels` to translate or reword. */
 export interface MessageActionsLabels {
@@ -48,7 +49,7 @@ export const messageActionsIcons: MessageActionsIcons = {
 export type MessageActionsProps = {
   /** The answer's plain text, for Copy. */
   text: string;
-  onRegenerate?: () => void;
+  /** Called when a new answer is asked for. Leave out to hide the button. */ onRegenerate?: () => void;
   /** Controlled rating, or `null` for none. Leave out to let the row keep its own. */
   value?: "up" | "down" | null;
   /** Where the uncontrolled rating starts. Default none. */
@@ -62,7 +63,7 @@ export type MessageActionsProps = {
   icons?: Partial<MessageActionsIcons>;
   /** Accessibility features to add for this component only (`reduceMotion` and `calm` stop the regenerate icon turning). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const btn = "relative grid size-8 place-items-center rounded-full text-muted transition-colors hover:bg-raised hover:text-ink focus-visible:outline-2 focus-visible:outline-accent";
 
@@ -70,8 +71,9 @@ const btn = "relative grid size-8 place-items-center rounded-full text-muted tra
  * The row under an answer: copy, rate it up or down, or ask again. A rating
  * fills its icon (a fade, not a jump) and the other one clears.
  */
-export function MessageActions({ text, onRegenerate, value, defaultValue = null, onFeedback, className, labels, icons, accessibilityFeatures }: MessageActionsProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function MessageActions(kilnProps: MessageActionsProps) {
+  const [{ text, onRegenerate, value, defaultValue = null, onFeedback, className, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel, CONTROL_FIT);
   const l = { ...messageActionsLabels, ...labels };
   const ic = useMemo(() => ({ ...messageActionsIcons, ...icons }), [icons]);
   const [vote, setVote] = useControllable<"up" | "down" | null>(value, defaultValue, onFeedback);
@@ -92,12 +94,12 @@ export function MessageActions({ text, onRegenerate, value, defaultValue = null,
         const on = vote === v;
         return (
           <Tooltip key={v} content={v === "up" ? l.goodAnswer : l.badAnswer}>
-            <motion.button type="button" aria-label={v === "up" ? l.goodAnswer : l.badAnswer} aria-pressed={on} onClick={() => set(v)} whileTap={{ scale: 0.88 }} transition={springSoft} className={cn(btn, on && "text-ink")}>
+            <motion.button type="button" aria-label={v === "up" ? l.goodAnswer : l.badAnswer} aria-pressed={on} onClick={() => set(v)}  transition={springSoft} className={cn(btn, on && "text-ink")}>
               <span className="grid [&>*]:[grid-area:1/1] [&_svg]:size-4" aria-hidden>
                 <span className="grid">{icon}</span>
-                <motion.span initial={false} animate={{ opacity: on ? 1 : 0 }} transition={fade} className="grid [&>svg]:fill-current">
+                <span data-on={on || undefined} className="k-swap grid [&>svg]:fill-current">
                   {icon}
-                </motion.span>
+                </span>
               </span>
             </motion.button>
           </Tooltip>
@@ -108,7 +110,6 @@ export function MessageActions({ text, onRegenerate, value, defaultValue = null,
           <motion.button
             type="button"
             aria-label={l.regenerate}
-            whileTap={{ scale: 0.88 }}
             transition={springSoft}
             className={btn}
             onClick={() => {

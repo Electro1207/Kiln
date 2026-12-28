@@ -7,6 +7,7 @@ import { useControllable } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { SegmentedControl } from "../buttons/SegmentedControl";
 import { AnchoredLayer, panelClass } from "../shared/Anchored";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type HSVA = { h: number; s: number; v: number; a: number };
 type RGB = { r: number; g: number; b: number };
@@ -163,18 +164,16 @@ type EyeDropperCtor = new () => { open: () => Promise<{ sRGBHex: string }> };
  * swatches. Dragging moves motion values only, so nothing re-renders mid-drag;
  * `onChange` fires when a change is committed (release, Enter, a swatch).
  */
-export function ColorPickerPanel({
-  value: valueProp, defaultValue = "#000000", onChange, swatches, onSwatchesChange, alpha = true, className, labels, icons, accessibilityFeatures,
-}: {
+export function ColorPickerPanel(kilnProps: {
   /** Controlled colour as a hex string. Leave out to let the picker keep its own. */
   value?: string;
   /** Where an uncontrolled picker starts. Default `#000000`. */
   defaultValue?: string;
   /** Called with the new colour, controlled or not. */
   onChange?: (hex: string) => void;
-  swatches?: string[];
-  onSwatchesChange?: (s: string[]) => void;
-  alpha?: boolean;
+  /** Ready-made colours to pick from. */ swatches?: string[];
+  /** Called when someone saves or removes a swatch. */ onSwatchesChange?: (s: string[]) => void;
+  /** Adds a slider for transparency. */ alpha?: boolean;
   className?: string;
   /** Override any UI text. Merged over `colorPickerLabels`. */
   labels?: Partial<ColorPickerLabels>;
@@ -182,8 +181,11 @@ export function ColorPickerPanel({
   icons?: Partial<ColorPickerIcons>;
   /** Accessibility features to add for this picker only. Every control is a keyboard slider or field with a text value (hex, rgb or hsl), so colour is never the only way to read or set it; `highContrast`, `largeTargets` and `strongFocus` are answered by the page CSS. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{
+  value: valueProp, defaultValue = "#000000", onChange, swatches, onSwatchesChange, alpha = true, className, labels, icons, accessibilityFeatures,
+}, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...colorPickerLabels, ...labels };
   const ic = useMemo(() => ({ ...colorPickerIcons, ...icons }), [icons]);
   const [value, setValue] = useControllable(valueProp, defaultValue, onChange);
@@ -479,7 +481,7 @@ function Fields({ t, format, h, s, v, a, alpha, read, setAll, commit }: {
 }
 
 /** A swatch button that opens the picker in a popover. */
-export function ColorPicker({ value: valueProp, defaultValue = "#000000", onChange, label = "Colour", swatches, onSwatchesChange, alpha = true, className, labels, icons, accessibilityFeatures }: {
+export function ColorPicker(kilnProps: {
   /** Controlled colour as a hex string. Leave out to let the picker keep its own. */
   value?: string;
   /** Where an uncontrolled picker starts. Default `#000000`. */
@@ -487,9 +489,9 @@ export function ColorPicker({ value: valueProp, defaultValue = "#000000", onChan
   /** Called with the new colour, controlled or not. */
   onChange?: (hex: string) => void;
   label?: string;
-  swatches?: string[];
-  onSwatchesChange?: (s: string[]) => void;
-  alpha?: boolean;
+  /** Ready-made colours to pick from. */ swatches?: string[];
+  /** Called when someone saves or removes a swatch. */ onSwatchesChange?: (s: string[]) => void;
+  /** Adds a slider for transparency. */ alpha?: boolean;
   className?: string;
   /** Override any UI text. Merged over `colorPickerLabels`. */
   labels?: Partial<ColorPickerLabels>;
@@ -497,8 +499,9 @@ export function ColorPicker({ value: valueProp, defaultValue = "#000000", onChan
   icons?: Partial<ColorPickerIcons>;
   /** Accessibility features to add for this picker only. Every control is a keyboard slider or field with a text value (hex, rgb or hsl), so colour is never the only way to read or set it; `highContrast`, `largeTargets` and `strongFocus` are answered by the page CSS. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{ value: valueProp, defaultValue = "#000000", onChange, label = "Colour", swatches, onSwatchesChange, alpha = true, className, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...colorPickerLabels, ...labels };
   const [value, setValue] = useControllable(valueProp, defaultValue, onChange);
   const [open, setOpen] = useState(false);

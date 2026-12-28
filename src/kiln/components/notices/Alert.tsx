@@ -4,6 +4,7 @@ import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from "lucide-react";
 import { cn } from "../../cn";
 import { easeOut, springFirm } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type AlertTone = "info" | "success" | "warning" | "error";
 
@@ -15,7 +16,7 @@ export type AlertProps = {
   action?: ReactNode;
   /** Show a close button; the alert folds shut and then calls onDismiss. */
   dismissible?: boolean;
-  onDismiss?: () => void;
+  /** Called when it is dismissed. Leave out for no close button. */ onDismiss?: () => void;
   /** "raised" when the alert sits on a white surface rather than on the page ground. */
   surface?: "surface" | "raised";
   /**
@@ -32,7 +33,7 @@ export type AlertProps = {
   className?: string;
   /** Accessibility features to add for this alert only (`reduceMotion` drops the small shrink as it closes; the tone is always shown by an icon and a spoken word, never colour alone). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** Text used by Alert. Pass a partial via `labels` to translate or reword. */
 export interface AlertLabels {
@@ -77,7 +78,8 @@ const toneColor: Record<AlertTone, string> = { info: "text-info", success: "text
  * the icon, the words carry the message. Dismissing it fades the content, then
  * folds the space shut.
  */
-export function Alert({
+export function Alert(kilnProps: AlertProps) {
+  const [{
   tone = "info",
   title,
   children,
@@ -91,8 +93,8 @@ export function Alert({
   icon,
   className,
   accessibilityFeatures,
-}: AlertProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+}, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const [open, setOpen] = useState(true);
   const l = { ...alertLabels, ...labels };
   const ic = useMemo(() => ({ ...alertIcons, ...icons }), [icons]);

@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { cn } from "../../cn";
 import { fade } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Kinds of change, in the order a release lists them. `new` and `improved` are Keep a Changelog's Added and Changed. */
 export const changeKinds = ["new", "improved", "deprecated", "removed", "fixed", "security"] as const;
@@ -72,7 +73,7 @@ export type ChangelogProps = {
   cardClassName?: string;
   /** Accessibility features to add for this changelog only. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const kindClass: Record<ChangeKind, string> = {
   new: "bg-accent-soft text-ink",
@@ -159,8 +160,9 @@ export function parseChangelog(markdown: string): Release[] {
  * release gets an anchor. Strings may carry `code`, **bold** and links, so a CHANGELOG.md read with
  * `parseChangelog` renders as written.
  */
-export function Changelog({ title, description, releases, filter = false, initialCount, markLatest = false, idPrefix, formatDate, labels, className, cardClassName, accessibilityFeatures }: ChangelogProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function Changelog(kilnProps: ChangelogProps) {
+  const [{ title, description, releases, filter = false, initialCount, markLatest = false, idPrefix, formatDate, labels, className, cardClassName, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...changelogLabels, ...labels, kind: { ...changelogLabels.kind, ...labels?.kind } };
   const [only, setOnly] = useState<ChangeKind | "all">("all");
   const [count, setCount] = useState(initialCount ?? releases.length);
@@ -211,7 +213,7 @@ export function Changelog({ title, description, releases, filter = false, initia
             <li
               key={r.version}
               id={idPrefix !== undefined ? `${idPrefix}${r.version.toLowerCase()}` : undefined}
-              className="grid scroll-mt-24 gap-3 @3xl:grid-cols-[10rem_minmax(0,1fr)] @3xl:gap-8"
+              className="grid grid-cols-1 scroll-mt-24 gap-3 @3xl:grid-cols-[10rem_minmax(0,1fr)] @3xl:gap-8"
             >
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 @3xl:flex-col @3xl:gap-1">
                 <span className="text-[0.9375rem] font-semibold text-ink tabular">{isUnreleased(r) ? l.unreleased : `v${r.version}`}</span>

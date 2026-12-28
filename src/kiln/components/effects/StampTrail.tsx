@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform, type MotionValue } from "motion/react"
 import { cn } from "../../cn";
 import { useControllable } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type StampTrailItem = {
   id: string;
@@ -48,7 +49,7 @@ export type StampTrailProps = {
    * AccessibilityScope: "all", "none", a profile name, a list of profiles, or single features. Reduced motion shows every seal already pressed, with no drift or fade.
    */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * Credentials as seals pressed into the page as you scroll. Each row is a round
@@ -62,9 +63,10 @@ export type StampTrailProps = {
  * Every row keeps its height from the start, the motion is transform and opacity
  * tied to scroll, and with reduced motion every seal is simply pressed.
  */
-export function StampTrail({ items, initialCount = 2, size = 176, alternate = true, open: openProp, defaultOpen = false, onOpenChange, container, className, labels, accessibilityFeatures }: StampTrailProps) {
+export function StampTrail(kilnProps: StampTrailProps) {
+  const [{ items, initialCount = 2, size = 176, alternate = true, open: openProp, defaultOpen = false, onOpenChange, container, className, labels, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
   const l = useMemo(() => ({ ...stampTrailLabels, ...labels }), [labels]);
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const reduce = a11y.reduceMotion;
   const listId = useId();
   const [open, setOpen] = useControllable(openProp, defaultOpen, onOpenChange);
@@ -96,8 +98,8 @@ export function StampTrail({ items, initialCount = 2, size = 176, alternate = tr
   };
 
   return (
-    <div {...rootProps} className={cn("relative overflow-x-clip [overflow-clip-margin:24px]", className)}>
-      <ul id={listId} className="flex flex-col gap-16 md:gap-24">
+    <div {...rootProps} className={cn("@container relative overflow-x-clip [overflow-clip-margin:24px]", className)}>
+      <ul id={listId} className="flex flex-col gap-16 @2xl:gap-24">
         {shown.map((item, i) => (
           <Row
             key={item.id}
@@ -111,7 +113,7 @@ export function StampTrail({ items, initialCount = 2, size = 176, alternate = tr
         ))}
       </ul>
       {hidden > 0 && (
-        <div className="mt-14 flex md:mt-20 md:justify-center">
+        <div className="mt-14 flex @2xl:mt-20 @2xl:justify-center">
           <button
             ref={toggle}
             type="button"
@@ -157,11 +159,11 @@ function Row({
       }}
       tabIndex={-1}
       className={cn(
-        "grid items-center gap-x-12 gap-y-6 outline-none md:grid-cols-[auto_minmax(0,1fr)]",
-        flip && "md:grid-cols-[minmax(0,1fr)_auto] md:[&>*:first-child]:order-2",
+        "grid grid-cols-1 items-center gap-x-12 gap-y-6 outline-none @2xl:grid-cols-[auto_minmax(0,1fr)]",
+        flip && "@2xl:grid-cols-[minmax(0,1fr)_auto] @2xl:[&>*:first-child]:order-2",
       )}
     >
-      <motion.div style={{ y: drift }} className={cn("justify-self-start", flip && "md:justify-self-end")}>
+      <motion.div style={{ y: drift }} className={cn("justify-self-start", flip && "@2xl:justify-self-end")}>
         <motion.div style={{ scale, rotate, opacity: sealOpacity }}>
           <Seal item={item} size={size} ink={ink} />
         </motion.div>

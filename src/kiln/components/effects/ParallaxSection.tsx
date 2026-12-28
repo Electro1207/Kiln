@@ -2,6 +2,7 @@ import { useRef, type CSSProperties, type ReactNode, type RefObject } from "reac
 import { motion, useScroll, useTransform } from "motion/react";
 import { cn } from "../../cn";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type ParallaxSectionProps = {
   children: ReactNode;
@@ -21,14 +22,14 @@ export type ParallaxSectionProps = {
   id?: string;
   className?: string;
   style?: CSSProperties;
-  "aria-labelledby"?: string;
+  /** Id of the heading that names this part of the page. */ "aria-labelledby"?: string;
   "aria-label"?: string;
   /**
    * Accessibility features this component supports on its own, on top of the person's settings and any
    * AccessibilityScope: "all", "none", a profile name, a list of profiles, or single features. Reduced motion keeps the section still, at full size and opacity.
    */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * A section that hangs back as you scroll past it, so the next one slides over
@@ -40,9 +41,10 @@ export type ParallaxSectionProps = {
  * reduced motion. Nothing is laid over the content, so at rest it is the
  * section and nothing else.
  */
-export function ParallaxSection({ children, as = "section", lag = 0.35, scale = 0.94, dim = 0.6, container, id, className, style, accessibilityFeatures, ...aria }: ParallaxSectionProps) {
+export function ParallaxSection(kilnProps: ParallaxSectionProps) {
+  const [{ children, as = "section", lag = 0.35, scale = 0.94, dim = 0.6, container, id, className, style, accessibilityFeatures, ...aria }, feel] = useFeelProps(kilnProps);
   const ref = useRef<HTMLElement>(null);
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const reduce = a11y.reduceMotion;
   const { scrollYProgress } = useScroll({ target: ref, container, offset: ["end end", "end start"] });
   const y = useTransform(scrollYProgress, (p) => (reduce ? "0%" : `${p * lag * 100}%`));
@@ -50,7 +52,7 @@ export function ParallaxSection({ children, as = "section", lag = 0.35, scale = 
   const opacity = useTransform(scrollYProgress, [0, 1], reduce ? [1, 1] : [1, 1 - dim]);
   const Tag = motion[as];
   return (
-    <Tag ref={ref as never} id={id} {...aria} {...rootProps} style={{ ...rootProps.style, ...style }} className={cn("relative", className)}>
+    <Tag id={id} {...aria} {...rootProps} ref={joinRefs(rootProps.ref, ref as never)} style={{ ...rootProps.style, ...style }} className={cn("relative", className)}>
       <motion.div style={{ y, scale: s, opacity, transformOrigin: "50% 100%" }} className="relative will-change-transform">
         {children}
       </motion.div>

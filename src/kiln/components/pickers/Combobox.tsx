@@ -8,6 +8,7 @@ import { springSnappy, springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { announce } from "../accessibility/announce";
 import { AnchoredLayer, RowHighlight, optionClass } from "../shared/Anchored";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type ComboboxOption = { value: string; label: string; hint?: string };
 
@@ -57,10 +58,10 @@ export type ComboboxProps = {
   className?: string;
   /** Accessibility features to add for this combobox only (`screenReaderHints` announces how many options match; `calm` and `reduceMotion` stop the list rows sliding in; adds to the person's settings). */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** Bold the part of `text` that matches `query`. */
-export function Highlight({ text, query }: { text: string; query: string }): ReactNode {
+export function Highlight({ text, query }: { /** The text to show. */ text: string; /** The part to mark. */ query: string }): ReactNode {
   const q = query.trim();
   if (!q) return text;
   const i = text.toLowerCase().indexOf(q.toLowerCase());
@@ -75,8 +76,9 @@ export function Highlight({ text, query }: { text: string; query: string }): Rea
 }
 
 /** A text box that filters a list as you type and picks one option. */
-export function Combobox({ options, value: valueProp, defaultValue = null, onChange: onChangeProp, label, placeholder, emptyText, size = "md", labels, icons, className, accessibilityFeatures }: ComboboxProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function Combobox(kilnProps: ComboboxProps) {
+  const [{ options, value: valueProp, defaultValue = null, onChange: onChangeProp, label, placeholder, emptyText, size = "md", labels, icons, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion;
   const l = { ...comboboxLabels, ...labels };
   const ic = useMemo(() => ({ ...comboboxIcons, ...icons }), [icons]);
@@ -170,9 +172,9 @@ export function Combobox({ options, value: valueProp, defaultValue = null, onCha
             <motion.button
               type="button"
               aria-label={l.clear}
-              initial={{ opacity: 0, scale: still ? 1 : 0.6 }}
+              initial={{ opacity: 0, scale: still ? 1 : 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: still ? 1 : 0.6 }}
+              exit={{ opacity: 0, scale: still ? 1 : 0.97 }}
               transition={springSnappy}
               onClick={() => {
                 setQuery("");
@@ -197,7 +199,7 @@ export function Combobox({ options, value: valueProp, defaultValue = null, onCha
         restoreFocus={false}
         id={`${id}-list`}
         role="listbox"
-        className="max-h-72 overflow-y-auto overflow-x-hidden"
+        className="max-h-72 k-scroll overflow-y-auto overflow-x-hidden"
       >
         <AnimatePresence initial={false} mode="popLayout">
           {results.map((o, i) => (

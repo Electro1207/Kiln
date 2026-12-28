@@ -4,6 +4,7 @@ import { cn } from "../../cn";
 import { useControllable } from "../../controllable";
 import { TickBox } from "../tables/Table";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Icons used by StackedList. Pass a partial via `icons` to replace any. */
 export interface StackedListIcons {
@@ -38,16 +39,14 @@ export type StackedRow = {
  * With `selected`, each row gets a checkbox; without it, each row is a link or button.
  * The right column folds under the title on narrow containers.
  */
-export function StackedList({
-  rows, selected: selectedProp, defaultSelected, onSelectedChange, onOpen, label, className, labels, icons, accessibilityFeatures,
-}: {
-  rows: StackedRow[];
+export function StackedList(kilnProps: {
+  /** The rows, in the order to show them. */ rows: StackedRow[];
   /** Selected row ids. Passing `selected`, `defaultSelected` or `onSelectedChange` turns on the checkboxes. */
   selected?: Set<string>;
   /** Starting selection when uncontrolled. */
   defaultSelected?: Set<string>;
-  onSelectedChange?: (next: Set<string>) => void;
-  onOpen?: (id: string) => void;
+  /** Called with the ids that are selected. */ onSelectedChange?: (next: Set<string>) => void;
+  /** Called with the id of the row that was opened. */ onOpen?: (id: string) => void;
   label: string;
   className?: string;
   /** Override any UI text. Merged over `stackedListLabels`. */
@@ -56,8 +55,11 @@ export function StackedList({
   icons?: Partial<StackedListIcons>;
   /** Accessibility features to add for this one component. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{
+  rows, selected: selectedProp, defaultSelected, onSelectedChange, onOpen, label, className, labels, icons, accessibilityFeatures,
+}, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...stackedListLabels, ...labels };
   const ic = useMemo(() => ({ ...stackedListIcons, ...icons }), [icons]);
   const selectable = !!(selectedProp || defaultSelected || onSelectedChange);

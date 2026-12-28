@@ -7,6 +7,7 @@ import { Button } from "../buttons/Button";
 import { TextField } from "../text-input/TextField";
 import { PasswordField } from "../text-input/PasswordField";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type AuthMode = "sign-in" | "sign-up" | "forgot";
 
@@ -79,7 +80,22 @@ const defaultCopy: AuthCopy = {
  * card in place: shared fields stay put, new ones fade in, and the card's
  * height eases to fit.
  */
-export function AuthForms({
+export function AuthForms(kilnProps: {
+  /** Which form shows first. */ initialMode?: AuthMode;
+  /** Resolve to finish, reject (with a message) to show an error. */
+  onSubmit: (mode: AuthMode, values: AuthValues) => Promise<void>;
+  /** Plain text buttons, e.g. [{ label: "Continue with GitHub", onClick }]. */
+  providers?: { label: string; icon?: ReactNode; onClick: () => void }[];
+  /** Titles, labels and messages for the three forms. */ copy?: AuthCopy;
+  className?: string;
+  /** Override any UI text. Merged over `authFormsLabels`. */
+  labels?: Partial<AuthFormsLabels>;
+  /** Replace any built-in icon. Merged over `authFormsIcons`. */
+  icons?: Partial<AuthFormsIcons>;
+  /** Accessibility features to add for this form only. `reduceMotion` makes the card change height and the fields rearrange without gliding; errors use `role="alert"` and the password reveal has a text name. Adds to the person's own settings, never removes them. */
+  accessibilityFeatures?: AccessibilityFeaturesProp;
+} & FeelProps) {
+  const [{
   initialMode = "sign-in",
   onSubmit,
   providers = [],
@@ -88,22 +104,8 @@ export function AuthForms({
   labels,
   icons,
   accessibilityFeatures,
-}: {
-  initialMode?: AuthMode;
-  /** Resolve to finish, reject (with a message) to show an error. */
-  onSubmit: (mode: AuthMode, values: AuthValues) => Promise<void>;
-  /** Plain text buttons, e.g. [{ label: "Continue with GitHub", onClick }]. */
-  providers?: { label: string; icon?: ReactNode; onClick: () => void }[];
-  copy?: AuthCopy;
-  className?: string;
-  /** Override any UI text. Merged over `authFormsLabels`. */
-  labels?: Partial<AuthFormsLabels>;
-  /** Replace any built-in icon. Merged over `authFormsIcons`. */
-  icons?: Partial<AuthFormsIcons>;
-  /** Accessibility features to add for this form only. `reduceMotion` makes the card change height and the fields rearrange without gliding; errors use `role="alert"` and the password reveal has a text name. Adds to the person's own settings, never removes them. */
-  accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+}, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.reduceMotion;
   const l = { ...authFormsLabels, ...labels };
   const ic = { ...authFormsIcons, ...icons };

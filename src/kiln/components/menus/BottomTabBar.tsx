@@ -4,6 +4,7 @@ import { cn } from "../../cn";
 import { fade, springSnappy } from "../../motion";
 import { useControllable } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type BottomTab = {
   id: string;
@@ -42,22 +43,22 @@ export type BottomTabBarProps = Omit<HTMLAttributes<HTMLElement>, "onChange" | "
   labels?: Partial<BottomTabBarLabels>;
   /** Turn accessibility features on for this component only. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** The navigation along the bottom of a phone app. Targets are at least 48px, and it keeps clear of the home indicator. */
 export const BottomTabBar = forwardRef<HTMLElement, BottomTabBarProps>(function BottomTabBar(
-  { items, value, defaultValue, onChange, position = "fixed", showLabels = true, labels, accessibilityFeatures, className, style, ...rest },
+  kilnProps,
   ref,
 ) {
+  const [{ items, value, defaultValue, onChange, position = "fixed", showLabels = true, labels, accessibilityFeatures, className, style, ...rest }, feel] = useFeelProps(kilnProps);
   const l = { ...bottomTabBarLabels, ...labels };
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const [current, setCurrent] = useControllable<string>(value, defaultValue ?? items[0]?.id ?? "", onChange);
   return (
     <nav
-      ref={ref}
       aria-label={l.nav}
       {...rest}
-      {...rootProps}
+      {...rootProps} ref={joinRefs(rootProps.ref, ref)}
       style={{ ...rootProps.style, ...style }}
       className={cn(
         "z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]",
@@ -85,7 +86,7 @@ export const BottomTabBar = forwardRef<HTMLElement, BottomTabBarProps>(function 
             <>
               <span className="relative grid h-8 w-14 place-items-center">
                 <motion.span aria-hidden initial={false} animate={{ opacity: on ? 1 : 0 }} transition={fade} className="pointer-events-none absolute inset-0 rounded-full bg-accent-soft" />
-                <motion.span className="relative z-[1] grid [&>svg]:size-[22px]" whileTap={{ scale: 0.9 }} transition={springSnappy}>{t.icon}</motion.span>
+                <motion.span className="relative z-[1] grid [&>svg]:size-[22px]"  transition={springSnappy}>{t.icon}</motion.span>
                 {hasBadge && (
                   <span
                     aria-hidden

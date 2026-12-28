@@ -5,6 +5,7 @@ import { cn } from "../../cn";
 import { springSnappy } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { AnchoredLayer, RowHighlight, optionClass, type Placement } from "../shared/Anchored";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type MenuEntry =
   | { type?: "item"; label: string; icon?: ReactNode; shortcut?: string; onSelect?: () => void; danger?: boolean; disabled?: boolean }
@@ -27,26 +28,27 @@ export const dropdownMenuIcons: DropdownMenuIcons = { check: <Check />, submenu:
 type MenuContentProps = {
   open: boolean;
   onClose: (reason: "select" | "dismiss") => void;
-  anchor: RefObject<HTMLElement | null> | (() => DOMRect);
+  /** What the menu opens beside. */ anchor: RefObject<HTMLElement | null> | (() => DOMRect);
   items: MenuEntry[];
-  placement?: Placement;
-  group?: string;
-  restoreFocus?: boolean;
+  /** Which side it opens on; it flips when there is no room. */ placement?: Placement;
+  /** Menus that share a name hand over without closing first. */ group?: string;
+  /** Gives focus back to the trigger on close. */ restoreFocus?: boolean;
   /** For submenus: Left arrow returns to the parent. */
   onBack?: () => void;
   label?: string;
-  minWidth?: number;
+  /** Narrowest it may be, in pixels. */ minWidth?: number;
   /** Which row is highlighted when the menu opens: the first, the last, or none (the default; the first arrow key picks). */
   initialFocus?: "first" | "last" | "none";
   /** Replace any built-in icon. Merged over `dropdownMenuIcons`. */
   icons?: Partial<DropdownMenuIcons>;
   /** Accessibility features for this menu panel only. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** The panel of a menu. Shared by DropdownMenu and ContextMenu; submenus are nested MenuContents. */
-export function MenuContent({ open, onClose, anchor, items, placement = "bottom-start", group, restoreFocus = true, onBack, label, minWidth = 208, initialFocus = "none", icons, accessibilityFeatures }: MenuContentProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function MenuContent(kilnProps: MenuContentProps) {
+  const [{ open, onClose, anchor, items, placement = "bottom-start", group, restoreFocus = true, onBack, label, minWidth = 208, initialFocus = "none", icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const ic = useMemo(() => ({ ...dropdownMenuIcons, ...icons }), [icons]);
   const id = useId();
   const groupId = group ?? id;
@@ -149,7 +151,7 @@ export function MenuContent({ open, onClose, anchor, items, placement = "bottom-
       aria-activedescendant={active >= 0 ? `${id}-row-${active}` : undefined}
       onKeyDown={onKey}
       style={{ minWidth }}
-      className="max-h-[min(24rem,80vh)] overflow-y-auto"
+      className="max-h-[min(24rem,80vh)] k-scroll overflow-y-auto"
     >
       <div {...rootProps} onPointerLeave={() => sub == null && setActive(-1)}>
         {items.map((e, i) => {
@@ -178,7 +180,7 @@ export function MenuContent({ open, onClose, anchor, items, placement = "bottom-
                 <span className="inline-flex size-4 text-accent">
                   <AnimatePresence initial={false}>
                     {e.checked && (
-                      <motion.span initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ opacity: 0 }} transition={springSnappy} className="inline-flex [&>svg]:size-4 [&>svg]:[stroke-width:2.5]">
+                      <motion.span initial={{ scale: 0.97, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ opacity: 0 }} transition={springSnappy} className="inline-flex [&>svg]:size-4 [&>svg]:[stroke-width:2.5]">
                         {ic.check}
                       </motion.span>
                     )}
@@ -233,13 +235,13 @@ export type DropdownMenuProps = {
   items: MenuEntry[];
   /** Render the button that opens the menu, spreading the props onto it. */
   trigger: (props: DropdownTriggerProps & { open: boolean }) => ReactNode;
-  placement?: Placement;
+  /** Which side it opens on; it flips when there is no room. */ placement?: Placement;
   label?: string;
   /** Replace any built-in icon. Merged over `dropdownMenuIcons`. */
   icons?: Partial<DropdownMenuIcons>;
   /** Turn accessibility features on for the menu panel (it has no wrapper of its own, so the trigger is yours to configure). The panel is a static list that opens on demand: it needs no extra features beyond the page-wide ones (high contrast, large targets, text size). */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** A menu that opens from a trigger. Items can be actions, checkboxes, labels, separators or submenus. */
 export function DropdownMenu({ items, trigger, placement = "bottom-start", label, icons, accessibilityFeatures }: DropdownMenuProps) {

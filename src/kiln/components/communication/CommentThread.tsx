@@ -8,6 +8,7 @@ import { Avatar } from "../data-display/Avatar";
 import { Button } from "../buttons/Button";
 import { DropdownMenu } from "../menus/DropdownMenu";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type ReactionKind = "agree" | "love" | "funny";
 
@@ -88,7 +89,7 @@ export type CommentThreadProps = {
   icons?: Partial<CommentThreadIcons>;
   /** Accessibility features to add for this thread only (`reduceMotion` and `calm` make added, deleted and replying comments appear at once and stop the count roll). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 export interface CommentThreadIcons {
   /** Agree reaction. */
@@ -138,8 +139,9 @@ const mapTree = (list: Comment[], id: string, fn: (c: Comment) => Comment | null
  * A discussion with replies, reactions and an Edit / Delete menu on your own
  * comments. Counts roll when they change; deleted comments fold away.
  */
-export function CommentThread({ comments: commentsProp, defaultComments, onChange: onChangeProp, me, maxDepth = 2, className, labels, icons, accessibilityFeatures }: CommentThreadProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function CommentThread(kilnProps: CommentThreadProps) {
+  const [{ comments: commentsProp, defaultComments, onChange: onChangeProp, me, maxDepth = 2, className, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion;
   const l = { ...commentThreadLabels, ...labels };
   const ic = useMemo(() => ({ ...commentThreadIcons, ...icons }), [icons]);
@@ -266,7 +268,6 @@ function CommentItem({ comment: c, depth, root, onChange, me, maxDepth, l, ic, s
                 type="button"
                 aria-pressed={on}
                 aria-label={l.reactionCount(l.reactions[r.kind], count)}
-                whileTap={{ scale: 0.92 }}
                 transition={springSoft}
                 onClick={() => toggleReaction(r.kind)}
                 className={cn(

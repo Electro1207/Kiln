@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode, type MouseEvent } from "react";
 import { MotionConfig, motion } from "motion/react";
 import { cn } from "../../cn";
 import { springSnappy } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { pulseSuccess, useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by CopyButton. Pass a partial via `labels` to translate or reword. */
 export interface CopyButtonLabels {
@@ -44,13 +45,32 @@ export const copyButtonIcons: CopyButtonIcons = {
   ),
 };
 
+/** Copies text, on plain HTTP too (where the clipboard API is missing). Resolves to whether it worked. */
+async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const back = document.activeElement as HTMLElement | null;
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch { /* blocked */ }
+    area.remove();
+    back?.focus({ preventScroll: true });
+    return ok;
+  }
+}
+
 /** A button that copies text to the clipboard and confirms in place. */
-export function CopyButton({
-  value, label: labelProp, copiedLabel: copiedLabelProp, className, showLabel = false, labels, icons, accessibilityFeatures,
-}: {
+export function CopyButton(kilnProps: {
   value: string;
   label?: string;
-  copiedLabel?: string;
+  /** Text shown for a moment after copying. */ copiedLabel?: string;
   className?: string;
   /** Show the word next to the icon. */
   showLabel?: boolean;
@@ -60,8 +80,11 @@ export function CopyButton({
   icons?: Partial<CopyButtonIcons>;
   /** Accessibility features to add for this button only. `reduceMotion` removes the press scale and icon swap movement; `extendedTime` keeps "Copied" three times longer; `screenReaderHints` is not needed (the result is always announced). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{
+  value, label: labelProp, copiedLabel: copiedLabelProp, className, showLabel = false, labels, icons, accessibilityFeatures,
+}, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel, { height: 32 });
   const l = { ...copyButtonLabels, ...labels };
   const ic = useMemo(() => ({ ...copyButtonIcons, ...icons }), [icons]);
   const [count, setCount] = useState(0);
@@ -70,8 +93,11 @@ export function CopyButton({
   const [copied, setCopied] = useState(false);
   const t = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(t.current), []);
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(value); } catch { /* insecure context: still show feedback */ }
+  const copy = async (e: MouseEvent<HTMLButtonElement>) => {
+    const el = e.currentTarget;
+    // Only a copy that happened gets a tick.
+    if (!(await copyText(value))) return;
+    pulseSuccess(el);
     setCopied(true);
     setCount((n) => n + 1);
     window.clearTimeout(t.current);
@@ -82,7 +108,6 @@ export function CopyButton({
       type="button"
       onClick={copy}
       {...rootProps}
-      whileTap={{ scale: 0.92 }}
       transition={springSnappy}
       aria-label={showLabel ? undefined : copied ? copiedLabel : label}
       className={cn(
@@ -93,25 +118,21 @@ export function CopyButton({
     >
       {/* Both icons share one cell and cross-fade: nothing ever reflows during the swap. */}
       <span className="grid size-4 shrink-0 [&>*]:[grid-area:1/1]">
-        <motion.span
-          className="grid [&>svg]:size-4"
+        <span
+          className="k-swap grid [&>svg]:size-4"
           aria-hidden
-          initial={false}
-          animate={{ opacity: copied ? 0 : 1, scale: copied ? 0.8 : 1 }}
-          transition={springSnappy}
+          data-on={!copied || undefined}
         >
           {ic.copy}
-        </motion.span>
-        <motion.span
+        </span>
+        <span
           key={count}
-          className="grid [&>svg]:size-4"
+          className="k-swap grid [&>svg]:size-4"
           aria-hidden
-          initial={false}
-          animate={{ opacity: copied ? 1 : 0, scale: copied ? 1 : 0.8 }}
-          transition={springSnappy}
+          data-on={copied || undefined}
         >
           {ic.copied}
-        </motion.span>
+        </span>
       </span>
       {showLabel && (
         <span className="grid overflow-hidden text-left [&>*]:[grid-area:1/1]">

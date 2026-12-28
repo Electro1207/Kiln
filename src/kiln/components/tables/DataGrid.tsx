@@ -11,6 +11,7 @@ import { SegmentedControl } from "../buttons/SegmentedControl";
 import { useControllable } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { TickBox, tableIcons, useRowFlip, type TableIcons, type TableSort } from "./Table";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type GridColumn<T> = {
   key: string;
@@ -86,13 +87,13 @@ export const dataGridLabels: DataGridLabels = {
 export type BulkAction = { label: string; icon?: ReactNode; tone?: "neutral" | "danger"; onRun: (ids: string[]) => void };
 
 export type DataGridProps<T> = {
-  rows: T[];
-  columns: GridColumn<T>[];
-  rowKey: (row: T) => string;
+  /** The rows, in the order to show them. */ rows: T[];
+  /** The columns: heading, how to draw a cell, and whether it sorts or filters. */ columns: GridColumn<T>[];
+  /** A stable, unique key for a row. */ rowKey: (row: T) => string;
   /** What one row is, for counts and empty states: "ship", "ships". */
   noun: [string, string];
-  caption: string;
-  pageSize?: number;
+  /** Name of the table for screen readers. */ caption: string;
+  /** Rows on one page. */ pageSize?: number;
   /** Controlled filter text. Leave out to let the grid keep its own. */
   query?: string;
   /** Where the uncontrolled filter starts. Default empty. */
@@ -117,7 +118,7 @@ export type DataGridProps<T> = {
   defaultSelected?: Set<string>;
   /** Called with the new selection, controlled or not. */
   onSelectedChange?: (selected: Set<string>) => void;
-  bulkActions?: BulkAction[];
+  /** What can be done with the selected rows. */ bulkActions?: BulkAction[];
   className?: string;
   /** Override any UI text. Merged over `dataGridLabels`. */
   labels?: Partial<DataGridLabels>;
@@ -125,7 +126,7 @@ export type DataGridProps<T> = {
   icons?: Partial<DataGridIcons>;
   /** Accessibility features to add for this grid only (`calm` and `reduceMotion` re-sort, page and change density without fades or gliding rows; the sorted column is also marked with an arrow and `aria-sort`). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 type Density = "compact" | "comfortable";
 
@@ -133,11 +134,12 @@ type Density = "compact" | "comfortable";
  * A working table: filter, sort, choose columns, page through, change density
  * and act on a selection. The first column stays put while the rest scrolls.
  */
-export function DataGrid<T>({
+export function DataGrid<T>(kilnProps: DataGridProps<T>) {
+  const [{
   rows, columns, rowKey, noun, caption, pageSize = 8, query: queryProp, defaultQuery = "", onQueryChange, sort: sortProp, defaultSort = null, onSortChange,
   page: pageProp, defaultPage = 1, onPageChange, selected: selectedProp, defaultSelected, onSelectedChange, bulkActions = [], className, labels, icons, accessibilityFeatures,
-}: DataGridProps<T>) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+}, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion;
   const dur = (s: number) => (still ? 0 : s);
   const l = { ...dataGridLabels, ...labels };
@@ -220,7 +222,7 @@ export function DataGrid<T>({
   const to = Math.min(page * pageSize, sorted.length);
 
   return (
-    <div {...rootProps} className={cn("relative flex w-full min-w-0 flex-col gap-3", className)}>
+    <div {...rootProps} className={cn("@container relative flex w-full min-w-0 flex-col gap-3", className)}>
       <div className="flex flex-wrap items-center gap-2">
         <SearchField
           value={query}
@@ -233,7 +235,7 @@ export function DataGrid<T>({
           icons={ic.search}
           className="min-w-0 flex-1 basis-56"
         />
-        <div className="flex items-center gap-2">
+        <div className="flex max-w-full flex-wrap items-center gap-2">
           <SegmentedControl<Density>
             size="sm"
             label={l.density}
@@ -274,7 +276,7 @@ export function DataGrid<T>({
       </div>
 
       <div className="relative overflow-hidden rounded-card border border-line bg-surface">
-        <div className="overflow-x-auto" role="region" aria-label={caption} tabIndex={0}>
+        <div className="k-scroll overflow-x-auto" role="region" aria-label={caption} tabIndex={0}>
           <table className="w-full border-separate border-spacing-0 text-sm">
             <caption className="sr-only">{caption}</caption>
             <thead>
@@ -410,7 +412,6 @@ export function DataGrid<T>({
                   <motion.button
                     key={a.label}
                     type="button"
-                    whileTap={still ? undefined : { scale: 0.95 }}
                     transition={springSnappy}
                     onClick={() => {
                       a.onRun([...selected]);
@@ -422,8 +423,8 @@ export function DataGrid<T>({
                     )}
                   >
                     {a.icon}
-                    <span className="hidden sm:inline">{a.label}</span>
-                    <span className="sr-only sm:hidden">{a.label}</span>
+                    <span className="hidden @xl:inline">{a.label}</span>
+                    <span className="sr-only @xl:hidden">{a.label}</span>
                   </motion.button>
                 ))}
                 <button

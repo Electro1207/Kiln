@@ -4,6 +4,7 @@ import { ArrowDown, Pause } from "lucide-react";
 import { cn } from "../../cn";
 import { fade, springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type LogLevel = "debug" | "info" | "warn" | "error";
 export type LogEntry = { id: number; time: string; level: LogLevel; source: string; message: string };
@@ -52,7 +53,7 @@ export type LogStreamProps = {
   entries: LogEntry[];
   title?: string;
   height?: number;
-  rowHeight?: number;
+  /** Height of one row, in pixels. */ rowHeight?: number;
   /** BCP 47 locale for the level counts. Defaults to "en-US". */
   locale?: string;
   className?: string;
@@ -62,15 +63,16 @@ export type LogStreamProps = {
   icons?: Partial<LogStreamIcons>;
   /** Accessibility features to add for this log only (`calm` holds the tail still and waits behind the jump pill; `reduceMotion` makes the pill appear without sliding; `colourSafe` is covered by the level words). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * A live log. Filter by level; it follows the tail while you are at the bottom,
  * holds still while the pointer is over it (new lines wait behind a "new" pill),
  * and renders only the rows in view, so a hundred thousand lines cost the same as fifty.
  */
-export function LogStream({ entries, title, height = 360, rowHeight = 26, locale, className, labels, icons, accessibilityFeatures }: LogStreamProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function LogStream(kilnProps: LogStreamProps) {
+  const [{ entries, title, height = 360, rowHeight = 26, locale, className, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const lb = { ...logStreamLabels, ...labels };
   const ic = useMemo(() => ({ ...logStreamIcons, ...icons }), [icons]);
   const [on, setOn] = useState<Set<LogLevel>>(new Set(["info", "warn", "error"]));
@@ -168,7 +170,7 @@ export function LogStream({ entries, title, height = 360, rowHeight = 26, locale
         aria-label={title ?? lb.log}
         aria-live="off"
         tabIndex={0}
-        className="relative overflow-y-auto font-mono text-[0.78125rem] [contain:strict]"
+        className="relative k-scroll overflow-y-auto font-mono text-[0.78125rem] [contain:strict]"
         style={{ height }}
         onScroll={(e) => {
           const el = e.currentTarget;
@@ -209,7 +211,10 @@ export function LogStream({ entries, title, height = 360, rowHeight = 26, locale
               exit={{ opacity: 0, y: 8, transition: fade }}
               transition={springSoft}
             >
-              {waiting > 0 ? ic.paused : ic.latest}
+              <span className="grid [&>*]:[grid-area:1/1]" aria-hidden>
+            <span className="k-swap grid place-items-center [&>svg]:size-3.5" data-on={waiting > 0 || undefined}>{ic.paused}</span>
+            <span className="k-swap grid place-items-center [&>svg]:size-3.5" data-on={!(waiting > 0) || undefined}>{ic.latest}</span>
+          </span>
               <span className="tabular">{waiting > 0 ? lb.paused(waiting) : lb.jumpToLatest}</span>
             </motion.button>
           )}

@@ -8,6 +8,7 @@ import { AnchoredLayer, RowHighlight, optionClass } from "../shared/Anchored";
 import { Highlight } from "./Combobox";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { announce } from "../accessibility/announce";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Icons used by TagInput. Pass a partial via `icons` to replace them. */
 export interface TagInputIcons {
@@ -72,13 +73,14 @@ export type TagInputProps = {
   className?: string;
   /** Accessibility features to add for this field only (`calm` and `reduceMotion` stop chips scaling in and out; `colourSafe` strikes through the tag marked for removal; adds to the person's settings, never removes them). */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const boxSizes: Record<Size, string> = { sm: "min-h-8", md: "min-h-10", lg: "min-h-12" };
 const chipSizes: Record<Size, string> = { sm: "h-5 text-xs", md: "h-7 text-[0.8125rem]", lg: "h-8 text-sm" };
 
 /** Chips in a text box, with suggestions. Controlled with `value` + `onChange`, or uncontrolled with `defaultValue`. */
-export function TagInput({
+export function TagInput(kilnProps: TagInputProps) {
+  const [{
   value: valueProp,
   defaultValue = [],
   onChange: onChangeProp,
@@ -92,8 +94,8 @@ export function TagInput({
   icons,
   className,
   accessibilityFeatures,
-}: TagInputProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+}, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion;
   const l = { ...tagInputLabels, ...labels };
   const ic = useMemo(() => ({ ...tagInputIcons, ...icons }), [icons]);
@@ -181,9 +183,9 @@ export function TagInput({
               <motion.span
                 key={tag}
                 layout={still ? false : "position"}
-                initial={{ opacity: 0, scale: still ? 1 : 0.6 }}
+                initial={{ opacity: 0, scale: still ? 1 : 0.97 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: still ? 1 : 0.6, transition: { duration: 0.14 } }}
+                exit={{ opacity: 0, scale: still ? 1 : 0.97, transition: { duration: 0.14 } }}
                 transition={spring}
                 className={cn(
                   "inline-flex items-center gap-1 rounded-[6px] pl-2.5 pr-1 transition-colors duration-200",
@@ -243,7 +245,7 @@ export function TagInput({
         restoreFocus={false}
         id={`${id}-list`}
         role="listbox"
-        className="max-h-64 overflow-y-auto"
+        className="max-h-64 k-scroll overflow-y-auto"
       >
         {rows.map((r, i) => {
           const create = r.startsWith("__create__");

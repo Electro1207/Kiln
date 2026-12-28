@@ -15,6 +15,7 @@ import { Switch } from "../choice-controls/Switch";
 import { Popover } from "../overlays/Popover";
 import type { Align, Side } from "../shared/useOverlay";
 import { announce } from "./announce";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 type Entry = { name: string; hint: string };
 
@@ -144,7 +145,7 @@ export type AccessibilityMenuProps = {
   className?: string;
   /** Turn features on for the menu itself. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 function mergeLabels(over?: AccessibilityMenuLabelsInput): AccessibilityMenuLabels {
   const base = accessibilityMenuLabels;
@@ -160,10 +161,11 @@ function mergeLabels(over?: AccessibilityMenuLabelsInput): AccessibilityMenuLabe
  * The person's accessibility settings: profiles to start from, and a switch for every feature.
  * Saved on the device and applied to the whole page. Needs an AccessibilityProvider above it.
  */
-export function AccessibilityMenu({
+export function AccessibilityMenu(kilnProps: AccessibilityMenuProps) {
+  const [{
   variant = "popover", open, defaultOpen, onOpenChange, side = "bottom", align = "end",
   profiles = [...A11Y_PROFILES], features, showFeatures = true, trigger, size = "md", labels, icons, className, accessibilityFeatures,
-}: AccessibilityMenuProps) {
+}, feel] = useFeelProps(kilnProps);
   const l = mergeLabels(labels);
   const ic: AccessibilityMenuIcons = { ...accessibilityMenuIcons, ...icons, profiles: { ...accessibilityMenuIcons.profiles, ...icons?.profiles } };
   const { settings } = useA11ySettings();
@@ -179,7 +181,7 @@ export function AccessibilityMenu({
     }
     setOpen(next);
   };
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
 
   const person = resolveSettings(settings);
   const anyOn = A11Y_BOOLEAN_KEYS.some((k) => person[k]) || person.textScale !== 1;
@@ -245,11 +247,10 @@ function MenuBody({ l, ic, size, profiles, features, showFeatures, popover, clas
 
   return (
     <div
-      {...rootProps}
-      ref={panelRef}
+      {...rootProps} ref={joinRefs(rootProps.ref, panelRef)}
       className={cn(
         "flex min-w-0 flex-col bg-surface text-ink",
-        popover ? "h-[min(640px,calc(100dvh-96px))] w-[min(448px,calc(100vw-16px))]" : "rounded-card border border-line",
+        popover ? "h-[min(640px,calc(100dvh-96px))] w-[min(448px,calc(100vw-16px))]" : "@container w-full rounded-card border border-line",
         className,
       )}
       style={rootProps.style}
@@ -259,11 +260,11 @@ function MenuBody({ l, ic, size, profiles, features, showFeatures, popover, clas
         <p className="mt-1 text-[0.8125rem] text-muted">{l.description}</p>
       </div>
 
-      <div className={cn("min-h-0 flex-1 space-y-6 px-5 pb-5", popover && "overflow-y-auto")}>
+      <div className={cn("min-h-0 flex-1 space-y-6 px-5 pb-5", popover && "k-scroll overflow-y-auto")}>
         {profiles.length > 0 && (
           <section aria-labelledby={`${uid}-p`}>
             <h3 id={`${uid}-p`} className="mb-2 text-[0.8125rem] font-medium text-muted">{l.profilesHeading}</h3>
-            <div className={cn("grid gap-2", popover ? "grid-cols-1 min-[420px]:grid-cols-2" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3")}>
+            <div className={cn("grid gap-2", popover ? "grid-cols-1 min-[420px]:grid-cols-2" : "grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))]")}>
               {profiles.map((p, i) => {
                 const on = settings.profiles.includes(p);
                 return (
@@ -287,15 +288,13 @@ function MenuBody({ l, ic, size, profiles, features, showFeatures, popover, clas
                       <span className="block text-sm font-medium text-ink">{l.profiles[p].name}</span>
                       <span className="mt-0.5 block text-[0.8125rem] leading-snug text-muted">{l.profiles[p].hint}</span>
                     </span>
-                    <motion.span
+                    <span
                       aria-hidden
-                      className="relative z-[1] mt-0.5 shrink-0 text-accent [&_svg]:size-4"
-                      initial={false}
-                      animate={{ opacity: on ? 1 : 0 }}
-                      transition={fade}
+                      className="k-swap relative z-[1] mt-0.5 shrink-0 text-accent [&_svg]:size-4"
+                      data-on={on || undefined}
                     >
                       {ic.check}
-                    </motion.span>
+                    </span>
                   </button>
                 );
               })}
@@ -312,9 +311,9 @@ function MenuBody({ l, ic, size, profiles, features, showFeatures, popover, clas
                 <span>{l.system} {forced.map((k) => l.features[k].name.toLowerCase()).join(", ")}.</span>
               </p>
             )}
-            <div className={cn("grid gap-x-8 gap-y-4", !popover && "md:grid-cols-2")}>
+            <div className={cn("grid gap-x-8 gap-y-4", !popover && "@2xl:grid-cols-2")}>
               {shown("textScale") && (
-                <div className={cn("flex flex-wrap items-center justify-between gap-3", !popover && "md:col-span-2")}>
+                <div className={cn("flex flex-wrap items-center justify-between gap-3", !popover && "@2xl:col-span-2")}>
                   <span id={`${uid}-t`} className="text-sm font-medium text-ink">{l.textSize}</span>
                   <SegmentedControl
                     size="sm"

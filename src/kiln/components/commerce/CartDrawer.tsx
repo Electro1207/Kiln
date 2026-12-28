@@ -12,6 +12,7 @@ const textSwap = (show: boolean) => (show ? { duration: 0.18, delay: 0.08, ease:
 import { Drawer } from "../overlays/Drawer";
 import { Button } from "../buttons/Button";
 import { cartTotals, formatMoney, type CartLine, type TotalsOptions } from "./commerce";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by CartDrawer. Pass a partial via `labels` to translate or reword. */
 export interface CartDrawerLabels {
@@ -94,9 +95,7 @@ export interface CartDrawerIcons {
 }
 export const cartDrawerIcons: CartDrawerIcons = { shipping: <Truck />, empty: <ShoppingBag />, remove: <X />, fewer: <Minus />, more: <Plus /> };
 
-export function CartDrawer({
-  open, onOpenChange, lines: linesProp, defaultLines, onChange, pricing, currency = "USD", onCheckout, onContinue, title = "Your cart", labels, icons, accessibilityFeatures,
-}: {
+export function CartDrawer(kilnProps: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   /** Controlled cart lines. Leave out to let the drawer keep its own (the drawer stays controlled through `open`). */
@@ -105,9 +104,9 @@ export function CartDrawer({
   defaultLines?: CartLine[];
   /** Called with the new lines after a quantity change or a removal, controlled or not. */
   onChange?: (lines: CartLine[]) => void;
-  pricing: TotalsOptions;
-  currency?: string;
-  onCheckout: () => void;
+  /** Tax, shipping and discount used for the totals. */ pricing: TotalsOptions;
+  /** ISO 4217 code, e.g. `"EUR"`. */ currency?: string;
+  /** Called when the checkout button is pressed. */ onCheckout: () => void;
   /** "Continue shopping" in the empty state. Defaults to closing. */
   onContinue?: () => void;
   title?: string;
@@ -117,8 +116,11 @@ export function CartDrawer({
   icons?: Partial<CartDrawerIcons>;
   /** Accessibility features to add for this cart only. Calm and reduced motion drop the fold and slide on removed rows and the empty state. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{
+  open, onOpenChange, lines: linesProp, defaultLines, onChange, pricing, currency = "USD", onCheckout, onContinue, title = "Your cart", labels, icons, accessibilityFeatures,
+}, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.reduceMotion || a11y.calm;
   const l = { ...cartDrawerLabels, ...labels };
   const ic = useMemo(() => ({ ...cartDrawerIcons, ...icons }), [icons]);

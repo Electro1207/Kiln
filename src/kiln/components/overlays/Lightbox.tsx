@@ -3,8 +3,9 @@ import { AnimatePresence, animate, motion, useMotionValue, useTransform, type Mo
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { cn } from "../../cn";
 import { easeOut, fade, springFirm } from "../../motion";
-import { useA11yProps, type A11yAttrs, type AccessibilityFeaturesProp } from "../../a11y";
+import { useA11yProps, type KilnRootProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { Portal, useModalLayer } from "../shared/useOverlay";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 /** Text used by Lightbox. Pass a partial via `labels` to translate or reword. */
 export interface LightboxLabels {
@@ -50,7 +51,7 @@ export type LightboxImage = {
 };
 
 export type LightboxProps = {
-  images: LightboxImage[];
+  /** The pictures, in order. */ images: LightboxImage[];
   /** Thumbnail row height in px. */
   rowHeight?: number;
   /** Gap between thumbnails in px. */
@@ -64,7 +65,7 @@ export type LightboxProps = {
   className?: string;
   /** Accessibility features to add for this gallery only (`reduceMotion` fades the picture in and out instead of flying it between thumbnail and screen). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * A row of pictures; click one and it grows into the full screen from where it sits.
@@ -74,8 +75,9 @@ export type LightboxProps = {
  * The grow and the return are one transform (translate + scale) on the big picture,
  * measured from the thumbnail at that moment, so nothing re-lays out while it moves.
  */
-export function Lightbox({ images, rowHeight = 168, gap = 8, radius = 10, labels, icons, className, accessibilityFeatures }: LightboxProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function Lightbox(kilnProps: LightboxProps) {
+  const [{ images, rowHeight = 168, gap = 8, radius = 10, labels, icons, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...lightboxLabels, ...labels };
   const ic = useMemo(() => ({ ...lightboxIcons, ...icons }), [icons]);
   const [index, setIndex] = useState<number | null>(null);
@@ -156,7 +158,7 @@ type ViewerProps = {
   radius: number;
   /** Fade instead of flying between thumbnail and screen. */
   still: boolean;
-  rootProps: A11yAttrs;
+  rootProps: KilnRootProps;
   l: LightboxLabels;
   ic: LightboxIcons;
   rectOf: (i: number) => DOMRect | null;
@@ -248,12 +250,11 @@ function Viewer({ images, index, radius, still, rootProps, l, ic, rectOf, onInde
 
   return (
     <div
-      ref={ref}
       role="dialog"
       aria-modal="true"
       aria-label={img.alt}
       tabIndex={-1}
-      {...rootProps}
+      {...rootProps} ref={joinRefs(rootProps.ref, ref)}
       /* outline-none: only the programmatic focus target (tabIndex -1), not a control. */
       className={cn("fixed inset-0 z-50 grid place-items-center outline-none", closing && "pointer-events-none")}
     >
@@ -325,7 +326,6 @@ function ViewerButton({ label, className, opacity, onClick, children }: { label:
       aria-label={label}
       onClick={onClick}
       style={{ opacity }}
-      whileTap={{ scale: 0.92 }}
       className={cn("absolute grid size-11 place-items-center rounded-full bg-surface text-ink shadow-float transition-colors hover:bg-raised [&>svg]:size-5", className)}
     >
       {children}

@@ -9,6 +9,7 @@ import { Button } from "../buttons/Button";
 import { Tag } from "../data-display/Tag";
 import { TextField } from "../text-input/TextField";
 import { FieldMessage } from "../notices/FieldMessage";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type CouponResult = {
   ok: boolean;
@@ -64,7 +65,7 @@ export type CouponFieldProps = Omit<HTMLAttributes<HTMLDivElement>, "onChange" |
   icons?: Partial<CouponFieldIcons>;
   /** Accessibility features to add for this field only. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const cell: Record<Size, string> = { sm: "min-h-8", md: "min-h-10", lg: "min-h-12" };
 
@@ -73,12 +74,13 @@ const cell: Record<Size, string> = { sm: "min-h-8", md: "min-h-10", lg: "min-h-1
  * A good code becomes a chip you can remove; a bad one says why, under the field.
  */
 export const CouponField = forwardRef<HTMLDivElement, CouponFieldProps>(function CouponField(
-  { onApply, value: valueProp, defaultValue = null, onChange, hint, size = "md", disabled, labels, icons, accessibilityFeatures, className, style, ...rest },
+  kilnProps,
   ref,
 ) {
+  const [{ onApply, value: valueProp, defaultValue = null, onChange, hint, size = "md", disabled, labels, icons, accessibilityFeatures, className, style, ...rest }, feel] = useFeelProps(kilnProps);
   const l = { ...couponFieldLabels, ...labels };
   const ic = useMemo(() => ({ ...couponFieldIcons, ...icons }), [icons]);
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.reduceMotion || a11y.calm || a11y.noFlashing;
   const [applied, setApplied] = useControllable<string | null>(valueProp, defaultValue, onChange);
   const [text, setText] = useState("");
@@ -145,9 +147,9 @@ export const CouponField = forwardRef<HTMLDivElement, CouponFieldProps>(function
   const tone = error ? "error" : has && success ? "success" : "hint";
 
   return (
-    <div ref={ref} {...rest} {...rootProps} className={cn("k-fill flex min-w-0 flex-col", className)} style={{ ...rootProps.style, ...style }}>
+    <div {...rest} {...rootProps} ref={joinRefs(rootProps.ref, ref)} className={cn("k-fill flex min-w-0 flex-col", className)} style={{ ...rootProps.style, ...style }}>
       <label htmlFor={`${id}-input`} className="mb-2 text-sm font-medium text-ink">{l.label}</label>
-      <div className={cn("grid [&>*]:[grid-area:1/1]", cell[size])}>
+      <div className={cn("grid grid-cols-1 [&>*]:[grid-area:1/1]", cell[size])}>
         <AnimatePresence initial={false}>
           {has ? (
             <motion.div

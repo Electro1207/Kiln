@@ -22,7 +22,7 @@ export type TerminalStep =
     };
 
 export type TerminalScriptProps = Omit<TerminalProps, "lines" | "typing" | "onCommand" | "prompt"> & {
-  steps: TerminalStep[];
+  /** The steps, in order. */ steps: TerminalStep[];
   /** Prompt before any step changes it. Default "$". */
   prompt?: string;
   /** Average ms per typed key; each key varies a little, like a person typing. Default 55. */

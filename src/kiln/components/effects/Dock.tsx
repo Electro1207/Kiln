@@ -3,6 +3,7 @@ import { motion, useMotionValue, useSpring, useTransform, type MotionValue } fro
 import { cn } from "../../cn";
 import { fade, springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, zoomOf, type FeelProps } from "../../feel";
 
 export type DockItem = {
   id: string;
@@ -36,7 +37,7 @@ export type DockProps = {
    * AccessibilityScope: "all", "none", a profile name, a list of profiles, or single features. Reduced motion turns the swell off: the icons stay at rest size.
    */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const GAP = 8;
 const PAD = 8;
@@ -49,8 +50,9 @@ type Layout = { s: number[]; dx: number[]; grow: number };
  * slide apart to make room; the bar widens to fit. Everything moves by
  * transform only, and labels appear above the icon under the pointer or focus.
  */
-export function Dock({ items, size: wanted = 44, magnify = 1.6, reach = 140, className, labels, accessibilityFeatures }: DockProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function Dock(kilnProps: DockProps) {
+  const [{ items, size: wanted = 44, magnify = 1.6, reach = 140, className, labels, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.reduceMotion;
   const l = { ...dockLabels, ...labels };
   const n = items.length;
@@ -105,15 +107,14 @@ export function Dock({ items, size: wanted = 44, magnify = 1.6, reach = 140, cla
 
   return (
     <div
-      ref={root}
       role="toolbar"
       aria-label={l.dock}
-      {...rootProps}
+      {...rootProps} ref={joinRefs(rootProps.ref, root)}
       className={cn("relative", className)}
       style={{ ...rootProps.style, width, height }}
       onPointerMove={(e) => {
         if (still || e.pointerType !== "mouse") return;
-        const m = e.clientX - e.currentTarget.getBoundingClientRect().left;
+        const m = (e.clientX - e.currentTarget.getBoundingClientRect().left) / zoomOf(e.currentTarget);
         mx.set(m);
         presence.set(1);
         setHovered(nearest(m));

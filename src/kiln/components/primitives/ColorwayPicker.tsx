@@ -1,10 +1,11 @@
 import { useId, useRef, type KeyboardEvent } from "react";
 import { motion } from "motion/react";
 import { cn } from "../../cn";
-import { fade, press, springSoft } from "../../motion";
+import { fade, springSoft } from "../../motion";
 import { useTheme } from "../../theme";
 import { colorwayColors, colorwaySwatch, type ColorwayTheme } from "../../colorway";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { CONTROL_FIT, useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by ColorwayPicker. Pass a partial via `labels` to translate or reword. */
 export interface ColorwayPickerLabels {
@@ -29,16 +30,17 @@ export type ColorwayPickerProps = {
   labels?: Partial<ColorwayPickerLabels>;
   /** Accessibility features to add for this picker only. High contrast makes the unchosen swatch borders solid; the chosen one is a ring, never colour alone. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * Swatches that recolour the page: each shows its colorway's ground as a ring around its accent, and
- * picking one opens the new colours as a circle from it. Arrow keys move between them, as in any
+ * picking one spreads the new colours like ink from it. Arrow keys move between them, as in any
  * radio group. Works with the colorways given to ThemeProvider, or with your own list and handler.
  * The ring around the chosen swatch takes the text colour, so it reads on any background.
  */
-export function ColorwayPicker({ colorways: colorwaysProp, value, onChange, showLabel = true, size = 28, className, labels, accessibilityFeatures }: ColorwayPickerProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function ColorwayPicker(kilnProps: ColorwayPickerProps) {
+  const [{ colorways: colorwaysProp, value, onChange, showLabel = true, size = 28, className, labels, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel, CONTROL_FIT);
   const l = { ...colorwayPickerLabels, ...labels };
   const theme = useTheme();
   const colorways = colorwaysProp ?? theme.colorways;
@@ -83,7 +85,6 @@ export function ColorwayPicker({ colorways: colorwaysProp, value, onChange, show
               aria-label={g.name}
               title={g.name}
               tabIndex={i === index ? 0 : -1}
-              whileTap={press}
               transition={springSoft}
               onClick={(e) => !on && pick(g.id, e.currentTarget)}
               className="relative grid shrink-0 place-items-center rounded-full outline-offset-2"

@@ -8,6 +8,7 @@ import { AnchoredLayer, RowHighlight, optionClass, panelClass } from "../shared/
 import { countBefore, placeCaret, positionAfter } from "./caret";
 import { useControllable, type Size } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type Country = {
   /** ISO 3166-1 alpha-2, e.g. "GB". */
@@ -95,7 +96,7 @@ export const phoneInputLabels: PhoneInputLabels = {
   wrongLength: (name, need, have) => `A ${name} number has ${need} digits; this has ${have}.`,
 };
 
-export function PhoneInput({ value: valueProp, defaultValue, onChange: onChangeProp, countries = COUNTRIES, label: labelProp, hint, size = "md", className, labels, icons, accessibilityFeatures }: {
+export function PhoneInput(kilnProps: {
   /** The number; leave out to let the component keep it. */
   value?: PhoneValue;
   /** Starting number when uncontrolled. Defaults to the first country, empty. */
@@ -114,8 +115,9 @@ export function PhoneInput({ value: valueProp, defaultValue, onChange: onChangeP
   icons?: Partial<PhoneInputIcons>;
   /** Accessibility features to add for this field only (`calm` and `reduceMotion` stop the chevron turning; adds to the person's settings). */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{ value: valueProp, defaultValue, onChange: onChangeProp, countries = COUNTRIES, label: labelProp, hint, size = "md", className, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...phoneInputLabels, ...labels };
   const ic = { ...phoneInputIcons, ...icons };
   const label = labelProp ?? l.label;
@@ -215,7 +217,7 @@ export function PhoneInput({ value: valueProp, defaultValue, onChange: onChangeP
             className="h-10 min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-faint"
           />
         </div>
-        <ul id={listId} role="listbox" aria-label={l.countries} className="max-h-64 overflow-y-auto p-1" onMouseLeave={() => {}}>
+        <ul id={listId} role="listbox" aria-label={l.countries} className="max-h-64 k-scroll overflow-y-auto p-1" onMouseLeave={() => {}}>
           {list.length === 0 && <li className="px-3 py-6 text-center text-[0.8125rem] text-muted">{l.noMatch}</li>}
           {list.map((c, i) => (
             <li

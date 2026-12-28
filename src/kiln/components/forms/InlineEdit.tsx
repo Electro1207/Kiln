@@ -3,6 +3,7 @@ import { Pencil } from "lucide-react";
 import { cn } from "../../cn";
 import { useControllable } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { CONTROL_FIT, useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by InlineEdit. Pass a partial via `labels` to translate or reword. */
 export interface InlineEditLabels {
@@ -23,9 +24,7 @@ export interface InlineEditIcons {
 }
 export const inlineEditIcons: InlineEditIcons = { edit: <Pencil /> };
 
-export function InlineEdit({
-  value: valueProp, defaultValue = "", onChange: onChangeProp, label, placeholder = "Untitled", className, textClassName = "text-sm", maxLength = 80, labels, icons, accessibilityFeatures,
-}: {
+export function InlineEdit(kilnProps: {
   /** Replace any built-in icon. Merged over `inlineEditIcons`. */
   icons?: Partial<InlineEditIcons>;
   /** The text; leave out to let the component keep it. */
@@ -40,13 +39,16 @@ export function InlineEdit({
   className?: string;
   /** Type size and weight, shared by the text and the field. */
   textClassName?: string;
-  maxLength?: number;
+  /** Longest text allowed. */ maxLength?: number;
   /** Override any UI text. Merged over `inlineEditLabels`. */
   labels?: Partial<InlineEditLabels>;
   /** Accessibility features to add for this field only. The button names the field and its text, and the pencil also shows on focus, so `screenReaderHints` needs nothing more; `strongFocus` and `largeTargets` are answered by the page CSS. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{
+  value: valueProp, defaultValue = "", onChange: onChangeProp, label, placeholder = "Untitled", className, textClassName = "text-sm", maxLength = 80, labels, icons, accessibilityFeatures,
+}, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel, CONTROL_FIT);
   const l = { ...inlineEditLabels, ...labels };
   const ic = { ...inlineEditIcons, ...icons };
   const [value, onChange] = useControllable<string>(valueProp, defaultValue, onChangeProp);

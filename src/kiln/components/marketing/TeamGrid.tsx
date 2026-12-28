@@ -2,6 +2,7 @@ import { type ReactNode } from "react";
 import { cn } from "../../cn";
 import { hueFor, initials } from "../data-display/Avatar";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type TeamLink = { label: string; href: string; icon: ReactNode };
 export type TeamMember = { name: string; role: string; bio?: string; links?: TeamLink[] };
@@ -9,19 +10,20 @@ export type TeamMember = { name: string; role: string; bio?: string; links?: Tea
 export type TeamGridProps = {
   title: ReactNode;
   description?: ReactNode;
-  people: TeamMember[];
+  /** The people to show. */ people: TeamMember[];
   className?: string;
   /** Accessibility features to add for this grid only. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * People with their roles. Each portrait is a tinted tile with initials, so the
  * grid needs no photographs. Links rise into view on hover or focus, and are
  * always shown on touch screens.
  */
-export function TeamGrid({ title, description, people, className, accessibilityFeatures }: TeamGridProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function TeamGrid(kilnProps: TeamGridProps) {
+  const [{ title, description, people, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   return (
     <section {...rootProps} className={cn("@container w-full", className)}>
       <h2 className="text-2xl font-semibold tracking-[-0.02em] text-ink text-balance @2xl:text-[1.75rem]">{title}</h2>

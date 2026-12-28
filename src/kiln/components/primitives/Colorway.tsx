@@ -3,6 +3,7 @@ import { cn } from "../../cn";
 import { useTheme } from "../../theme";
 import { colorwayColors, colorwayTokens, radiusTokens, type ColorwayTheme, type ColorwayColors } from "../../colorway";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type ColorwayProps = {
   children?: ReactNode;
@@ -18,18 +19,19 @@ export type ColorwayProps = {
   style?: CSSProperties;
   id?: string;
   "aria-label"?: string;
-  "aria-labelledby"?: string;
+  /** Id of the heading that names this part of the page. */ "aria-labelledby"?: string;
   /** Accessibility features to add for everything inside this part of the page. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * Colorways one part of a page in its own colours: pass a ground, an ink and an accent (or a whole
  * colorway), and every Kiln component inside takes them, buttons and focus rings included, worked out
  * so text stays readable. The box itself takes the ground and the ink. Nothing outside changes.
  */
-export function Colorway({ children, colors, colorway, mode, as: Tag = "div", className, style, accessibilityFeatures, ...rest }: ColorwayProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function Colorway(kilnProps: ColorwayProps) {
+  const [{ children, colors, colorway, mode, as: Tag = "div", className, style, accessibilityFeatures, ...rest }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const { resolved } = useTheme();
   const m = mode ?? resolved;
   const vars = useMemo(() => {

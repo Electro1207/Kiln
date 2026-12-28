@@ -5,6 +5,7 @@ import { cn } from "../../cn";
 import { easeOut, springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { useLoop } from "../shared/useLoop";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type FireflyProps = {
   /** How many wander about. Default 1. */
@@ -33,7 +34,7 @@ export type FireflyProps = {
    * AccessibilityScope: "all", "none", a profile name, a list of profiles, or single features. Reduced motion and calm hold the lights still, glowing in place.
    */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /* A tiny seeded random, so each firefly keeps the same path between renders. */
 const rand = (seed: number) => {
@@ -49,8 +50,9 @@ const rand = (seed: number) => {
  * `message`, catching one makes it flare and shows the message beside it. Transform and opacity
  * only, on the compositor; with reduced motion they glow in place without wandering.
  */
-export function Firefly({ count = 1, message, messageAt = "beside", onCatch, pace = 14, label = "A firefly", fireflyClassName, className, accessibilityFeatures }: FireflyProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function Firefly(kilnProps: FireflyProps) {
+  const [{ count = 1, message, messageAt = "beside", onCatch, pace = 14, label = "A firefly", fireflyClassName, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.reduceMotion || a11y.calm;
   return (
     <div data-firefly-field aria-hidden={message ? undefined : true} {...rootProps} className={cn("pointer-events-none absolute inset-0 overflow-hidden", className)}>
@@ -136,7 +138,7 @@ function Fly({ seed, message, messageAt, onCatch, pace, label, className, still 
             <AnimatePresence>
               {caught && message && (
                 <motion.p
-                  initial={{ opacity: 0, y: 12, scale: 0.96 }}
+                  initial={{ opacity: 0, y: 12, scale: 0.97 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 8, transition: { duration: 0.3, ease: easeOut } }}
                   transition={springSoft}

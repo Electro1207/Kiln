@@ -2,10 +2,11 @@ import { forwardRef, useEffect, useMemo, useRef, useState, type HTMLAttributes, 
 import { AnimatePresence, motion } from "motion/react";
 import { Mic, MicOff } from "lucide-react";
 import { cn } from "../../cn";
-import { fade, press, springSnappy } from "../../motion";
+import { fade, springSnappy } from "../../motion";
 import { useControllable, type Size } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { announce } from "../accessibility/announce";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type VoiceStatus = "idle" | "starting" | "listening" | "denied" | "unsupported" | "error";
 
@@ -54,8 +55,8 @@ export const voiceInputIcons: VoiceInputIcons = { mic: <Mic />, micOff: <MicOff 
 export type VoiceInputProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "onError"> & {
   /** Whether the microphone is on. Leave out to let it keep its own. */
   listening?: boolean;
-  defaultListening?: boolean;
-  onListeningChange?: (listening: boolean) => void;
+  /** Whether it starts listening at once. */ defaultListening?: boolean;
+  /** Called when listening starts or stops. */ onListeningChange?: (listening: boolean) => void;
   /** The recording as a Blob when listening stops. Recording only starts when this is given. */
   onAudio?: (audio: Blob) => void;
   /** Words as they are recognised, where the browser has SpeechRecognition. `final` is false for a guess still changing. */
@@ -77,7 +78,7 @@ export type VoiceInputProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | 
   icons?: Partial<VoiceInputIcons>;
   /** Accessibility features to add for this input only (`calm` shows one still level instead of moving bars). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 type RecognitionLike = {
   lang: string;
@@ -100,15 +101,16 @@ const MIN = 0.14;
  * leaving the rest of your form alone, and it hands you the recording and, where the browser can, the words.
  */
 export const VoiceInput = forwardRef<HTMLDivElement, VoiceInputProps>(function VoiceInput(
-  {
-    listening: listeningProp, defaultListening = false, onListeningChange, onAudio, onTranscript, onError, lang, bars = 18, size = "md", showStatus = true,
-    disabled, labels, icons, accessibilityFeatures, className, style, ...rest
-  },
+  kilnProps,
   ref,
 ) {
+  const [{
+    listening: listeningProp, defaultListening = false, onListeningChange, onAudio, onTranscript, onError, lang, bars = 18, size = "md", showStatus = true,
+    disabled, labels, icons, accessibilityFeatures, className, style, ...rest
+  }, feel] = useFeelProps(kilnProps);
   const l = { ...voiceInputLabels, ...labels };
   const ic = useMemo(() => ({ ...voiceInputIcons, ...icons }), [icons]);
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const [listening, setListening] = useControllable(listeningProp, defaultListening, onListeningChange);
   const [status, setStatus] = useState<VoiceStatus>("idle");
   const [heard, setHeard] = useState("");
@@ -251,14 +253,13 @@ export const VoiceInput = forwardRef<HTMLDivElement, VoiceInputProps>(function V
   const live = listening && status === "listening";
 
   return (
-    <div ref={ref} {...rest} {...rootProps} className={cn("flex min-w-0 flex-col gap-2", className)} style={{ ...rootProps.style, ...style }}>
+    <div {...rest} {...rootProps} ref={joinRefs(rootProps.ref, ref)} className={cn("flex min-w-0 flex-col gap-2", className)} style={{ ...rootProps.style, ...style }}>
       <div className="flex items-center gap-3">
         <motion.button
           type="button"
           aria-label={l.button}
           aria-pressed={listening}
           disabled={disabled}
-          whileTap={disabled ? undefined : press}
           transition={springSnappy}
           onClick={() => {
             if (blocked) setStatus("idle");
@@ -270,8 +271,8 @@ export const VoiceInput = forwardRef<HTMLDivElement, VoiceInputProps>(function V
             buttonSizes[size],
           )}
         >
-          <motion.span aria-hidden initial={false} animate={{ opacity: blocked ? 0 : 1 }} transition={fade} className="grid place-items-center">{ic.mic}</motion.span>
-          <motion.span aria-hidden initial={false} animate={{ opacity: blocked ? 1 : 0 }} transition={fade} className="grid place-items-center">{ic.micOff}</motion.span>
+          <span aria-hidden data-on={!blocked || undefined} className="k-swap grid place-items-center">{ic.mic}</span>
+          <span aria-hidden data-on={blocked || undefined} className="k-swap grid place-items-center">{ic.micOff}</span>
         </motion.button>
 
         {/* The meter holds its room whether or not it is listening, so nothing shifts when it starts. */}

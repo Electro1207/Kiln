@@ -3,12 +3,13 @@ import { cn } from "../../cn";
 import type { Size } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { MenuContent, type DropdownMenuIcons, type MenuEntry } from "./DropdownMenu";
+import { CONTROL_FIT, useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 /** One menu in the bar: its name and what drops down. */
 export type MenubarMenu = { id: string; label: string; items: MenuEntry[]; disabled?: boolean };
 
 export type MenubarProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
-  menus: MenubarMenu[];
+  /** The menus, from left to right. */ menus: MenubarMenu[];
   size?: Size;
   /** Accessible name of the menu bar. Default "Application". */
   label?: string;
@@ -16,7 +17,7 @@ export type MenubarProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   icons?: Partial<DropdownMenuIcons>;
   /** Turn accessibility features on for this component only. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const sizes: Record<Size, string> = {
   sm: "h-7 px-2.5 text-[0.8125rem]",
@@ -29,10 +30,11 @@ const sizes: Record<Size, string> = {
  * menus, Down or Enter opens one, and while one is open Left and Right switch to the next.
  */
 export const Menubar = forwardRef<HTMLDivElement, MenubarProps>(function Menubar(
-  { menus, size = "md", label = "Application", icons, accessibilityFeatures, className, style, ...rest },
+  kilnProps,
   ref,
 ) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+  const [{ menus, size = "md", label = "Application", icons, accessibilityFeatures, className, style, ...rest }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel, CONTROL_FIT);
   const [open, setOpen] = useState<string | null>(null);
   const [stop, setStop] = useState<string | undefined>(undefined);
   const group = useId();
@@ -75,11 +77,10 @@ export const Menubar = forwardRef<HTMLDivElement, MenubarProps>(function Menubar
 
   return (
     <div
-      ref={ref}
       role="menubar"
       aria-label={label}
       {...rest}
-      {...rootProps}
+      {...rootProps} ref={joinRefs(rootProps.ref, ref)}
       onKeyDown={onBarKey}
       style={{ ...rootProps.style, ...style }}
       className={cn("inline-flex items-center gap-0.5 rounded-control border border-line bg-surface p-0.5", className)}

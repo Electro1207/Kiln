@@ -1,9 +1,10 @@
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef, useCallback, useEffect, useLayoutEffect, useImperativeHandle, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useMotionValueEvent, type MotionValue } from "motion/react";
 import { cn } from "../../cn";
 import { springFirm } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { Slider } from "../choice-controls/Slider";
+import { joinRefs, useFeelProps, zoomOf, type FeelProps } from "../../feel";
 
 /** Text used by ImageCropper. Pass a partial via `labels` to translate or reword. */
 export interface ImageCropperLabels {
@@ -34,16 +35,29 @@ export const ImageCropper = forwardRef<ImageCropperHandle, {
   src: string;
   /** Diameter of the frame in px. */
   size?: number;
-  maxZoom?: number;
-  shape?: "round" | "square";
+  /** How far people can zoom in; 1 is the picture filling the frame. */ maxZoom?: number;
+  /** Round, or square with rounded corners. */ shape?: "round" | "square";
   className?: string;
   /** Override any UI text. Merged over `imageCropperLabels`. */
   labels?: Partial<ImageCropperLabels>;
   /** Accessibility features to add for this cropper only. `reduceMotion` makes zoom and pan jump instead of gliding; arrow keys pan and +/- zoom, so nothing needs a drag. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}>(function ImageCropper({ src, size = 240, maxZoom = 3, shape = "round", className, labels, accessibilityFeatures }, ref) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps>(function ImageCropper(kilnProps, ref) {
+  const [{ src, size: asked = 240, maxZoom = 3, shape = "round", className, labels, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.reduceMotion;
+  // The frame is never wider than the room it is given.
+  const [size, setSize] = useState(asked);
+  const root = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const look = () => setSize(Math.max(80, Math.min(asked, el.clientWidth - 64)));
+    look();
+    const ro = new ResizeObserver(look);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [asked]);
   /** Glide to a value, or jump when motion is reduced. */
   const move = useCallback((mv: MotionValue<number>, to: number) => { if (still) mv.set(to); else animate(mv, to, springFirm); }, [still]);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -134,7 +148,7 @@ export const ImageCropper = forwardRef<ImageCropperHandle, {
 
   const r = size / 2;
   return (
-    <div {...rootProps} className={cn("flex flex-col items-center gap-5", className)}>
+    <div {...rootProps} ref={joinRefs(rootProps.ref, root)} className={cn("flex w-full flex-col items-center gap-5", className)}>
       <div
         ref={stage}
         role="slider"
@@ -154,10 +168,11 @@ export const ImageCropper = forwardRef<ImageCropperHandle, {
           const d = drag.current;
           if (!d) return;
           const { mx, my } = limits(zoom);
+          const z = zoomOf(e.currentTarget);
           // Past an edge the picture follows at a third of the speed, then eases back on release.
           const soft = (v: number, m: number) => (Math.abs(v) <= m ? v : Math.sign(v) * (m + (Math.abs(v) - m) / 3));
-          x.set(soft(d.x + e.clientX - d.px, mx));
-          y.set(soft(d.y + e.clientY - d.py, my));
+          x.set(soft(d.x + (e.clientX - d.px) / z, mx));
+          y.set(soft(d.y + (e.clientY - d.py) / z, my));
         }}
         onPointerUp={() => {
           drag.current = null;

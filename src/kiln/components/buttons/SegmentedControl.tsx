@@ -4,6 +4,7 @@ import { cn } from "../../cn";
 import { fade } from "../../motion";
 import { useControllable, type Size } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type Segment<T extends string> = { value: T; label: ReactNode; icon?: ReactNode };
 
@@ -12,6 +13,9 @@ const segSizes: Record<Size, string> = {
   md: "h-8 px-3.5 text-sm",
   lg: "h-10 px-4 text-[0.9375rem]",
 };
+
+/** The pill has to meet the edges of its track. */
+const TRACK_FIT = { height: "auto", exact: true } as const;
 
 export type SegmentedControlProps<T extends string> = {
   options: Segment<T>[];
@@ -27,13 +31,14 @@ export type SegmentedControlProps<T extends string> = {
   fullWidth?: boolean;
   /** Accessibility features to add for this control only. The selected segment is shown by a raised fill and `aria-checked`, never colour alone; `highContrast`, `largeTargets` and `strongFocus` are answered by the page CSS. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** A row of mutually exclusive options; the chosen one gets a raised fill that fades in place. */
-export function SegmentedControl<T extends string>({
+export function SegmentedControl<T extends string>(kilnProps: SegmentedControlProps<T>) {
+  const [{
   options, value: valueProp, defaultValue, onChange: onChangeProp, size = "md", label, className, fullWidth, accessibilityFeatures,
-}: SegmentedControlProps<T>) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+}, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel, TRACK_FIT);
   const [value, onChange] = useControllable<T>(valueProp, (defaultValue ?? options[0]?.value) as T, onChangeProp);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const onKey = (e: KeyboardEvent, i: number) => {
@@ -49,7 +54,7 @@ export function SegmentedControl<T extends string>({
       {...rootProps}
       role="radiogroup"
       aria-label={label}
-      className={cn("relative isolate inline-flex rounded-control bg-track p-1", fullWidth && "flex w-full", className)}
+      className={cn("relative isolate inline-flex items-center rounded-control bg-track p-1", fullWidth && "flex w-full", className)}
     >
       {options.map((o, i) => {
         const on = o.value === value;
@@ -76,9 +81,9 @@ export function SegmentedControl<T extends string>({
                 style={{ borderRadius: 6 }}
               />
             {/* The label sits above the travelling pill, in every item, so the pill never covers a word. */}
-            <span className="relative z-[1] inline-flex items-center gap-1.5">
+            <span className="relative z-[1] inline-flex min-w-0 max-w-full items-center gap-1.5">
               {o.icon}
-              {o.label}
+              {typeof o.label === "string" ? <span className="truncate">{o.label}</span> : o.label}
             </span>
           </button>
         );

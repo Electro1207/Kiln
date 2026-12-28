@@ -3,6 +3,7 @@ import { Search } from "lucide-react";
 import { cn } from "../../cn";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { Dialog } from "../overlays/Dialog";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type Shortcut = { keys: string[]; label: string; /** Keys pressed one after another rather than together. */ sequence?: boolean };
 export type ShortcutGroup = { title: string; shortcuts: Shortcut[] };
@@ -32,7 +33,7 @@ export interface KeyboardShortcutsSheetIcons {
 export const keyboardShortcutsSheetIcons: KeyboardShortcutsSheetIcons = { search: <Search /> };
 
 export type KeyboardShortcutsSheetProps = {
-  groups: ShortcutGroup[];
+  /** The groups, in order, each with its own items. */ groups: ShortcutGroup[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Open on "?" anywhere outside a text field. Default true. */
@@ -44,7 +45,7 @@ export type KeyboardShortcutsSheetProps = {
   icons?: Partial<KeyboardShortcutsSheetIcons>;
   /** Accessibility features to add for this sheet only (`reduceMotion` fades the dialog in instead of sliding or scaling it; `screenReaderHints` names the filter and the number of shortcuts shown). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const isTyping = (t: EventTarget | null) => {
   const el = t as HTMLElement | null;
@@ -60,8 +61,9 @@ function Key({ k }: { k: string }) {
 }
 
 /** The list of keyboard shortcuts, in groups, with a filter. "?" opens it. */
-export function KeyboardShortcutsSheet({ groups, open, onOpenChange, listen = true, title = "Keyboard shortcuts", labels, icons, accessibilityFeatures }: KeyboardShortcutsSheetProps) {
-  const { a11y } = useA11yProps(accessibilityFeatures);
+export function KeyboardShortcutsSheet(kilnProps: KeyboardShortcutsSheetProps) {
+  const [{ groups, open, onOpenChange, listen = true, title = "Keyboard shortcuts", labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...keyboardShortcutsSheetLabels, ...labels };
   const ic = { ...keyboardShortcutsSheetIcons, ...icons };
   const [q, setQ] = useState("");
@@ -106,11 +108,11 @@ export function KeyboardShortcutsSheet({ groups, open, onOpenChange, listen = tr
         />
       </label>
       {a11y.screenReaderHints && <p className="sr-only" role="status">{l.count(shown.reduce((n, g) => n + g.shortcuts.length, 0))}</p>}
-      <div className="max-h-[55vh] overflow-y-auto pr-1">
+      <div className="max-h-[55vh] k-scroll overflow-y-auto pr-1">
         {shown.length === 0 ? (
           <p className="py-8 text-center text-sm text-muted">{l.noMatch(q)}</p>
         ) : (
-          <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+          <div className="grid gap-x-8 gap-y-6 grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
             {shown.map((g) => (
               <section key={g.title}>
                 <h3 className="mb-2 text-[0.8125rem] font-medium text-muted">{g.title}</h3>

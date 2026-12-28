@@ -23,6 +23,9 @@ The bar is **production grade**: no visible quirk, overlap, flicker, jump or 1px
 - **State marks fade; they don't travel.** A radio dot, a checkbox fill or a selected tick fades (plus at most a tiny scale for a tick being drawn). Something that moves or scales inside its container reads as a wobble.
 - **Swaps share one cell.** When an icon or a label swaps, both versions sit in the same grid cell (`grid [&>*]:[grid-area:1/1]`) and cross-fade. Never `AnimatePresence mode="popLayout"` inside a flex or grid that centres, because the incoming element lands in a second row for a few frames. The cell keeps the width of the larger version, so nothing reflows.
 - **Only transform and opacity animate.** A small element's `width` is allowed when a shape must stay a pill (the switch thumb). Never animate `top`, `left`, `margin` or `padding`.
+- **Nothing grows from zero.** Entrances start at `scale: 0.97` with a fade, never lower. Drawing a value (a bar, a progress fill) is not an entrance.
+- **Icon swaps use `k-swap`**: opacity, 0.97 scale and a 4px blur over 180 ms. It is the one general exception to the no-blur rule, because it is one small element at a time.
+- **Press feedback is not written per component.** `feel.tsx` presses every button inside a Kiln root; no `whileTap={{ scale }}`.
 - `layoutId` elements with rounded corners set `borderRadius` in `style`, in px.
 
 ## Selection indicators: disappear and reappear
@@ -60,6 +63,14 @@ The bar is **production grade**: no visible quirk, overlap, flicker, jump or 1px
 - No two animation engines driving one visual: don't animate `x` and `width` of the same thing together. Mixing Motion's JS path and the compositor desynchronises them and stutters, which is what the old switch did.
 - Don't put `content-visibility: auto` on page sections: the estimated heights change as sections render, and the page jumps while scrolling.
 - Check by recording every frame while each demo is exercised, at normal speed and at 4× CPU slowdown, and fix anything that drops a frame.
+
+## Feel
+
+`docs/FEEL.md` is the guide. Every component takes `FeelProps`: `useFeelProps` in its first line, `feel` passed to `useA11yProps`, `rootProps` (which carries a ref and a style) spread on the root and merged with the component's own through `joinRefs` and `{ ...rootProps.style, … }`. Every scroll area has `k-scroll`. Only controls pass a fit (`CONTROL_FIT`); cards and sections keep the page's text size.
+
+**Nothing leaves its box.** Lay out by the component's own width: `@container` on the root and `@xl:` / `@2xl:` / `@4xl:` inside, never `sm:` / `md:` / `lg:` (those are for overlays, touch sizes and input text). Start a grid at `grid-cols-1`, let rows of buttons `flex-wrap`, and give text that sits beside something `min-w-0`. `tests/fit.spec.ts` resizes every preview and fails if anything pokes out.
+
+Documentation is generated: write the JSDoc, then `npm run gen:docs`. Don't edit `docs/components/` or `src/gallery/docs/`.
 
 ## Accessibility
 

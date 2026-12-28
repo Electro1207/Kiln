@@ -4,6 +4,7 @@ import { Gem } from "lucide-react";
 import { cn } from "../../cn";
 import { easeOut, springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by SecretHunt. Pass a partial via `labels` to translate or reword. */
 export interface SecretHuntLabels {
@@ -58,7 +59,7 @@ export type SecretHuntProps = {
    * AccessibilityScope: "all", "none", a profile name, a list of profiles, or single features. Reduced motion makes a find fade away, with no spin or hop, and the notice fade in place.
    */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 function readFound(key?: string): Set<string> {
   if (!key) return new Set();
@@ -76,8 +77,9 @@ function readFound(key?: string): Set<string> {
  * notice with the count. Finds can be remembered between visits. Nothing appears unless someone
  * goes looking: the secrets are small, and the notice only answers a find.
  */
-export function SecretHunt({ children, total, storageKey, onFound, onComplete, noticeFor = 2800, noticeClassName, labels, icons, accessibilityFeatures }: SecretHuntProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function SecretHunt(kilnProps: SecretHuntProps) {
+  const [{ children, total, storageKey, onFound, onComplete, noticeFor = 2800, noticeClassName, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.reduceMotion;
   const l = { ...secretHuntLabels, ...labels };
   const ic = { ...secretHuntIcons, ...icons };
@@ -120,7 +122,7 @@ export function SecretHunt({ children, total, storageKey, onFound, onComplete, n
           {notice && (
             <motion.div
               key={notice.key}
-              initial={still ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.96 }}
+              initial={still ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.97 }}
               animate={still ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
               exit={still ? { opacity: 0, transition: { duration: 0.15 } } : { opacity: 0, y: 8, transition: { duration: 0.25, ease: easeOut } }}
               transition={still ? { duration: 0.15 } : springSoft}
@@ -167,7 +169,6 @@ export function Secret({ id, label, children, className }: SecretProps) {
           onClick={() => ctx.collect(id)}
           exit={ctx.still ? { opacity: 0, transition: { duration: 0.2 } } : { y: -28, rotate: 200, scale: 1.4, opacity: 0, transition: { duration: 0.7, ease: easeOut } }}
           whileHover={ctx.still ? undefined : { scale: 1.15 }}
-          whileTap={ctx.still ? undefined : { scale: 0.9 }}
           transition={springSoft}
           className={cn(
             "inline-grid size-8 place-items-center rounded-full text-accent opacity-40 outline-none transition-opacity duration-300 hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-accent [&>svg]:size-4",

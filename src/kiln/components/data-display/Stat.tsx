@@ -4,6 +4,7 @@ import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { cn } from "../../cn";
 import { springFirm } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type StatProps = {
   label: string;
@@ -13,14 +14,14 @@ export type StatProps = {
   delta?: number;
   /** Set when a rise is bad news (latency, churn) so the colour reads right. */
   invert?: boolean;
-  note?: string;
+  /** Small text beside the change, e.g. "since last week". */ note?: string;
   locale?: string;
   className?: string;
   /** Replace any built-in icon. Merged over `statIcons`. */
   icons?: Partial<StatIcons>;
   /** Accessibility features to add here. `calm`, `reduceMotion` and `noFlashing` show the final figure at once. Screen readers get only the final value. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 export interface StatIcons {
   /** Beside a rise. */
@@ -31,8 +32,9 @@ export interface StatIcons {
 export const statIcons: StatIcons = { up: <ArrowUpRight />, down: <ArrowDownRight /> };
 
 /** A figure that counts up once when it scrolls into view. */
-export function Stat({ label, value, format, delta, invert, note, locale = "en-GB", className, icons, accessibilityFeatures }: StatProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function Stat(kilnProps: StatProps) {
+  const [{ label, value, format, delta, invert, note, locale = "en-GB", className, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const ic = { ...statIcons, ...icons };
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
@@ -53,7 +55,7 @@ export function Stat({ label, value, format, delta, invert, note, locale = "en-G
 
   const good = delta == null ? null : invert ? delta < 0 : delta > 0;
   return (
-    <div ref={ref} {...rootProps} className={cn("flex min-w-0 flex-col gap-1", className)}>
+    <div {...rootProps} ref={joinRefs(rootProps.ref, ref)} className={cn("flex min-w-0 flex-col gap-1", className)}>
       <span className="text-[0.8125rem] font-medium text-muted">{label}</span>
       <motion.span aria-hidden className="tabular text-[1.75rem] leading-tight text-ink">
         {text}

@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { cn } from "../../cn";
 import { staggerChild, staggerParent } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type TimelineItem = {
   id: string;
@@ -24,8 +25,9 @@ const tones = {
 };
 
 /** An activity feed. Entries rise in one after another when it scrolls into view; `calm`, `reduceMotion` and `noFlashing` show them at once. */
-export function Timeline({ items, className, accessibilityFeatures }: { items: TimelineItem[]; className?: string; /** Accessibility features to add for this feed only (`calm`, `reduceMotion` and `noFlashing` skip the entrance; `highContrast` makes the connecting line solid). Adds to the person's own settings, never removes them. */ accessibilityFeatures?: AccessibilityFeaturesProp }) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function Timeline(kilnProps: { items: TimelineItem[]; className?: string; /** Accessibility features to add for this feed only (`calm`, `reduceMotion` and `noFlashing` skip the entrance; `highContrast` makes the connecting line solid). Adds to the person's own settings, never removes them. */ accessibilityFeatures?: AccessibilityFeaturesProp } & FeelProps) {
+  const [{ items, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion || a11y.noFlashing;
   return (
     <motion.ol

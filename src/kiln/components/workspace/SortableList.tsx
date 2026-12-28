@@ -6,6 +6,7 @@ import { useControllable } from "../../controllable";
 import { springFirm } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { announce } from "../accessibility/announce";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 /** Icons used by SortableList. Pass a partial via `icons` to swap any of them. */
 export interface SortableListIcons {
@@ -21,10 +22,10 @@ export type SortableListProps<T> = {
   defaultItems?: T[];
   /** Called with the new order, controlled or not. */
   onReorder?: (items: T[]) => void;
-  getKey: (item: T) => string;
+  /** A stable, unique key for an item. */ getKey: (item: T) => string;
   /** Text read out when an item moves, e.g. its title. */
   getLabel: (item: T) => string;
-  renderItem: (item: T, index: number) => ReactNode;
+  /** Draws one item. */ renderItem: (item: T, index: number) => ReactNode;
   label: string;
   /** Override any UI text. Merged over `sortableListLabels`. */
   labels?: Partial<SortableListLabels>;
@@ -33,7 +34,7 @@ export type SortableListProps<T> = {
   className?: string;
   /** Accessibility features to add for this list only (adds to the person's settings). */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** Text used by SortableList. Pass a partial via `labels` to translate or reword. */
 export interface SortableListLabels {
@@ -51,8 +52,9 @@ export const sortableListLabels: SortableListLabels = {
  * A list reordered by dragging its handles. Keyboard: focus a handle and use
  * the Up and Down arrows (Home and End jump to either end).
  */
-export function SortableList<T>({ items: itemsProp, defaultItems, onReorder: onReorderProp, getKey, getLabel, renderItem, label, labels, icons, className, accessibilityFeatures }: SortableListProps<T>) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function SortableList<T>(kilnProps: SortableListProps<T>) {
+  const [{ items: itemsProp, defaultItems, onReorder: onReorderProp, getKey, getLabel, renderItem, label, labels, icons, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...sortableListLabels, ...labels };
   const ic = { ...sortableListIcons, ...icons };
   const [items, onReorder] = useControllable<T[]>(itemsProp, defaultItems ?? [], onReorderProp);
@@ -71,8 +73,7 @@ export function SortableList<T>({ items: itemsProp, defaultItems, onReorder: onR
 
   return (
     <Reorder.Group
-        {...rootProps}
-        ref={listRef}
+        {...rootProps} ref={joinRefs(rootProps.ref, listRef)}
         axis="y"
         values={items}
         onReorder={onReorder}

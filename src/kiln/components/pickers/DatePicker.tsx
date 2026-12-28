@@ -7,6 +7,7 @@ import { AnchoredLayer, SwapText } from "../shared/Anchored";
 import { useControllable, type Size } from "../../controllable";
 import { inputSizes } from "../shared/Field";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 export const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
@@ -84,10 +85,10 @@ type CalendarBase = {
   icons?: Partial<CalendarIcons>;
   /** Accessibility features to add for this calendar only (`calm` and `reduceMotion` make months change without sliding; `colourSafe` and `highContrast` outline the days inside a range; adds to the person's settings, never removes them). */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 export type CalendarProps =
   | (CalendarBase & {
-      mode?: "single";
+      /** Pick one date or a range. */ mode?: "single";
       /** Controlled selection. Leave out and use `defaultValue` to let the calendar keep its own. */
       value?: Date | null;
       /** Starting selection when uncontrolled. Default: none. */
@@ -95,7 +96,7 @@ export type CalendarProps =
       onChange?: (d: Date) => void;
     })
   | (CalendarBase & {
-      mode: "range";
+      /** Pick one date or a range. */ mode: "range";
       /** Controlled range. Leave out and use `defaultValue` to let the calendar keep its own. */
       value?: DateRange;
       /** Starting range when uncontrolled. Default: empty. */
@@ -105,7 +106,7 @@ export type CalendarProps =
 
 /** A month grid for picking one date (`mode="single"`, the default) or a range (`mode="range"`). Arrow keys, Page Up/Down, Home and End move focus. */
 export function Calendar(props: CalendarProps) {
-  const { a11y, rootProps } = useA11yProps(props.accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(props.accessibilityFeatures, useFeelProps(props)[1]);
   const still = a11y.calm || a11y.reduceMotion;
   const marked = a11y.colourSafe || a11y.highContrast;
   const l = { ...calendarLabels, ...props.labels };
@@ -311,7 +312,7 @@ export function Calendar(props: CalendarProps) {
                         <motion.span
                           key="sel"
                           aria-hidden
-                          initial={{ opacity: 0, scale: still ? 1 : 0.9 }}
+                          initial={{ opacity: 0, scale: still ? 1 : 0.97 }}
                           animate={{ opacity: 1, scale: 1 }}
                           exit={{ opacity: 0 }}
                           transition={{ opacity: { duration: 0.12, ease: "linear" }, scale: springSoft }}
@@ -427,11 +428,12 @@ export type DatePickerProps = {
   className?: string;
   /** Accessibility features to add for this picker only (`calm` and `reduceMotion` make months change without sliding; `colourSafe` and `highContrast` outline the days inside a range; adds to the person's settings, never removes them). */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** A button that opens a calendar. Controlled with `value` + `onChange`, or uncontrolled with `defaultValue`. */
-export function DatePicker({ value: valueProp, defaultValue = null, onChange: onChangeProp, label, placeholder, min, max, size = "md", locale, labels, icons, className, accessibilityFeatures }: DatePickerProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function DatePicker(kilnProps: DatePickerProps) {
+  const [{ value: valueProp, defaultValue = null, onChange: onChangeProp, label, placeholder, min, max, size = "md", locale, labels, icons, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...datePickerLabels, ...labels };
   const ic = useMemo(() => ({ ...datePickerIcons, ...icons }), [icons]);
   const id = useId();
@@ -536,7 +538,7 @@ export type DateRangePickerProps = {
   onChange?: (r: DateRange) => void;
   label?: string;
   placeholder?: string;
-  presets?: RangePreset[];
+  /** Ready-made ranges, such as the last 7 days. */ presets?: RangePreset[];
   min?: Date;
   /** Trigger height and text size. Defaults to md. */
   size?: Size;
@@ -549,12 +551,13 @@ export type DateRangePickerProps = {
   className?: string;
   /** Accessibility features to add for this picker only (`calm` and `reduceMotion` make months change without sliding; `colourSafe` and `highContrast` outline the days inside a range; adds to the person's settings, never removes them). */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const emptyRange: DateRange = { start: null, end: null };
 
 /** A button that opens a range calendar with presets. Controlled with `value` + `onChange`, or uncontrolled with `defaultValue`. */
-export function DateRangePicker({
+export function DateRangePicker(kilnProps: DateRangePickerProps) {
+  const [{
   value: valueProp,
   defaultValue = emptyRange,
   onChange: onChangeProp,
@@ -568,8 +571,8 @@ export function DateRangePicker({
   icons,
   className,
   accessibilityFeatures,
-}: DateRangePickerProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+}, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...dateRangePickerLabels, ...labels };
   const ic = useMemo(() => ({ ...dateRangePickerIcons, ...icons }), [icons]);
   const presets = presetsProp ?? makePresets(l);
@@ -592,7 +595,7 @@ export function DateRangePicker({
       <Trigger id={id} size={size} icon={ic.calendar} label={label} text={text} placeholder={placeholder ?? l.placeholder} open={open} onClick={() => setOpen((o) => !o)} triggerRef={triggerRef} />
       <AnchoredLayer open={open} onClose={() => setOpen(false)} anchor={triggerRef} role="dialog" aria-label={l.dialog}>
         <div className="flex flex-col sm:flex-row">
-          <div className="flex gap-1 overflow-x-auto p-2 sm:w-36 sm:flex-col sm:pr-0">
+          <div className="flex gap-1 k-scroll overflow-x-auto p-2 sm:w-36 sm:flex-col sm:pr-0">
             {presets.map((p) => (
               <button
                 key={p.label}

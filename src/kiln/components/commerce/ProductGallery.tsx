@@ -5,6 +5,7 @@ import { useControllable } from "../../controllable";
 import { fade, springSoft } from "../../motion";
 import type { ProductImage } from "./commerce";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, zoomOf, type FeelProps } from "../../feel";
 
 /** Text used by ProductGallery. Pass a partial via `labels` to translate or reword. */
 export interface ProductGalleryLabels {
@@ -26,10 +27,8 @@ export const productGalleryLabels: ProductGalleryLabels = {
  * picture magnifies under the pointer; on touch, swipe between pictures; with a
  * keyboard, the arrow keys. Pictures cross-fade; nothing slides across another.
  */
-export function ProductGallery({
-  images, value, defaultValue = 0, onChange, zoom: zoomProp = 2.2, className, ratio = 1, labels, accessibilityFeatures,
-}: {
-  images: ProductImage[];
+export function ProductGallery(kilnProps: {
+  /** The pictures, in order. */ images: ProductImage[];
   /** Controlled index; leave out to let the gallery keep its own. */
   value?: number;
   /** Where an uncontrolled gallery starts. Default 0. */
@@ -45,8 +44,11 @@ export function ProductGallery({
   labels?: Partial<ProductGalleryLabels>;
   /** Accessibility features to add for this gallery only. Reduced motion and calm turn the pointer zoom off; high contrast keeps the other thumbnails and dots at full strength. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{
+  images, value, defaultValue = 0, onChange, zoom: zoomProp = 2.2, className, ratio = 1, labels, accessibilityFeatures,
+}, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...productGalleryLabels, ...labels };
   const zoom = a11y.reduceMotion || a11y.calm ? 1 : zoomProp;
   const id = useId();
@@ -73,8 +75,9 @@ export function ProductGallery({
     const r = stage.current!.getBoundingClientRect();
     const px = Math.min(Math.max(e.clientX - r.left, 0), r.width);
     const py = Math.min(Math.max(e.clientY - r.top, 0), r.height);
-    zx.set((r.width / 2 - px) * (zoom - 1));
-    zy.set((r.height / 2 - py) * (zoom - 1));
+    const z = zoomOf(stage.current!);
+    zx.set(((r.width / 2 - px) * (zoom - 1)) / z);
+    zy.set(((r.height / 2 - py) * (zoom - 1)) / z);
   };
   const enter = (e: RPointerEvent) => {
     if (!fine || zoom <= 1 || e.pointerType !== "mouse") return;
@@ -120,7 +123,7 @@ export function ProductGallery({
           className="absolute inset-0 grid touch-pan-y [&>*]:[grid-area:1/1]"
           drag={fine ? false : "x"}
           dragConstraints={{ left: 0, right: 0 }}
-          dragElastic={0.18}
+          dragElastic={feel.rubberBand === false ? 0 : 0.18}
           dragMomentum={false}
           onDragEnd={onSwipe}
           style={{ x: 0 }}
@@ -152,7 +155,7 @@ export function ProductGallery({
       </div>
 
       {images.length > 1 && (
-        <div role="tablist" aria-label={l.pictures} className="flex gap-2.5 overflow-x-auto p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div role="tablist" aria-label={l.pictures} className="flex gap-2.5 k-scroll overflow-x-auto p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {images.map((im, i) => {
             const on = i === index;
             return (

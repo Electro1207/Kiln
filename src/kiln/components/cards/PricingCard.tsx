@@ -7,6 +7,7 @@ import { fade } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { Button } from "../buttons/Button";
 import { NumberTicker } from "../data-display/NumberTicker";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type Billing = "monthly" | "yearly";
 
@@ -22,7 +23,7 @@ export interface BillingToggleLabels {
 export const billingToggleLabels: BillingToggleLabels = { billingPeriod: "Billing period", monthly: "Monthly", yearly: "Yearly" };
 
 /** Monthly / yearly switch with a sliding thumb. */
-export function BillingToggle({ value: valueProp, defaultValue = "monthly", onChange: onChangeProp, saving, labels, accessibilityFeatures }: {
+export function BillingToggle(kilnProps: {
   /** Accessibility features to add for this toggle only. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
   /** Controlled billing period. Leave out to let the toggle keep its own. */
@@ -31,12 +32,13 @@ export function BillingToggle({ value: valueProp, defaultValue = "monthly", onCh
   defaultValue?: Billing;
   /** Called with the new period, controlled or not. */
   onChange?: (b: Billing) => void;
-  saving?: string;
+  /** What paying yearly saves, e.g. `"Save 20%"`. */ saving?: string;
   /** Override any UI text. Merged over `billingToggleLabels`. */
   labels?: Partial<BillingToggleLabels>;
-}) {
+} & FeelProps) {
+  const [{ value: valueProp, defaultValue = "monthly", onChange: onChangeProp, saving, labels, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
   const l = { ...billingToggleLabels, ...labels };
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const [value, onChange] = useControllable<Billing>(valueProp, defaultValue, onChangeProp);
   const opts: { id: Billing; label: string }[] = [
     { id: "monthly", label: l.monthly },
@@ -96,11 +98,11 @@ export type PricingCardProps = {
   description: string;
   /** Price per month for each billing period. */
   price: Record<Billing, number>;
-  billing: Billing;
-  currency?: string;
-  features: string[];
-  cta: string;
-  featured?: boolean;
+  /** Which price to show; the figure rolls when it changes. */ billing: Billing;
+  /** ISO 4217 code, e.g. `"EUR"`. */ currency?: string;
+  /** What the plan includes, one line each. */ features: string[];
+  /** Text of the button. */ cta: string;
+  /** Marks the plan you recommend. */ featured?: boolean;
   onSelect?: () => void;
   className?: string;
   /** Locale for the price format. Defaults to NumberTicker's. */
@@ -111,11 +113,12 @@ export type PricingCardProps = {
   icons?: Partial<PricingCardIcons>;
   /** Accessibility features to add for this one only (the featured plan is also named in words, so `colourSafe` needs nothing more; `highContrast` thickens its border). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** One plan in a pricing table: name, price, features and a call to action. `featured` raises it. */
-export function PricingCard({ name, description, price, billing, currency = "EUR", features, cta, featured, onSelect, className, locale, labels, icons, accessibilityFeatures }: PricingCardProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function PricingCard(kilnProps: PricingCardProps) {
+  const [{ name, description, price, billing, currency = "EUR", features, cta, featured, onSelect, className, locale, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...pricingCardLabels, ...labels };
   const ic = { ...pricingCardIcons, ...icons };
   return (

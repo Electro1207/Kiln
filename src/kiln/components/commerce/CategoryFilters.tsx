@@ -9,6 +9,7 @@ import { Slider } from "../choice-controls/Slider";
 import { Drawer } from "../overlays/Drawer";
 import { Button } from "../buttons/Button";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by CategoryFilters. Pass a partial via `labels` to translate or reword. */
 export interface CategoryFiltersLabels {
@@ -105,14 +106,14 @@ export const categoryFiltersIcons: CategoryFiltersIcons = {
  * Faceted filters: a sidebar on wide screens, a drawer on phones, and the
  * active filters as chips above the results.
  */
-export function CategoryFilters({ facets, value: valueProp, defaultValue, onChange: onChangeProp, resultCount, children, className, labels, icons, accessibilityFeatures }: {
-  facets: Facet[];
+export function CategoryFilters(kilnProps: {
+  /** The filters to offer, with their counts. */ facets: Facet[];
   /** Active filters; leave out to let the component keep them. */
   value?: FilterValue;
   /** Starting filters when uncontrolled. Defaults to none. */
   defaultValue?: FilterValue;
   onChange?: (v: FilterValue) => void;
-  resultCount: number;
+  /** How many products match, shown on the phone drawer's button. */ resultCount: number;
   /** The results grid. */
   children: ReactNode;
   className?: string;
@@ -122,8 +123,9 @@ export function CategoryFilters({ facets, value: valueProp, defaultValue, onChan
   icons?: Partial<CategoryFiltersIcons>;
   /** Accessibility features to add for these filters only. High contrast makes the swatch outlines solid. The selected state is also shown by a tick, never by colour alone. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{ facets, value: valueProp, defaultValue, onChange: onChangeProp, resultCount, children, className, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...categoryFiltersLabels, ...labels };
   const ic = useMemo(() => ({ ...categoryFiltersIcons, ...icons }), [icons]);
   const [value, onChange] = useControllable<FilterValue>(valueProp, defaultValue ?? emptyFilters(facets), onChangeProp);
@@ -132,8 +134,9 @@ export function CategoryFilters({ facets, value: valueProp, defaultValue, onChan
   const clearAll = () => onChange(emptyFilters(facets));
 
   return (
-    <div {...rootProps} className={cn("grid w-full gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10", className)}>
-      <aside className="hidden lg:block" aria-label={l.filters}>
+    <div {...rootProps} className={cn("@container w-full", className)}>
+      <div className="grid grid-cols-1 gap-6 @4xl:grid-cols-[240px_minmax(0,1fr)] @4xl:gap-10">
+      <aside className="hidden @4xl:block" aria-label={l.filters}>
         <FilterPanel facets={facets} value={value} onChange={onChange} labels={l} icons={ic} accessibilityFeatures={accessibilityFeatures} />
       </aside>
 
@@ -142,7 +145,7 @@ export function CategoryFilters({ facets, value: valueProp, defaultValue, onChan
           <p className="text-sm text-muted" aria-live="polite">
             {l.results(resultCount, <span className="font-medium text-ink tabular">{resultCount}</span>)}
           </p>
-          <Button variant="outline" size="sm" leading={ic.filters} onClick={() => setDrawer(true)} className="lg:hidden">
+          <Button variant="outline" size="sm" leading={ic.filters} onClick={() => setDrawer(true)} className="@4xl:hidden">
             {chips.length ? l.filtersWithCount(chips.length) : l.filters}
           </Button>
         </div>
@@ -156,9 +159,9 @@ export function CategoryFilters({ facets, value: valueProp, defaultValue, onChan
                     key={c.key}
                     type="button"
                     layout="position"
-                    initial={{ opacity: 0, scale: 0.94 }}
+                    initial={{ opacity: 0, scale: 0.97 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.12 } }}
+                    exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.12 } }}
                     transition={springFirm}
                     onClick={() => onChange(c.clear(value))}
                     aria-label={l.removeFilter(c.label)}
@@ -177,6 +180,7 @@ export function CategoryFilters({ facets, value: valueProp, defaultValue, onChan
 
         {children}
       </div>
+      </div>
 
       <Drawer open={drawer} onOpenChange={setDrawer} side="bottom" title={l.filters}
         footer={
@@ -192,8 +196,9 @@ export function CategoryFilters({ facets, value: valueProp, defaultValue, onChan
 }
 
 /** The facet groups themselves; used in the sidebar and in the phone drawer. */
-export function FilterPanel({ facets, value, onChange, labels, icons, accessibilityFeatures }: { facets: Facet[]; value: FilterValue; onChange: (v: FilterValue) => void; labels?: Partial<CategoryFiltersLabels>; /** Replace any built-in icon. Merged over `categoryFiltersIcons`. */ icons?: Partial<CategoryFiltersIcons>; /** Accessibility features to add for this panel only. Adds to the person's own settings, never removes them. */ accessibilityFeatures?: AccessibilityFeaturesProp }) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function FilterPanel(kilnProps: { /** The filters to offer, with their counts. */ facets: Facet[]; value: FilterValue; onChange: (v: FilterValue) => void; labels?: Partial<CategoryFiltersLabels>; /** Replace any built-in icon. Merged over `categoryFiltersIcons`. */ icons?: Partial<CategoryFiltersIcons>; /** Accessibility features to add for this panel only. Adds to the person's own settings, never removes them. */ accessibilityFeatures?: AccessibilityFeaturesProp } & FeelProps) {
+  const [{ facets, value, onChange, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...categoryFiltersLabels, ...labels };
   const ic = { ...categoryFiltersIcons, ...icons };
   const toggle = (id: string, val: string, on: boolean) => {

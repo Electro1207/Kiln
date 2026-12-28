@@ -7,6 +7,7 @@ import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { announce } from "../accessibility/announce";
 import { Button } from "../buttons/Button";
 import { Dialog } from "../overlays/Dialog";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by SessionTimeout. Pass a partial via `labels` to translate or reword. */
 export interface SessionTimeoutLabels {
@@ -67,7 +68,7 @@ export type SessionTimeoutProps = {
   accessibilityFeatures?: AccessibilityFeaturesProp;
   /** Styles the dialog panel. */
   className?: string;
-};
+} & FeelProps;
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
@@ -75,13 +76,14 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
  * Warns a person before their session ends. It opens inside the warning window with a
  * live countdown, "Stay signed in" and "Sign out", and tells screen readers at 60 and 10 seconds.
  */
-export function SessionTimeout({
+export function SessionTimeout(kilnProps: SessionTimeoutProps) {
+  const [{
   expiresAt, warnBefore = 120, open: openProp, onStay, onSignOut, onExpire, labels, icons, accessibilityFeatures, className,
-}: SessionTimeoutProps) {
+}, feel] = useFeelProps(kilnProps);
   const l = { ...sessionTimeoutLabels, ...labels };
   const say = l.announce;
   const ic = useMemo(() => ({ ...sessionTimeoutIcons, ...icons }), [icons]);
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const end = typeof expiresAt === "number" ? expiresAt : expiresAt.getTime();
   const span = warnBefore * (a11y.extendedTime ? 3 : 1);
   const [secs, setSecs] = useState(() => Math.max(0, Math.ceil((end - Date.now()) / 1000)));

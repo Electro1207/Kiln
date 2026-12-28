@@ -5,6 +5,7 @@ import { cn } from "../../cn";
 import { spring } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { MenuContent } from "../menus/DropdownMenu";
+import { CONTROL_FIT, useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type Crumb = { label: string; href?: string; onClick?: () => void };
 
@@ -36,11 +37,12 @@ export type BreadcrumbsProps = {
   icons?: Partial<BreadcrumbsIcons>;
   /** Accessibility features for this trail only. The current page is marked `aria-current`; high contrast and text size are page-wide. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** A trail of links. When the trail is wider than its box, the middle folds into a menu. */
-export function Breadcrumbs({ items, className, labels, icons, accessibilityFeatures }: BreadcrumbsProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function Breadcrumbs(kilnProps: BreadcrumbsProps) {
+  const [{ items, className, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel, CONTROL_FIT);
   const l = { ...breadcrumbsLabels, ...labels };
   const ic = { ...breadcrumbsIcons, ...icons };
   const boxRef = useRef<HTMLElement>(null);
@@ -89,7 +91,7 @@ export function Breadcrumbs({ items, className, labels, icons, accessibilityFeat
   const sep = <span aria-hidden className="grid shrink-0 place-items-center text-faint [&>svg]:size-3.5">{ic.separator}</span>;
 
   return (
-    <nav ref={boxRef} aria-label={l.nav} {...rootProps} className={cn("relative w-full min-w-0 text-sm", className)}>
+    <nav aria-label={l.nav} {...rootProps} ref={joinRefs(rootProps.ref, boxRef)} className={cn("relative w-full min-w-0 text-sm", className)}>
       <ol ref={ghostRef} aria-hidden className="pointer-events-none invisible absolute flex w-max items-center gap-1.5">
         {items.map((c, i) => (
           <li key={i} className="flex items-center gap-1.5 whitespace-nowrap">{i > 0 && sep}{c.label}</li>
@@ -104,7 +106,7 @@ export function Breadcrumbs({ items, className, labels, icons, accessibilityFeat
               layout="position"
               transition={spring}
               initial={false}
-              className={cn("flex items-center gap-1.5 whitespace-nowrap", last ? "min-w-0" : "shrink-0", !last && i > 0 && "max-w-40")}
+              className={cn("flex items-center gap-1.5 whitespace-nowrap", last ? "min-w-12" : c === "more" ? "shrink-0" : "min-w-0 shrink-[4]", !last && i > 0 && "max-w-40")}
             >
               {i > 0 && sep}
               {c === "more" ? (

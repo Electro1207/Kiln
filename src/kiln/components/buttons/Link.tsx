@@ -1,6 +1,7 @@
 import { forwardRef, useMemo, type AnchorHTMLAttributes, type ReactNode } from "react";
 import { cn } from "../../cn";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 /** Icons used by Link. Pass a partial via `icons` to replace any. */
 export interface LinkIcons {
@@ -16,16 +17,16 @@ export const linkIcons: LinkIcons = {
 };
 
 /** Text link whose underline draws in from the left on hover and focus. */
-export const Link = forwardRef<HTMLAnchorElement, AnchorHTMLAttributes<HTMLAnchorElement> & { children: ReactNode; tone?: "accent" | "ink"; external?: boolean; /** Replace any built-in icon. Merged over `linkIcons`. */ icons?: Partial<LinkIcons>; /** Accessibility features to add for this link. `reduceMotion` and `calm` keep the underline and arrow still (the underline just appears); `strongFocus` is answered by the page CSS. Adds to the person's own settings, never removes them. */ accessibilityFeatures?: AccessibilityFeaturesProp }>(
-  function Link({ children, className, tone = "accent", external, icons, accessibilityFeatures, ...rest }, ref) {
-    const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export const Link = forwardRef<HTMLAnchorElement, AnchorHTMLAttributes<HTMLAnchorElement> & { children: ReactNode; tone?: "accent" | "ink"; /** Opens in a new tab and shows an arrow. */ external?: boolean; /** Replace any built-in icon. Merged over `linkIcons`. */ icons?: Partial<LinkIcons>; /** Accessibility features to add for this link. `reduceMotion` and `calm` keep the underline and arrow still (the underline just appears); `strongFocus` is answered by the page CSS. Adds to the person's own settings, never removes them. */ accessibilityFeatures?: AccessibilityFeaturesProp } & FeelProps>(
+  function Link(kilnProps, ref) {
+  const [{ children, className, tone = "accent", external, icons, accessibilityFeatures, ...rest }, feel] = useFeelProps(kilnProps);
+    const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
     const still = a11y.reduceMotion || a11y.calm;
     const ic = useMemo(() => ({ ...linkIcons, ...icons }), [icons]);
     return (
       <a
-        ref={ref}
         {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
-        {...rootProps}
+        {...rootProps} ref={joinRefs(rootProps.ref, ref)}
         className={cn(
           "group relative inline-flex items-center gap-1 font-medium outline-offset-4",
           tone === "accent" ? "text-accent" : "text-ink",

@@ -3,6 +3,7 @@ import { motion, useMotionValue } from "motion/react";
 import { cn } from "../../cn";
 import { fade } from "../../motion";
 import { ChartShell, chartA11yLabels, patternStyle, useChartA11y, type ChartA11yLabels, type ChartA11yProps } from "./ChartA11y";
+import { useFeelProps } from "../../feel";
 
 export type YearDay = { date: string; count: number };
 
@@ -48,17 +49,18 @@ const fmt = (iso: string, locale: string) => parse(iso).toLocaleDateString(local
  * found from the pointer's position over the grid, so gaps never flicker. The
  * cells render once; only the ring and the readout change on hover.
  */
-export function YearHeatmap({ days, unit, locale = "en-GB", className, labels, accessibilityFeatures, tableToggle }: {
-  days: YearDay[];
-  unit: string;
+export function YearHeatmap(kilnProps: {
+  /** One entry per day, with its date and count. */ days: YearDay[];
+  /** Written after the number. */ unit: string;
   /** Locale for dates and numbers. Defaults to "en-GB". */
   locale?: string;
   className?: string;
   /** Override any UI text. Merged over `yearHeatmapLabels`. */
   labels?: Partial<YearHeatmapLabels>;
 } & ChartA11yProps) {
+  const [{ days, unit, locale = "en-GB", className, labels, accessibilityFeatures, tableToggle }, feel] = useFeelProps(kilnProps);
   const l = { ...yearHeatmapLabels, ...labels };
-  const ca = useChartA11y({ accessibilityFeatures, tableToggle });
+  const ca = useChartA11y({ accessibilityFeatures, tableToggle, ...feel });
   const months = useMemo(() => {
     const m = new Map<string, number>();
     days.forEach((d) => {
@@ -116,7 +118,7 @@ export function YearHeatmap({ days, unit, locale = "en-GB", className, labels, a
           {(cur ? cur.count : total).toLocaleString(locale)} {unit}
         </span>
       </div>
-      <div className="-m-1 overflow-x-auto p-1">
+      <div className="-m-1 k-scroll overflow-x-auto p-1">
         <div className="flex w-max gap-2">
           <div className="flex flex-col pt-5 text-[0.625rem] text-muted" style={{ gap: GAP }} aria-hidden>
             {weekdays(locale).map((d, i) => (

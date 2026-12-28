@@ -6,6 +6,7 @@ import { useControllable } from "../../controllable";
 import { easeOut, fade, springFirm, springSoft } from "../../motion";
 import { DropdownMenu } from "../menus/DropdownMenu";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type PromptAttachment = { id: string; name: string; size: string };
 export type PromptModel = { id: string; name: string; note?: string; disabled?: boolean };
@@ -44,16 +45,16 @@ export type PromptInputProps = {
   defaultValue?: string;
   /** Called with the new text, controlled or not. */
   onChange?: (v: string) => void;
-  onSubmit: (v: string) => void;
+  /** Called with the text when it is sent. */ onSubmit: (v: string) => void;
   /** While a reply is streaming the send button becomes Stop. */
   streaming?: boolean;
-  onStop?: () => void;
-  models?: PromptModel[];
+  /** Called when Stop is pressed while an answer is streaming. */ onStop?: () => void;
+  /** The models to choose from. */ models?: PromptModel[];
   /** Controlled model id. Leave out to let the picker keep its own. */
   model?: string;
   /** Where the uncontrolled model starts. Default the first of `models`. */
   defaultModel?: string;
-  onModelChange?: (id: string) => void;
+  /** Called with the id of the model picked. */ onModelChange?: (id: string) => void;
   /** Controlled attachments. Leave out to let the composer keep its own. */
   attachments?: PromptAttachment[];
   /** Where uncontrolled attachments start. Default none. */
@@ -63,7 +64,7 @@ export type PromptInputProps = {
   placeholder?: string;
   /** Extra controls in the toolbar, left of the send button. */
   tools?: ReactNode;
-  maxRows?: number;
+  /** How many lines it grows to before it scrolls. */ maxRows?: number;
   className?: string;
   /** Override any UI text. Merged over `promptInputLabels`. */
   labels?: Partial<PromptInputLabels>;
@@ -71,7 +72,7 @@ export type PromptInputProps = {
   icons?: Partial<PromptInputIcons>;
   /** Accessibility features to add for this input only (`reduceMotion` and `calm` swap Send and Stop and fold attachments at once). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** Icons used by PromptInput. Pass a partial via `icons` to replace any. */
 export interface PromptInputIcons {
@@ -104,12 +105,13 @@ const LINE = 22;
  * above it, picks a model, and turns Send into Stop while a reply streams.
  * Enter sends, Shift+Enter starts a new line.
  */
-export function PromptInput({
+export function PromptInput(kilnProps: PromptInputProps) {
+  const [{
   value: valueProp, defaultValue = "", onChange, onSubmit, streaming, onStop, models, model: modelProp, defaultModel, onModelChange,
   attachments: attachmentsProp, defaultAttachments, onAttachmentsChange,
   placeholder: placeholderProp, tools, maxRows = 8, className, labels, icons, accessibilityFeatures,
-}: PromptInputProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+}, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion;
   const l = { ...promptInputLabels, ...labels };
   const ic = useMemo(() => ({ ...promptInputIcons, ...icons }), [icons]);
@@ -173,9 +175,9 @@ export function PromptInput({
                 {attachments.map((a) => (
                   <motion.li
                     key={a.id}
-                    initial={{ opacity: 0, scale: 0.92 }}
+                    initial={{ opacity: 0, scale: 0.97 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.92, transition: { duration: 0.14, ease: easeOut } }}
+                    exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.14, ease: easeOut } }}
                     transition={springSoft}
                     className="flex h-11 items-center gap-2.5 rounded-[12px] bg-raised pl-2 pr-1.5"
                   >
@@ -274,16 +276,15 @@ export function PromptInput({
           onClick={streaming ? onStop : send}
           disabled={!streaming && !canSend}
           aria-label={streaming ? l.stop : l.send}
-          whileTap={{ scale: 0.9 }}
           transition={springSoft}
           className="grid size-9 place-items-center rounded-full bg-btn-primary text-btn-primary-ink transition-[background-color,opacity] duration-200 hover:bg-btn-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-35 [&>*]:[grid-area:1/1]"
         >
-          <motion.span initial={false} animate={{ opacity: streaming ? 0 : 1, scale: streaming ? 0.6 : 1 }} transition={springFirm} className="grid place-items-center [&>svg]:size-[18px] [&>svg]:stroke-[2.25]" aria-hidden>
+          <span data-on={!streaming || undefined} className="k-swap grid place-items-center [&>svg]:size-[18px] [&>svg]:stroke-[2.25]" aria-hidden>
             {ic.send}
-          </motion.span>
-          <motion.span initial={false} animate={{ opacity: streaming ? 1 : 0, scale: streaming ? 1 : 0.6 }} transition={springFirm} className="grid place-items-center [&>svg]:size-3" aria-hidden>
+          </span>
+          <span data-on={streaming || undefined} className="k-swap grid place-items-center [&>svg]:size-3" aria-hidden>
             {ic.stop}
-          </motion.span>
+          </span>
         </motion.button>
       </div>
     </div>

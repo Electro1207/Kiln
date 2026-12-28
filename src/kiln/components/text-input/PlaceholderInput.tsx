@@ -6,6 +6,7 @@ import { useControllable } from "../../controllable";
 import { easeOut, springSoft } from "../../motion";
 import { useOnScreen, usePrefersReducedMotion } from "../shared/useLoop";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { CONTROL_FIT, useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 /** Icons used by PlaceholderInput. Pass a partial via `icons` to replace them. */
 export interface PlaceholderInputIcons {
@@ -30,7 +31,7 @@ export type PlaceholderInputProps = {
   defaultValue?: string;
   /** Called with the new text, controlled or not. */
   onChange?: (value: string) => void;
-  onSubmit: (value: string) => void;
+  /** Called with the text when it is sent. */ onSubmit: (value: string) => void;
   label: string;
   /** ms each placeholder stays. */
   interval?: number;
@@ -41,7 +42,7 @@ export type PlaceholderInputProps = {
   icons?: Partial<PlaceholderInputIcons>;
   /** Accessibility features to add for this field only (`calm` and `reduceMotion` hold the first suggestion and skip the dissolve; adds to the person's settings). */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 type Dust = { id: number; chars: Array<{ c: string; dx: number; dy: number; r: number }> };
 
@@ -50,8 +51,9 @@ type Dust = { id: number; chars: Array<{ c: string; dx: number; dy: number; r: n
  * empty. Sending the text makes it drift up and dissolve, letter by letter,
  * as the field clears.
  */
-export function PlaceholderInput({ placeholders, value: valueProp, defaultValue = "", onChange, onSubmit, label, interval = 3000, className, labels, icons, accessibilityFeatures }: PlaceholderInputProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function PlaceholderInput(kilnProps: PlaceholderInputProps) {
+  const [{ placeholders, value: valueProp, defaultValue = "", onChange, onSubmit, label, interval = 3000, className, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel, CONTROL_FIT);
   const l = { ...placeholderInputLabels, ...labels };
   const ic = { ...placeholderInputIcons, ...icons };
   const [value, setValue] = useControllable(valueProp, defaultValue, onChange);
@@ -84,7 +86,7 @@ export function PlaceholderInput({ placeholders, value: valueProp, defaultValue 
   };
 
   return (
-    <form ref={form} onSubmit={submit} {...rootProps} className={cn("relative w-full", className)}>
+    <form onSubmit={submit} {...rootProps} ref={joinRefs(rootProps.ref, form)} className={cn("relative w-full", className)}>
       <label htmlFor={id} className="sr-only">{label}</label>
       <input
         id={id}
@@ -131,7 +133,6 @@ export function PlaceholderInput({ placeholders, value: valueProp, defaultValue 
         type="submit"
         aria-label={l.send}
         disabled={!value.trim()}
-        whileTap={{ scale: 0.9 }}
         transition={springSoft}
         className="absolute right-1.5 top-1.5 grid size-9 place-items-center rounded-full bg-btn-primary text-btn-primary-ink transition-[background-color,opacity] hover:bg-btn-primary-hover disabled:opacity-40 [&>svg]:size-4 [&>svg]:[stroke-width:2.25]"
       >

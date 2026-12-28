@@ -4,6 +4,7 @@ import { cn } from "../../cn";
 import { announce } from "../accessibility/announce";
 import { fade, springSoft } from "../../motion";
 import { ChartShell, MarkerGlyph, MarkerSwatch, chartA11yLabels, cvd, markerShape, rovingNext, useChartA11y, type ChartA11yLabels, type ChartA11yProps } from "./ChartA11y";
+import { useFeelProps } from "../../feel";
 
 export type RadarSeries = { name: string; values: number[] };
 
@@ -12,15 +13,16 @@ export type RadarSeries = { name: string; values: number[] };
  * the accent, the second in grey). Polygons open from the centre. The spoke
  * nearest the pointer is read out, worked out from the pointer's angle.
  */
-export function RadarChart({
-  axes, series, max = 10, title, size = 280, className, labels, accessibilityFeatures, tableToggle,
-}: {
-  axes: string[]; series: RadarSeries[]; max?: number; title: string; size?: number; className?: string;
+export function RadarChart(kilnProps: {
+  /** Name of each spoke, going round clockwise. */ axes: string[]; /** One or two sets of scores, one number per spoke. */ series: RadarSeries[]; max?: number; title: string; size?: number; className?: string;
   /** Override the accessibility text (table button, summary). Merged over `chartA11yLabels`. */
   labels?: Partial<ChartA11yLabels>;
 } & ChartA11yProps) {
+  const [{
+  axes, series, max = 10, title, size = 280, className, labels, accessibilityFeatures, tableToggle,
+}, feel] = useFeelProps(kilnProps);
   const l = { ...chartA11yLabels, ...labels };
-  const ca = useChartA11y({ accessibilityFeatures, tableToggle });
+  const ca = useChartA11y({ accessibilityFeatures, tableToggle, ...feel });
   // One-off entrances (draw, grow, fade in) are skipped under calm, reduced motion and no flashing.
   const still = ca.a11y.calm || ca.a11y.reduceMotion || ca.a11y.noFlashing;
   const [hover, setHover] = useState<number | null>(null);
@@ -127,7 +129,7 @@ export function RadarChart({
             <motion.g
               key={s.name}
               style={{ originX: "50px", originY: "50px" }}
-              initial={still ? false : { scale: 0, opacity: 0 }}
+              initial={still ? false : { scale: 0.97, opacity: 0 }}
               whileInView={{ scale: 1, opacity: 1 }}
               viewport={{ once: true }}
               transition={{ ...springSoft, delay: k * 0.12 }}

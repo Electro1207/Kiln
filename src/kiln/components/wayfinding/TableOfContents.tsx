@@ -4,6 +4,7 @@ import { cn } from "../../cn";
 import { fade } from "../../motion";
 import { useControllable } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 /** One heading: the id of its element, its text and its depth (2 for an `h2`). */
 export type TocItem = { id: string; label: string; level?: number };
@@ -33,22 +34,23 @@ export type TableOfContentsProps = Omit<HTMLAttributes<HTMLElement>, "onChange" 
   offset?: number;
   /** Stay in view while the page scrolls. Default true. Set `top` to say how far from the edge. */
   sticky?: boolean;
-  top?: number;
+  /** With `sticky`, how far from the top edge it stays, in pixels. */ top?: number;
   /** Heading above the list; `false` hides it. Defaults to the `labels` title. */
   title?: string | false;
   /** Override any UI text. Merged over `tableOfContentsLabels`. */
   labels?: Partial<TableOfContentsLabels>;
   /** Turn accessibility features on for this component only. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** The list of headings beside a long article. The one you are reading is marked, and a click takes you there. */
 export const TableOfContents = forwardRef<HTMLElement, TableOfContentsProps>(function TableOfContents(
-  { items: itemsProp, container, selector = "h2, h3", value, onChange, scroller, offset = 96, sticky = true, top = 24, title, labels, accessibilityFeatures, className, style, ...rest },
+  kilnProps,
   ref,
 ) {
+  const [{ items: itemsProp, container, selector = "h2, h3", value, onChange, scroller, offset = 96, sticky = true, top = 24, title, labels, accessibilityFeatures, className, style, ...rest }, feel] = useFeelProps(kilnProps);
   const l = { ...tableOfContentsLabels, ...labels };
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const [found, setFound] = useState<TocItem[]>([]);
   const items = itemsProp ?? found;
   const [current, setCurrent] = useControllable<string>(value, items[0]?.id ?? "", onChange);
@@ -125,12 +127,11 @@ export const TableOfContents = forwardRef<HTMLElement, TableOfContentsProps>(fun
   const heading = title === undefined ? l.title : title;
   return (
     <nav
-      ref={ref}
       aria-label={l.title}
       {...rest}
-      {...rootProps}
+      {...rootProps} ref={joinRefs(rootProps.ref, ref)}
       style={{ ...(sticky ? { top } : {}), ...rootProps.style, ...style }}
-      className={cn("min-w-0", sticky && "sticky max-h-[calc(100dvh-3rem)] self-start overflow-y-auto", className)}
+      className={cn("min-w-0", sticky && "sticky max-h-[calc(100dvh-3rem)] self-start k-scroll overflow-y-auto", className)}
     >
       {heading && <p className="mb-2 text-[0.8125rem] font-medium text-ink">{heading}</p>}
       <ul className="border-l border-line">

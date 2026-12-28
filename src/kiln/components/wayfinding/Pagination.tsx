@@ -3,8 +3,9 @@ import { AnimatePresence, motion } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "../../cn";
 import { useControllable } from "../../controllable";
-import { easeOut, press, springSoft } from "../../motion";
+import { easeOut, springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { CONTROL_FIT, useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by Pagination. Pass a partial via `labels` to translate or reword. */
 export interface PaginationLabels {
@@ -41,8 +42,8 @@ export const paginationLabels: PaginationLabels = {
 export type PaginationProps = {
   /** Controlled page (1-based). Leave out and use `defaultPage` to let it keep its own. */
   page?: number;
-  defaultPage?: number;
-  pageCount: number;
+  /** The page it starts on. */ defaultPage?: number;
+  /** How many pages there are. */ pageCount: number;
   onChange?: (page: number) => void;
   /** Pages shown on each side of the current one. */
   siblings?: number;
@@ -53,7 +54,7 @@ export type PaginationProps = {
   icons?: Partial<PaginationIcons>;
   /** Accessibility features for this control only. The current page is `aria-current` and its fill fades in place; high contrast, large targets and text size are page-wide. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 export function pageRange(page: number, count: number, siblings = 1): Array<number | "gap-l" | "gap-r"> {
   const total = siblings * 2 + 5;
@@ -75,8 +76,9 @@ const gap = "grid h-9 w-6 place-items-center";
  * numbers); its number turns to the fill's ink part-way through the fade, never grey on grey.
  */
 /** Page numbers with previous/next. Collapses to "page x of y" on phones. */
-export function Pagination({ page: pageProp, defaultPage = 1, pageCount, onChange: onChangeProp, siblings = 1, className, labels, icons, accessibilityFeatures }: PaginationProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function Pagination(kilnProps: PaginationProps) {
+  const [{ page: pageProp, defaultPage = 1, pageCount, onChange: onChangeProp, siblings = 1, className, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel, CONTROL_FIT);
   const l = { ...paginationLabels, ...labels };
   const ic = { ...paginationIcons, ...icons };
   const [page, onChange] = useControllable(pageProp, defaultPage, onChangeProp);
@@ -88,11 +90,11 @@ export function Pagination({ page: pageProp, defaultPage = 1, pageCount, onChang
 
   return (
     <nav aria-label={l.nav} {...rootProps} className={cn("flex items-center gap-1", className)}>
-      <motion.button whileTap={press} type="button" aria-label={l.previous} disabled={page <= 1} onClick={() => go(page - 1)} className={arrow}>
+      <motion.button type="button" aria-label={l.previous} disabled={page <= 1} onClick={() => go(page - 1)} className={arrow}>
         <span className="grid place-items-center [&>svg]:size-4" aria-hidden>{ic.previous}</span>
       </motion.button>
 
-      <ul className="hidden items-center gap-1 sm:flex">
+      <ul className="hidden items-center gap-1 sm:flex @max-md:hidden">
         {items.map((p) =>
           typeof p === "number" ? (
             <li key={p}>
@@ -123,7 +125,7 @@ export function Pagination({ page: pageProp, defaultPage = 1, pageCount, onChang
         )}
       </ul>
 
-      <span className="grid min-w-20 overflow-hidden px-2 text-center text-sm text-muted tabular sm:hidden [&>*]:[grid-area:1/1]" role="status" aria-label={l.pageOf(page, pageCount)} aria-live="polite">
+      <span className="grid min-w-20 overflow-hidden px-2 text-center text-sm text-muted tabular sm:hidden @max-md:grid [&>*]:[grid-area:1/1]" role="status" aria-label={l.pageOf(page, pageCount)} aria-live="polite">
         <AnimatePresence initial={false}>
           <motion.span key={page} initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -10, opacity: 0 }} transition={springSoft}>
             <span className="font-medium text-ink">{page}</span> {l.of(pageCount)}
@@ -131,7 +133,7 @@ export function Pagination({ page: pageProp, defaultPage = 1, pageCount, onChang
         </AnimatePresence>
       </span>
 
-      <motion.button whileTap={press} type="button" aria-label={l.next} disabled={page >= pageCount} onClick={() => go(page + 1)} className={arrow}>
+      <motion.button type="button" aria-label={l.next} disabled={page >= pageCount} onClick={() => go(page + 1)} className={arrow}>
         <span className="grid place-items-center [&>svg]:size-4" aria-hidden>{ic.next}</span>
       </motion.button>
     </nav>

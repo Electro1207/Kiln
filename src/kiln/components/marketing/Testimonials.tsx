@@ -2,6 +2,7 @@ import { type ReactNode } from "react";
 import { cn } from "../../cn";
 import { Avatar } from "../data-display/Avatar";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type Testimonial = { quote: string; name: string; role: string };
 
@@ -13,7 +14,7 @@ export type TestimonialsProps = {
   className?: string;
   /** Accessibility features to add for this section only. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 function Person({ t, size = "md" }: { t: Testimonial; size?: "md" | "lg" }) {
   return (
@@ -50,8 +51,9 @@ const LAYOUTS = [
 const weight = (t: Testimonial) => 4 + Math.ceil(t.quote.length / 38);
 
 /** One quotation set large, then the rest in columns. */
-export function Testimonials({ title, description, items, className, accessibilityFeatures }: TestimonialsProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function Testimonials(kilnProps: TestimonialsProps) {
+  const [{ title, description, items, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const [lead, ...rest] = items;
   return (
     <section {...rootProps} className={cn("@container w-full", className)}>

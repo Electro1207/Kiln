@@ -119,6 +119,10 @@ A component with many built-in parts lets you switch each one with a boolean pro
 - **Events:** `onTimeUpdate onPlay onPause onEnded onSeek onLoadedMetadata onRateChange onVolumeChange onFullscreenChange`. `onKeyDown(e, player)` runs first for keys pressed in the player (never for typing in a field of your own); `preventDefault()` skips the built-in key. `shortcuts={[{ keys: ["W"], label: "…" }]}` lists your keys in the shortcuts sheet.
 - `theater` is the current theater state (with `onTheaterChange`), as before, so its on/off switch for the button is `theaterButton`.
 
+### Feel props
+
+Every component also takes nine props that change how it answers: `pressFeedback`, `successPulse`, `iconBlur`, `rubberBand`, `hitArea`, `quiet`, `primaryColor`, `secondaryColor` and `scale`. See [FEEL.md](FEEL.md). Every component's own props are listed in [components/](components/README.md).
+
 ## 5. Labels and accessibility
 
 - `label` is the visible label, and it becomes the accessible name.

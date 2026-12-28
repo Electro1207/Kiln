@@ -4,6 +4,7 @@ import { cn } from "../../cn";
 import { springSnappy } from "../../motion";
 import { useControllable, type Size } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { CONTROL_FIT, useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 type ItemBase = { id: string; label: string; icon?: ReactNode; /** Show the label next to the icon. Without an icon the label always shows. */ showLabel?: boolean; disabled?: boolean };
 
@@ -18,13 +19,13 @@ export type ToolbarEntry = ToolbarButton | ToolbarToggle | ToolbarSeparator | To
 
 export type ToolbarProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   items: ToolbarEntry[];
-  orientation?: "horizontal" | "vertical";
+  /** Which way it runs. */ orientation?: "horizontal" | "vertical";
   size?: Size;
   /** Accessible name of the toolbar. Required: there can be several on a page. */
   label: string;
   /** Turn accessibility features on for this component only. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const sizes: Record<Size, string> = {
   sm: "h-8 min-w-8 px-2 text-[0.8125rem]",
@@ -41,10 +42,11 @@ const flat = (items: ToolbarEntry[]): Cell[] =>
  * the tools, Home and End jump to the ends. Items are buttons or toggles; groups are separated.
  */
 export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar(
-  { items, orientation = "horizontal", size = "md", label, accessibilityFeatures, className, style, onKeyDown, ...rest },
+  kilnProps,
   ref,
 ) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+  const [{ items, orientation = "horizontal", size = "md", label, accessibilityFeatures, className, style, onKeyDown, ...rest }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel, CONTROL_FIT);
   const root = useRef<HTMLDivElement | null>(null);
   const setRef = (el: HTMLDivElement | null) => {
     root.current = el;
@@ -80,12 +82,11 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar
 
   return (
     <div
-      ref={setRef}
       role="toolbar"
       aria-label={label}
       aria-orientation={orientation}
       {...rest}
-      {...rootProps}
+      {...rootProps} ref={joinRefs(rootProps.ref, setRef)}
       onKeyDown={key}
       style={{ ...rootProps.style, ...style }}
       className={cn(
@@ -124,7 +125,6 @@ function ToolItem({ entry, size, tabbable, onFocusItem }: { entry: ToolbarButton
       tabIndex={tabbable ? 0 : -1}
       onFocus={onFocusItem}
       onClick={() => (toggle ? setPressed(!pressed) : entry.onClick?.())}
-      whileTap={{ scale: 0.95 }}
       transition={springSnappy}
       className={cn(
         "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-control font-medium transition-[background-color,color] duration-200 ease-out-soft disabled:pointer-events-none disabled:opacity-45 [&_svg]:size-4",

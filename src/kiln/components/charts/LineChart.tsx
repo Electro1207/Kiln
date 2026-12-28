@@ -2,7 +2,8 @@ import { useRef, useState } from "react";
 import { motion } from "motion/react";
 import { easeInOut, springFirm } from "../../motion";
 import { announce } from "../accessibility/announce";
-import { ChartShell, chartA11yLabels, cvd, markerClip, markerShape, rovingNext, summariseSeries, useChartA11y, type ChartA11yLabels, type ChartA11yProps } from "./ChartA11y";
+import { PointLabels, ChartShell, chartA11yLabels, cvd, markerClip, markerShape, rovingNext, summariseSeries, useChartA11y, type ChartA11yLabels, type ChartA11yProps } from "./ChartA11y";
+import { useFeelProps } from "../../feel";
 
 export type LinePoint = { label: string; value: number };
 
@@ -19,9 +20,10 @@ export type LineChartProps = {
 } & ChartA11yProps;
 
 /** A line that draws itself in once in view, with a scrubbing readout. */
-export function LineChart({ data, compare, height = 200, format = String, title, className, labels, accessibilityFeatures, tableToggle }: LineChartProps) {
+export function LineChart(kilnProps: LineChartProps) {
+  const [{ data, compare, height = 200, format = String, title, className, labels, accessibilityFeatures, tableToggle }, feel] = useFeelProps(kilnProps);
   const l = { ...chartA11yLabels, ...labels };
-  const ca = useChartA11y({ accessibilityFeatures, tableToggle });
+  const ca = useChartA11y({ accessibilityFeatures, tableToggle, ...feel });
   // One-off entrances (draw, grow, fade in) are skipped under calm, reduced motion and no flashing.
   const still = ca.a11y.calm || ca.a11y.reduceMotion || ca.a11y.noFlashing;
   // `at` is the last spot shown, so the marker fades out where it was; `jump` skips travel on re-entry.
@@ -161,11 +163,7 @@ export function LineChart({ data, compare, height = 200, format = String, title,
           </motion.span>
         </motion.div>
       </div>
-      <div className="flex justify-between text-[0.6875rem] text-muted" aria-hidden>
-        {data.map((d, i) =>
-          i % Math.ceil((data.length - 1) / 4) === 0 || i === data.length - 1 ? <span key={d.label} className="whitespace-nowrap">{d.label}</span> : null,
-        )}
-      </div>
+      <PointLabels labels={data.map((d) => d.label)} />
     </ChartShell>
   );
 }

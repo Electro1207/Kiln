@@ -4,6 +4,7 @@ import { cn } from "../../cn";
 import { springFirm, springSnappy } from "../../motion";
 import { useControllable } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { rubber, rubberGive, useFeelProps, zoomOf, type FeelProps } from "../../feel";
 
 /** Text used by Slider. Pass a partial via `labels` to translate or reword. */
 export interface SliderLabels {
@@ -21,9 +22,7 @@ const T = 20;
  * One value, or a range when `value` has two numbers. Thumbs glide when the
  * value jumps (a click on the track, a key) and track the finger 1:1 while dragged.
  */
-export function Slider({
-  value: valueProp, defaultValue, onChange: onChangeProp, min = 0, max = 100, step = 1, label, ariaLabel, format = (n) => String(n), className, showTicks, labels, accessibilityFeatures,
-}: {
+export function Slider(kilnProps: {
   /** Controlled value: one number, or two for a range. Leave out and use `defaultValue` to let it keep its own. */
   value?: number[];
   /** Starting value when uncontrolled. Defaults to `[min]`. */
@@ -40,13 +39,16 @@ export function Slider({
   format?: (n: number) => string;
   /** Root. Set a width here; the default fills its container. */
   className?: string;
-  showTicks?: boolean;
+  /** Draws a small mark at every step. */ showTicks?: boolean;
   /** Override any UI text. Merged over `sliderLabels`. */
   labels?: Partial<SliderLabels>;
   /** Accessibility features to add for this slider only. `reduceMotion` makes thumbs jump instead of gliding and drops the bubble pop; `highContrast`, `largeTargets` and `strongFocus` are answered by the page CSS. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{
+  value: valueProp, defaultValue, onChange: onChangeProp, min = 0, max = 100, step = 1, label, ariaLabel, format = String, className, showTicks, labels, accessibilityFeatures,
+}, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...sliderLabels, ...labels };
   const [value, onChange] = useControllable(valueProp, defaultValue ?? [min], onChangeProp);
   const id = useId();
@@ -99,7 +101,8 @@ export function Slider({
   };
   const fromClient = (x: number) => {
     const r = track.current!.getBoundingClientRect();
-    return snap(min + ((x - r.left - T / 2) / Math.max(1, r.width - T)) * (max - min));
+    const t = T * zoomOf(track.current!);
+    return snap(min + ((x - r.left - t / 2) / Math.max(1, r.width - t)) * (max - min));
   };
   const setAt = (i: number, v: number) => {
     const next = [...value];
@@ -111,6 +114,13 @@ export function Slider({
     if (next.some((n, k) => n !== value[k])) onChange(next);
   };
 
+  // Past either end the value stays put and the whole track gives a little (24px at most), then springs back.
+  const over = useMotionValue(0);
+  const pullPast = (x: number) => {
+    const r = track.current!.getBoundingClientRect();
+    const past = x < r.left ? x - r.left : x > r.right ? x - r.right : 0;
+    over.jump(past ? rubber(past, 24, rubberGive(track.current!) * 0.5) : 0);
+  };
   const pressed = useRef<number | null>(null);
   const onDown = (e: RPointerEvent) => {
     if (e.button !== 0) return;
@@ -131,8 +141,13 @@ export function Slider({
       setDrag(i);
     }
     setAt(i, fromClient(e.clientX));
+    pullPast(e.clientX);
   };
-  const onUp = () => { pressed.current = null; setDrag(null); };
+  const onUp = () => {
+    pressed.current = null;
+    setDrag(null);
+    if (over.get()) animate(over, 0, springSnappy);
+  };
 
   const onKey = (e: KeyboardEvent, i: number) => {
     const big = Math.max(step, (max - min) / 10);
@@ -160,6 +175,7 @@ export function Slider({
         onPointerUp={onUp}
         onPointerCancel={onUp}
       >
+        <motion.div className="absolute inset-0" style={{ x: over }}>
         <div className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 overflow-hidden rounded-full bg-active">
           <motion.div className="h-full w-full origin-left bg-btn-primary" style={{ x: fillX, scaleX: fillScale }} />
         </div>
@@ -190,6 +206,7 @@ export function Slider({
             onBlur={() => setFocus((f) => (f === i ? null : f))}
           />
         ))}
+        </motion.div>
       </div>
     </div>
   );
@@ -213,9 +230,9 @@ const Thumb = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement> & {
       <AnimatePresence>
         {showBubble && (
           <motion.span
-            initial={{ opacity: 0, y: 6, scale: 0.8 }}
+            initial={{ opacity: 0, y: 6, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 4, scale: 0.9 }}
+            exit={{ opacity: 0, y: 4, scale: 0.97 }}
             transition={springSnappy}
             className="pointer-events-none absolute bottom-full left-1/2 mb-2 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-xs font-medium text-surface tabular"
             style={{ x: "-50%" }}

@@ -2,5 +2,7 @@
 export { cn } from "../cn";
 export { springSoft, spring, springFirm, springSnappy, springLand, springBouncy, easeOut, easeInOut, fade, press, popVariants, staggerParent, staggerChild, type MotionTier, deviceMotionTier, MotionTierProvider, useMotionTier } from "../motion";
 export { type Size, useControllable } from "../controllable";
-export { type ThemeMode, type ThemeProviderProps, ThemeProvider, useThemeActions, useTheme } from "../theme";
+export { type ThemeMode, type ThemeTransition, revealTheme, type ThemeProviderProps, ThemeProvider, useThemeActions, useTheme } from "../theme";
 export { type ColorwayMode, type ColorwayColors, type ColorwayTheme, hexToRgb, mix, contrast, completeColors, colorwayTokens, radiusTokens, colorwayColors, colorwayOwnMode, colorwaySwatch, colorwayCss, colorwayTokensFile, kilnColorways } from "../colorway";
+export { type A11yProfile, A11Y_PROFILES, type A11yFeatures, type A11yFeatureKey, A11Y_BOOLEAN_KEYS, type A11yBooleanKey, A11Y_TEXT_SCALES, A11Y_OFF, A11Y_PROFILE_FEATURES, type AccessibilityFeaturesProp, resolveA11y, mergeA11y, type A11yAttrs, a11yAttrs, type A11ySettings, resolveSettings, type AccessibilityProviderProps, AccessibilityProvider, useA11ySettings, useA11y, useA11yProps, type KilnRootProps, type AccessibilityScopeProps, AccessibilityScope } from "../a11y";
+export { type FeelScale, type FeelProps, useFeelProps, feelVars, type FeelFit, CONTROL_FIT, type FeelRootProps, useFeelRoot, joinRefs, Feel, FeelProvider, inheritFeel, movementOff, pulseSuccess, type ActionStatus, useAction, prefetch, clearPrefetched, prefetchProps, rubber, zoomOf, rubberGive } from "../feel";

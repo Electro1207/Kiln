@@ -2,8 +2,9 @@ import { useEffect, useState, type RefObject, type ReactNode } from "react";
 import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "motion/react";
 import { ArrowUp } from "lucide-react";
 import { cn } from "../../cn";
-import { press, springSoft } from "../../motion";
+import { springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by BackToTop. Pass a partial via `labels` to translate or reword. */
 export interface BackToTopLabels {
@@ -33,11 +34,12 @@ export type BackToTopProps = {
   icons?: Partial<BackToTopIcons>;
   /** Accessibility features for this button only. `calm` and `reduceMotion` jump to the top instead of scrolling smoothly; high contrast, large targets and text size are page-wide. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** A round button that appears once you have scrolled; its ring fills with how far down you are. */
-export function BackToTop({ container, threshold = 320, position = "fixed", className, labels, icons, accessibilityFeatures }: BackToTopProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function BackToTop(kilnProps: BackToTopProps) {
+  const [{ container, threshold = 320, position = "fixed", className, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...backToTopLabels, ...labels };
   const ic = { ...backToTopIcons, ...icons };
   const { scrollY, scrollYProgress } = useScroll(container ? { container } : undefined);
@@ -61,11 +63,10 @@ export function BackToTop({ container, threshold = 320, position = "fixed", clas
           aria-label={l.backToTop}
           {...rootProps}
           onClick={toTop}
-          initial={{ opacity: 0, scale: 0.6, y: 12 }}
+          initial={{ opacity: 0, scale: 0.97, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.6, y: 12 }}
+          exit={{ opacity: 0, scale: 0.97, y: 12 }}
           whileHover={{ y: -2 }}
-          whileTap={press}
           transition={springSoft}
           className={cn(
             "grid size-12 place-items-center rounded-full bg-surface text-ink shadow-float",

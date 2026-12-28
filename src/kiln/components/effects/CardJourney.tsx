@@ -3,6 +3,7 @@ import { motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useT
 import { cn } from "../../cn";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { useLoop } from "../shared/useLoop";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 /** One stop on the journey: what the card shows there, and where it rests. */
 export type JourneyStop = {
@@ -25,7 +26,7 @@ export type JourneyStop = {
 };
 
 export type CardJourneyProps = {
-  stops: JourneyStop[];
+  /** The places the card rests, in order, with its face at each. */ stops: JourneyStop[];
   /** Scroll from one stop to the next, in viewport heights. Default 1.2. */
   length?: number;
   /** Share of each step the card rests before it moves on, 0 to 0.9. Default 0.45. */
@@ -66,7 +67,7 @@ export type CardJourneyProps = {
    * AccessibilityScope: "all", "none", a profile name, a list of profiles, or single features. Reduced motion keeps the card in place and changes its face there; calm also stops the bob.
    */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 type JourneyState = { progress: MotionValue<number>; count: number };
 const JourneyContext = createContext<JourneyState | null>(null);
@@ -103,13 +104,14 @@ function useWide(query = "(min-width: 1024px)") {
  * Only the face being shown is interactive. At rest the card lies flat, so a video on it plays as
  * smoothly as anywhere else.
  */
-export function CardJourney({
+export function CardJourney(kilnProps: CardJourneyProps) {
+  const [{
   stops, container, length = 1.2, hold = 0.45, spin = "y", turns = 1, offset = 0.22, lean = 0, float = 8,
   backdrop, foreground, onStopChange, className, cardClassName, sizeClassName = "w-[min(90vw,720px)] h-[min(76vh,540px)]", "aria-label": ariaLabel, accessibilityFeatures,
-}: CardJourneyProps) {
+}, feel] = useFeelProps(kilnProps);
   const root = useRef<HTMLElement>(null);
   const bob = useRef<HTMLDivElement>(null);
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const reduce = a11y.reduceMotion;
   // The bob loops on its own, so calm holds it too.
   const bobbing = !reduce && !a11y.calm;
@@ -224,9 +226,8 @@ export function CardJourney({
 
   return (
     <section
-      ref={root}
       aria-label={ariaLabel}
-      {...rootProps}
+      {...rootProps} ref={joinRefs(rootProps.ref, root)}
       className={cn("relative", className)}
       style={{ ...rootProps.style, height: `calc(var(--journey-vh, 1vh) * ${last * length * 100 + 100})` }}
     >

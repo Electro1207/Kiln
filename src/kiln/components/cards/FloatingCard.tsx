@@ -4,6 +4,7 @@ import { cn } from "../../cn";
 import { springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { useLoop } from "../shared/useLoop";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type FloatingCardProps = {
   children: ReactNode;
@@ -26,7 +27,7 @@ export type FloatingCardProps = {
    * AccessibilityScope: "all", "none", a profile name, a list of profiles, or single features. Reduced motion and calm hold the card still; the lean and drift stop under reduced motion.
    */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * A card that hangs in the air: it bobs slowly at rest, leans a little towards
@@ -36,10 +37,11 @@ export type FloatingCardProps = {
  * the card is off screen; with reduced motion the card simply sits still.
  * Anything inside stays fully interactive, a video player included.
  */
-export function FloatingCard({ children, float = 10, period = 6, tilt = 5, drift = 0, container, className, cardClassName, accessibilityFeatures }: FloatingCardProps) {
+export function FloatingCard(kilnProps: FloatingCardProps) {
+  const [{ children, float = 10, period = 6, tilt = 5, drift = 0, container, className, cardClassName, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
   const root = useRef<HTMLDivElement>(null);
   const bob = useRef<HTMLDivElement>(null);
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const reduce = a11y.reduceMotion;
   // The bob loops on its own, so calm stops it too. (useLoop reads only the shared settings, so the
   // component's own prop is applied here as well.)
@@ -77,7 +79,7 @@ export function FloatingCard({ children, float = 10, period = 6, tilt = 5, drift
   const light = useMotionTemplate`radial-gradient(420px circle at ${lx} ${ly}, color-mix(in oklab, var(--color-ink) 9%, transparent), transparent 70%)`;
 
   return (
-    <motion.div ref={root} {...rootProps} style={{ ...rootProps.style, y }} className={cn("[perspective:1200px]", className)}>
+    <motion.div {...rootProps} ref={joinRefs(rootProps.ref, root)} style={{ ...rootProps.style, y }} className={cn("[perspective:1200px]", className)}>
       <div ref={bob} className="will-change-transform">
         <motion.div
           onPointerMove={(e) => {

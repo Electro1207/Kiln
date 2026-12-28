@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { cn } from "../../cn";
 import { easeOut } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** One line in a column: a link (`href`), or plain text when there is none. */
 export type FooterLink = {
@@ -15,10 +16,10 @@ export type FooterLink = {
 export type FooterProps = {
   /** Set at full width at the foot, sized so it exactly fills the line, however long it is. */
   name: string;
-  columns: { title: string; links: FooterLink[] }[];
+  /** Columns of links, each with a heading. */ columns: { title: string; links: FooterLink[] }[];
   /** Address, hours, a contact line. */
   details?: ReactNode;
-  legal?: ReactNode;
+  /** The small print at the bottom. */ legal?: ReactNode;
   /** At the end of the legal line: a credit such as `<PoweredByKiln />`. */
   credit?: ReactNode;
   /**
@@ -30,7 +31,7 @@ export type FooterProps = {
   className?: string;
   /** Accessibility features to add for this footer only. Reduced motion and calm show the name at rest, with no entrance. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 function Line({ link }: { link: FooterLink }) {
   if (!link.href) return <span className="text-sm opacity-75">{link.label}</span>;
@@ -84,19 +85,20 @@ function Wordmark({ name, still }: { name: string; still: boolean }) {
 }
 
 /** A designed close: link columns, then the name returns at full width. Can sit under the page as a curtain. */
-export function Footer({ name, columns, details, legal, credit, reveal = false, className, accessibilityFeatures }: FooterProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function Footer(kilnProps: FooterProps) {
+  const [{ name, columns, details, legal, credit, reveal = false, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   return (
     <footer
       {...rootProps}
       className={cn(
-        "w-full overflow-hidden bg-inverse px-5 pt-10 text-on-inverse sm:px-8 sm:pt-12",
+        "@container w-full overflow-hidden bg-inverse px-5 pt-10 text-on-inverse sm:px-8 sm:pt-12",
         reveal ? "sticky bottom-0 z-0 grid min-h-svh grid-rows-[auto_1fr_auto] pb-6" : "rounded-sheet",
         className,
       )}
     >
       <div
-        className={cn("grid gap-10 sm:grid-cols-2", details ? "lg:grid-cols-[1.4fr_repeat(var(--k-footer-cols),1fr)]" : "lg:grid-cols-[repeat(var(--k-footer-cols),1fr)]")}
+        className={cn("grid grid-cols-1 gap-10 @xl:grid-cols-2", details ? "@4xl:grid-cols-[1.4fr_repeat(var(--k-footer-cols),1fr)]" : "@4xl:grid-cols-[repeat(var(--k-footer-cols),1fr)]")}
         style={{ ["--k-footer-cols" as string]: columns.length }}
       >
         {details && <div className="text-sm leading-relaxed opacity-80">{details}</div>}

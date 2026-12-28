@@ -6,6 +6,7 @@ import { springSnappy } from "../../motion";
 import { useControllable, type Size } from "../../controllable";
 import { AnchoredLayer, RowHighlight, SwapText, optionClass } from "../shared/Anchored";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type SelectOption = { value: string; label: string; hint?: string; icon?: ReactNode; disabled?: boolean };
 
@@ -57,14 +58,15 @@ export type SelectProps = {
   icons?: Partial<SelectIcons>;
   /** Accessibility features to add for this select only (`calm` and `reduceMotion` stop the chevron turning and the tick growing; adds to the person's settings, never removes them). */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** A single choice from a list, with keyboard navigation and typeahead. */
-export function Select({
+export function Select(kilnProps: SelectProps) {
+  const [{
   options, value: valueProp, defaultValue = null, onChange: onChangeProp, open: openProp, defaultOpen = false, onOpenChange,
   placeholder, label, "aria-label": ariaLabel, size = "md", disabled, className, triggerClassName, labels, icons, accessibilityFeatures,
-}: SelectProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+}, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion;
   const l = { ...selectLabels, ...labels };
   const ic = useMemo(() => ({ ...selectIcons, ...icons }), [icons]);
@@ -187,7 +189,7 @@ export function Select({
         tabIndex={-1}
         aria-activedescendant={active >= 0 ? `${id}-opt-${active}` : undefined}
         onKeyDown={onListKey}
-        className="max-h-72 overflow-y-auto"
+        className="max-h-72 k-scroll overflow-y-auto"
       >
         {options.map((o, i) => (
           <div
@@ -211,7 +213,7 @@ export function Select({
               <AnimatePresence initial={false}>
                 {o.value === value && (
                   <motion.span
-                    initial={{ scale: still ? 1 : 0.8, opacity: 0 }}
+                    initial={{ scale: still ? 1 : 0.97, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ opacity: 0 }}
                     transition={springSnappy}

@@ -4,6 +4,7 @@ import { Captions, Check, ChevronLeft, ChevronRight, Keyboard, Maximize, Minimiz
 import { cn } from "../../cn";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { easeOut, fade, springFirm, springSnappy, springSoft } from "../../motion";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type VideoRendition = { label: string; src: string; height: number };
 export type VideoChapter = { start: number; title: string };
@@ -211,12 +212,12 @@ export type VideoPlayerProps = {
   ref?: Ref<VideoPlayerHandle>;
   /** Label of the rendition to start with. Defaults to the middle one. */
   initialQuality?: string;
-  poster?: string;
+  /** Picture shown before it plays. */ poster?: string;
   /** A WebVTT captions file, or `false` to leave captions out even when `cues` are given. */
   captions?: false | { src: string; label: string; lang: string };
   /** Captions from data, used when there is no captions file. */
   cues?: VideoCue[];
-  chapters?: VideoChapter[];
+  /** Chapters, with their start times. */ chapters?: VideoChapter[];
   /** Draw the scrubber as one segment per chapter, with a gap between. Defaults to true; false draws one bar. */
   timelineSplit?: boolean;
   /** Show the current chapter's title in the control bar. */
@@ -258,15 +259,15 @@ export type VideoPlayerProps = {
   shortcuts?: VideoShortcut[];
   /** About four times a second while it plays, and on every seek. */
   onTimeUpdate?: (time: number) => void;
-  onPlay?: () => void;
-  onPause?: () => void;
-  onEnded?: () => void;
+  /** Called when it starts playing. */ onPlay?: () => void;
+  /** Called when it pauses. */ onPause?: () => void;
+  /** Called when it reaches the end. */ onEnded?: () => void;
   /** After a seek lands, with the new time. */
   onSeek?: (time: number) => void;
-  onLoadedMetadata?: (duration: number) => void;
-  onRateChange?: (rate: number) => void;
-  onVolumeChange?: (state: { volume: number; muted: boolean }) => void;
-  onFullscreenChange?: (fullscreen: boolean) => void;
+  /** Called with the length in seconds, once it is known. */ onLoadedMetadata?: (duration: number) => void;
+  /** Called with the new playback speed. */ onRateChange?: (rate: number) => void;
+  /** Called with the new volume and whether it is muted. */ onVolumeChange?: (state: { volume: number; muted: boolean }) => void;
+  /** Called when it enters or leaves full screen. */ onFullscreenChange?: (fullscreen: boolean) => void;
   /** A sprite of preview frames for the scrubber: `cols` across, one frame every `interval` seconds. */
   previews?: Previews;
   /**
@@ -287,7 +288,7 @@ export type VideoPlayerProps = {
   freeze?: boolean;
   /** Theater mode is the page's to lay out; the player only asks for it. */
   theater?: boolean;
-  onTheaterChange?: (v: boolean) => void;
+  /** Called when theater mode turns on or off. */ onTheaterChange?: (v: boolean) => void;
   /** Override any UI text. Merged over `videoPlayerLabels`. */
   labels?: Partial<VideoPlayerLabels>;
   /** Replace any built-in icon. Merged over `videoPlayerIcons`. */
@@ -295,7 +296,7 @@ export type VideoPlayerProps = {
   className?: string;
   /** Accessibility features to add for this player only. `captions` starts it with captions on, when it has any; `calm` and `reduceMotion` turn off autoplay and looping. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** Icons used by VideoPlayer. Pass a partial via `icons` to swap any of them. */
 export interface VideoPlayerIcons {
@@ -448,14 +449,15 @@ function captionTrack(v: HTMLVideoElement) {
  * moves that shouldn't, and every menu renders inside the player so it works
  * in full screen.
  */
-export function VideoPlayer({
+export function VideoPlayer(kilnProps: VideoPlayerProps) {
+  const [{
   title, subtitle, showTitle = true, renditions: renditionList, src, ref, initialQuality, poster, captions, cues, chapters = [], timelineSplit = true, showChapterTitle = false, markers, previews,
   skipButtons = 10, volume: showVolume = true, speed: showSpeed = true, quality: showQuality = true, pip: showPip = true, theaterButton = true, fullscreen: showFullscreen = true,
   keyboard = true, autoHideControls = HIDE_AFTER, bigPlayButton = true, controlsStart, controlsEnd, overlay, onKeyDown, shortcuts,
   onTimeUpdate, onPlay, onPause, onEnded, onSeek, onLoadedMetadata, onRateChange, onVolumeChange, onFullscreenChange,
   autoPlay = false, loop = false, defaultMuted, freeze = false, theater = false, onTheaterChange, labels, icons, className, accessibilityFeatures,
-}: VideoPlayerProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+}, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   // Nothing plays on its own under calm or reduced motion: no autoplay, no loop.
   const auto = autoPlay && !a11y.calm && !a11y.reduceMotion;
   const looping = loop && !a11y.calm;
@@ -904,8 +906,7 @@ export function VideoPlayer({
   return (
     <VideoIconsContext value={ic}>
       <div
-        {...rootProps}
-        ref={root}
+        {...rootProps} ref={joinRefs(rootProps.ref, root)}
         tabIndex={0}
         role="region"
         aria-label={l.player(title)}
@@ -1016,7 +1017,6 @@ export function VideoPlayer({
                     root.current?.focus({ preventScroll: true });
                   }}
                   whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
                   transition={springSoft}
                   className="absolute left-1/2 top-1/2 -ml-8 -mt-8 grid size-16 place-items-center rounded-full bg-white text-black shadow-[0_8px_30px_rgba(0,0,0,0.35)] sm:-ml-10 sm:-mt-10 sm:size-20"
                 >
@@ -1057,7 +1057,7 @@ export function VideoPlayer({
             <motion.div
               key={flash.key}
               aria-hidden
-              initial={{ opacity: 0, scale: 0.85 }}
+              initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: [0, 1, 1, 0], scale: [0.85, 1, 1.02, 1.1] }}
               transition={{ duration: 0.8, times: [0, 0.15, 0.6, 1], ease: easeOut }}
               onAnimationComplete={() => setFlash((f) => (f?.key === flash.key ? null : f))}
@@ -1083,7 +1083,6 @@ export function VideoPlayer({
                     seekTo(0);
                     void video.current?.play();
                   }}
-                  whileTap={{ scale: 0.96 }}
                   transition={springSoft}
                   className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-black"
                 >
@@ -1224,8 +1223,8 @@ export function VideoPlayer({
               {showFullscreen && (
                 <CtlButton label={fullscreen ? l.exitFullscreen : l.fullscreen} onClick={toggleFullscreen}>
                   <span className="grid [&>*]:[grid-area:1/1]">
-                    <motion.span initial={false} animate={{ opacity: fullscreen ? 0 : 1, scale: fullscreen ? 0.8 : 1 }} transition={springSnappy} className="grid [&>svg]:size-[19px]">{ic.fullscreen}</motion.span>
-                    <motion.span initial={false} animate={{ opacity: fullscreen ? 1 : 0, scale: fullscreen ? 1 : 0.8 }} transition={springSnappy} className="grid [&>svg]:size-[19px]">{ic.exitFullscreen}</motion.span>
+                    <span data-on={!fullscreen || undefined} className="k-swap grid [&>svg]:size-[19px]">{ic.fullscreen}</span>
+                    <span data-on={fullscreen || undefined} className="k-swap grid [&>svg]:size-[19px]">{ic.exitFullscreen}</span>
                   </span>
                 </CtlButton>
               )}
@@ -1291,7 +1290,7 @@ export function VideoPlayer({
                 initial={{ scale: 0.97, y: 6 }}
                 animate={{ scale: 1, y: 0 }}
                 transition={springSoft}
-                className="max-h-full w-full max-w-[520px] overflow-y-auto rounded-[14px] bg-surface p-4 text-white ring-1 ring-white/10 sm:p-5"
+                className="max-h-full w-full max-w-[520px] k-scroll overflow-y-auto rounded-[14px] bg-surface p-4 text-white ring-1 ring-white/10 sm:p-5"
               >
                 <div className="mb-3 flex items-center justify-between">
                   <p className="text-[0.9375rem] font-semibold">{l.keyboardShortcuts}</p>
@@ -1334,7 +1333,7 @@ export function VideoPlayer({
  * `label` is the accessible name and tooltip, `keyHint` is appended to the tooltip, `active` marks a
  * toggle that is on (it gets the underline the captions button has).
  */
-export function VideoPlayerControl({ label, keyHint, active, onClick, children, className }: { label: string; keyHint?: string; active?: boolean; onClick: () => void; children: ReactNode; className?: string }) {
+export function VideoPlayerControl({ label, keyHint, active, onClick, children, className }: { label: string; /** Shortcut shown in the tooltip. */ keyHint?: string; /** Marks the control as on. */ active?: boolean; onClick: () => void; children: ReactNode; className?: string }) {
   return (
     <CtlButton label={keyHint ? `${label} (${keyHint})` : label} onClick={onClick} pressed={active} className={className}>
       <span className="relative grid [&>svg]:size-[21px]">
@@ -1356,7 +1355,6 @@ function CtlButton({ label, onClick, children, className, pressed, dataMenuButto
       aria-pressed={pressed}
       data-player-menu-button={dataMenuButton || undefined}
       onClick={onClick}
-      whileTap={{ scale: 0.88 }}
       transition={springSoft}
       className={cn("grid size-9 shrink-0 place-items-center rounded-full text-white/90 transition-colors hover:bg-white/[0.12] hover:text-white sm:size-10", className)}
     >
@@ -1378,8 +1376,8 @@ function PlayGlyph({ playing, size }: { playing: boolean; size: number }) {
   if (ic.play !== null || ic.pause !== null) {
     return (
       <span className="grid [&>*]:[grid-area:1/1] [&_svg]:size-full" style={{ width: size, height: size }} aria-hidden>
-        <motion.span className="grid" initial={false} animate={{ opacity: playing ? 0 : 1 }} transition={fade}>{ic.play ?? <StaticShape paths={PLAY} />}</motion.span>
-        <motion.span className="grid" initial={false} animate={{ opacity: playing ? 1 : 0 }} transition={fade}>{ic.pause ?? <StaticShape paths={PAUSE} />}</motion.span>
+        <span className="k-swap grid" data-on={!playing || undefined}>{ic.play ?? <StaticShape paths={PLAY} />}</span>
+        <span className="k-swap grid" data-on={playing || undefined}>{ic.pause ?? <StaticShape paths={PAUSE} />}</span>
       </span>
     );
   }
@@ -1899,7 +1897,7 @@ function SettingsPanel(p: PanelProps) {
               items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length]?.focus();
             }
           }}
-          className="absolute inset-x-2 bottom-2 z-20 max-h-[calc(100%-1rem)] overflow-y-auto overscroll-contain rounded-[14px] bg-surface p-1.5 text-white shadow-float ring-1 ring-white/10 sm:inset-x-auto sm:bottom-[84px] sm:right-4 sm:max-h-[calc(100%-100px)] sm:w-[272px]"
+          className="absolute inset-x-2 bottom-2 z-20 max-h-[calc(100%-1rem)] k-scroll overflow-y-auto overscroll-contain rounded-[14px] bg-surface p-1.5 text-white shadow-float ring-1 ring-white/10 sm:inset-x-auto sm:bottom-[84px] sm:right-4 sm:max-h-[calc(100%-100px)] sm:w-[272px]"
         >
           <div className="relative">
             <AnimatePresence mode="popLayout" initial={false}>
@@ -1960,9 +1958,9 @@ function BackRow({ title, onClick, cls }: { title: string; onClick: () => void; 
 function Tick({ on }: { on: boolean }) {
   const ic = useVideoIcons();
   return (
-    <motion.span initial={false} animate={{ opacity: on ? 1 : 0, scale: on ? 1 : 0.7 }} transition={springSnappy} className="grid size-4 place-items-center [&>svg]:size-4">
+    <span data-on={on || undefined} className="k-swap grid size-4 place-items-center [&>svg]:size-4">
       {ic.check}
-    </motion.span>
+    </span>
   );
 }
 

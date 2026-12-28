@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "../../cn";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { useLoop } from "../shared/useLoop";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type BorderBeamProps = {
   children: ReactNode;
@@ -19,15 +20,16 @@ export type BorderBeamProps = {
    * AccessibilityScope: "all", "none", a profile name, a list of profiles, or single features. Reduced motion and calm hold the beam still on the border.
    */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * A short bright segment running round a card's border. It is a dash moving
  * along the card's own outline (no conic gradient), it follows the radius
  * exactly, and it pauses off-screen.
  */
-export function BorderBeam({ children, radius = 16, duration = 7, length = 0.12, twin = true, className, accessibilityFeatures }: BorderBeamProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function BorderBeam(kilnProps: BorderBeamProps) {
+  const [{ children, radius = 16, duration = 7, length = 0.12, twin = true, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const hold = a11y.reduceMotion || a11y.calm;
   const box = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
@@ -60,7 +62,7 @@ export function BorderBeam({ children, radius = 16, duration = 7, length = 0.12,
   );
 
   return (
-    <div ref={box} {...rootProps} className={cn("relative border border-line bg-surface", className)} style={{ ...rootProps.style, borderRadius: radius }}>
+    <div {...rootProps} ref={joinRefs(rootProps.ref, box)} className={cn("relative border border-line bg-surface", className)} style={{ ...rootProps.style, borderRadius: radius }}>
       {children}
       {size && (
         <svg ref={svg} aria-hidden className="pointer-events-none absolute -inset-px overflow-visible" width={size.w} height={size.h} fill="none">

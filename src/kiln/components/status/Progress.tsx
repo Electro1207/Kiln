@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { cn } from "../../cn";
 import { springFirm } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type ProgressProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   /** 0..max. Leave undefined for an indeterminate bar. */
@@ -18,13 +19,14 @@ export type ProgressProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   ref?: Ref<HTMLDivElement>;
   /** Accessibility features to add for this bar only (`calm` and `reduceMotion` hold the indeterminate band still; `colourSafe` stripes a negative bar so it is not colour alone). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const fill = { accent: "bg-accent", positive: "bg-positive", negative: "bg-negative" };
 
 /** A horizontal progress bar. Fills with a spring; without a value it runs a band back and forth. */
-export function Progress({ value, max = 100, label, valueText, size = "md", tone = "accent", className, ref, accessibilityFeatures, style, ...rest }: ProgressProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function Progress(kilnProps: ProgressProps) {
+  const [{ value, max = 100, label, valueText, size = "md", tone = "accent", className, ref, accessibilityFeatures, style, ...rest }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion;
   const id = useId();
   const indeterminate = value === undefined;
@@ -39,7 +41,7 @@ export function Progress({ value, max = 100, label, valueText, size = "md", tone
     [indeterminate, still],
   );
   return (
-    <div ref={ref} {...rest} {...rootProps} style={{ ...rootProps.style, ...style }} className={cn("k-fill", className)}>
+    <div {...rest} {...rootProps} ref={joinRefs(rootProps.ref, ref)} style={{ ...rootProps.style, ...style }} className={cn("k-fill", className)}>
       {(label || valueText) && (
         <div className="mb-2 flex items-baseline justify-between gap-3 text-sm">
           {label && <span id={id} className="font-medium text-ink">{label}</span>}

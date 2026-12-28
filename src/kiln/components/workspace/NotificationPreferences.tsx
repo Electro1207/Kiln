@@ -1,10 +1,9 @@
 import { type ReactNode, useMemo } from "react";
-import { motion } from "motion/react";
 import { Check, Minus } from "lucide-react";
 import { cn } from "../../cn";
 import { useControllable } from "../../controllable";
-import { fade } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type PrefChannel = { id: string; label: string; icon?: ReactNode };
 export type PrefEvent = { id: string; label: string; description?: string };
@@ -22,8 +21,8 @@ export interface NotificationPreferencesIcons {
 export const notificationPreferencesIcons: NotificationPreferencesIcons = { check: <Check />, mixed: <Minus /> };
 
 export type NotificationPreferencesProps = {
-  channels: PrefChannel[];
-  groups: PrefGroup[];
+  /** The ways to be told, such as email and push. */ channels: PrefChannel[];
+  /** The groups, in order, each with its own items. */ groups: PrefGroup[];
   /** Controlled preferences. Leave out to let the grid keep its own. */
   value?: PrefValue;
   /** Where uncontrolled preferences start. Default everything off. */
@@ -37,7 +36,7 @@ export type NotificationPreferencesProps = {
   className?: string;
   /** Accessibility features to add for this component only. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** Text used by NotificationPreferences. Pass a partial via `labels` to translate or reword. */
 export interface NotificationPreferencesLabels {
@@ -80,12 +79,12 @@ function Box({ mark, label, onToggle, icons, size = "md" }: { icons: Notificatio
         "text-btn-primary-ink", on || mixed ? "border-transparent bg-btn-primary" : "border-line-strong bg-surface hover:border-faint",
       )}
     >
-      <motion.span initial={false} animate={{ opacity: on ? 1 : 0 }} transition={fade} className={cn("grid [&>svg]:[stroke-width:3.25]", size === "md" ? "[&>svg]:size-3" : "[&>svg]:size-2.5")}>
+      <span data-on={on || undefined} className={cn("k-swap", "grid [&>svg]:[stroke-width:3.25]", size === "md" ? "[&>svg]:size-3" : "[&>svg]:size-2.5")}>
         {icons.check}
-      </motion.span>
-      <motion.span initial={false} animate={{ opacity: mixed ? 1 : 0 }} transition={fade} className={cn("grid [&>svg]:[stroke-width:3.25]", size === "md" ? "[&>svg]:size-3" : "[&>svg]:size-2.5")}>
+      </span>
+      <span data-on={mixed || undefined} className={cn("k-swap", "grid [&>svg]:[stroke-width:3.25]", size === "md" ? "[&>svg]:size-3" : "[&>svg]:size-2.5")}>
         {icons.mixed}
-      </motion.span>
+      </span>
     </button>
   );
 }
@@ -97,8 +96,9 @@ const markOf = (vals: boolean[]): Mark => (vals.every(Boolean) ? true : vals.som
  * select-all. On a narrow screen each event becomes a card with its channels
  * in a row.
  */
-export function NotificationPreferences({ channels, groups, value: valueProp, defaultValue, onChange, labels, icons, className, accessibilityFeatures }: NotificationPreferencesProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function NotificationPreferences(kilnProps: NotificationPreferencesProps) {
+  const [{ channels, groups, value: valueProp, defaultValue, onChange, labels, icons, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...notificationPreferencesLabels, ...labels };
   const ic = useMemo(() => ({ ...notificationPreferencesIcons, ...icons }), [icons]);
   const [value, setValue] = useControllable<PrefValue>(valueProp, defaultValue ?? {}, onChange);

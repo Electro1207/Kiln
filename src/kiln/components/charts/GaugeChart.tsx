@@ -3,19 +3,20 @@ import { cn } from "../../cn";
 import { springFirm } from "../../motion";
 import { NumberTicker } from "../data-display/NumberTicker";
 import { MarkerGlyph, chartA11yLabels, markerShape, useChartA11y, type ChartA11yLabels, type ChartA11yProps } from "./ChartA11y";
+import { useFeelProps } from "../../feel";
 
 export type GaugeChartProps = {
   value: number;
   min?: number;
   max: number;
   label: string;
-  unit?: string;
+  /** Written after the number. */ unit?: string;
   /** A target to mark on the arc (a limit, a goal). */
   target?: number;
-  targetLabel?: string;
+  /** Name of the target mark. */ targetLabel?: string;
   /** Colour the arc negative from here up. */
   dangerAt?: number;
-  decimals?: number;
+  /** Digits after the decimal point. */ decimals?: number;
   size?: number;
   className?: string;
   /** Override the accessibility text. Merged over `chartA11yLabels`. */
@@ -23,9 +24,10 @@ export type GaugeChartProps = {
 } & ChartA11yProps;
 
 /** A half-ring meter. The fill and the figure move together and stop dead on the value. */
-export function GaugeChart({ value, min = 0, max, label, unit, target, targetLabel, dangerAt, decimals = 0, size = 240, className, labels, accessibilityFeatures }: GaugeChartProps) {
+export function GaugeChart(kilnProps: GaugeChartProps) {
+  const [{ value, min = 0, max, label, unit, target, targetLabel, dangerAt, decimals = 0, size = 240, className, labels, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
   const l = { ...chartA11yLabels, ...labels };
-  const ca = useChartA11y({ accessibilityFeatures });
+  const ca = useChartA11y({ accessibilityFeatures, ...feel });
   // One-off entrances (draw, grow, fade in) are skipped under calm, reduced motion and no flashing.
   const still = ca.a11y.calm || ca.a11y.reduceMotion || ca.a11y.noFlashing;
   const clamp = (v: number) => Math.max(0, Math.min(1, (v - min) / (max - min)));

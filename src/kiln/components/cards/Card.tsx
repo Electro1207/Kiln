@@ -4,22 +4,23 @@ import { ArrowUpRight } from "lucide-react";
 import { cn } from "../../cn";
 import { easeOut, spring } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type CardProps = HTMLMotionProps<"div"> & {
-  padded?: boolean;
+  /** Adds the usual inner space. Turn it off for edge-to-edge content. */ padded?: boolean;
   /** Accessibility features to add for this one only (the surface itself does not move; `highContrast` and the rest come from the page rules). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** A bordered surface. Padded by default; pass `padded={false}` to opt out. Extra props and `ref` go to the root. */
-export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({ padded = true, className, accessibilityFeatures, ...rest }, ref) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(kilnProps, ref) {
+  const [{ padded = true, className, accessibilityFeatures, ...rest }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   return (
     <motion.div
-      ref={ref}
-      {...rootProps}
+      {...rootProps} ref={joinRefs(rootProps.ref, ref)}
       className={cn("min-w-0 rounded-card border border-line bg-surface text-ink", padded && "p-5", className)}
-      {...rest}
+      {...rest} style={{ ...rootProps.style, ...rest.style }}
     />
   );
 });
@@ -41,7 +42,7 @@ export type MediaCardProps = {
   image: string;
   alt: string;
   title: ReactNode;
-  meta?: ReactNode;
+  /** Small details beside or under the title. */ meta?: ReactNode;
   children?: ReactNode;
   href?: string;
   /** Makes the whole card a button, e.g. to open a detail dialog. */
@@ -49,10 +50,11 @@ export type MediaCardProps = {
   className?: string;
   /** Accessibility features to add for this one only (`calm`, `reduceMotion` and `noFlashing` stop the slow picture zoom). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
-export function MediaCard({ image, alt, title, meta, children, href, onClick, className, accessibilityFeatures }: MediaCardProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function MediaCard(kilnProps: MediaCardProps) {
+  const [{ image, alt, title, meta, children, href, onClick, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion || a11y.noFlashing;
   const body = (
     <>
@@ -110,30 +112,29 @@ export type InteractiveCardProps = Omit<HTMLMotionProps<"button">, "title"> & {
   title: ReactNode;
   description?: ReactNode;
   leading?: ReactNode;
-  selected?: boolean;
+  /** Marks the card as chosen, with a ring. */ selected?: boolean;
   /** Replace any built-in icon. Merged over `interactiveCardIcons`. */
   icons?: Partial<InteractiveCardIcons>;
   /** Accessibility features to add for this one only (`calm`, `reduceMotion` and `noFlashing` stop the nudge and the press scale; `colourSafe` and `highContrast` mark the selected card with a check-like thicker border). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** A card that is a button: hover lift, press, and a `selected` state for choosing between options. */
 export const InteractiveCard = forwardRef<HTMLButtonElement, InteractiveCardProps>(function InteractiveCard(
-  { title, description, leading, selected, icons, className, accessibilityFeatures, ...rest },
+  kilnProps,
   ref,
 ) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const [{ title, description, leading, selected, icons, className, accessibilityFeatures, ...rest }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion || a11y.noFlashing;
   return (
     <motion.button
-      ref={ref}
       type="button"
-      {...rootProps}
+      {...rootProps} ref={joinRefs(rootProps.ref, ref)}
       initial="rest"
       animate="rest"
       whileHover="hover"
       whileFocus="hover"
-      whileTap={still ? undefined : { scale: 0.985 }}
       transition={spring}
       aria-pressed={selected}
       className={cn(
@@ -143,7 +144,7 @@ export const InteractiveCard = forwardRef<HTMLButtonElement, InteractiveCardProp
         selected && (a11y.colourSafe || a11y.highContrast) && "border-2",
         className,
       )}
-      {...rest}
+      {...rest} style={{ ...rootProps.style, ...rest.style }}
     >
       {leading && <span className="grid size-9 shrink-0 place-items-center rounded-control bg-active text-ink [&>svg]:size-4">{leading}</span>}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">

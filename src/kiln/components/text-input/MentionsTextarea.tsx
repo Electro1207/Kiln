@@ -7,6 +7,7 @@ import { Avatar } from "../data-display/Avatar";
 import { useControllable } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { announce } from "../accessibility/announce";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type Mentionable = { id: string; name: string; handle?: string; avatar?: string; detail?: string };
 
@@ -74,8 +75,8 @@ export const mentionsTextareaLabels: MentionsTextareaLabels = {
   people: "People",
 };
 
-export function MentionsTextarea({ people, value, defaultValue, onValueChange, onChange, label: labelProp, placeholder: placeholderProp, minRows = 3, className, labels, accessibilityFeatures }: {
-  people: Mentionable[];
+export function MentionsTextarea(kilnProps: {
+  /** The people who can be mentioned. */ people: Mentionable[];
   /** Controlled text, mentions written as `@[Name](id)`. Leave out and use `defaultValue` to let the box keep its own. */
   value?: string;
   /** Starting text when uncontrolled, in the same `@[Name](id)` form. */
@@ -86,14 +87,15 @@ export function MentionsTextarea({ people, value, defaultValue, onValueChange, o
   onChange?: (value: { text: string; mentions: string[] }) => void;
   label?: string;
   placeholder?: string;
-  minRows?: number;
+  /** How many lines it starts with. */ minRows?: number;
   className?: string;
   /** Override any UI text. Merged over `mentionsTextareaLabels`. */
   labels?: Partial<MentionsTextareaLabels>;
   /** Accessibility features to add for this box only (`screenReaderHints` announces how many people match; adds to the person's settings). */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{ people, value, defaultValue, onValueChange, onChange, label: labelProp, placeholder: placeholderProp, minRows = 3, className, labels, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...mentionsTextareaLabels, ...labels };
   const label = labelProp ?? l.label;
   const placeholder = placeholderProp ?? l.placeholder;

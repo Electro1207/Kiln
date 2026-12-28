@@ -2,9 +2,10 @@ import { motion } from "motion/react";
 import { cn } from "../../cn";
 import { easeInOut } from "../../motion";
 import { MarkerGlyph, chartA11yLabels, markerShape, summariseSeries, useChartA11y, type ChartA11yLabels, type ChartA11yProps } from "./ChartA11y";
+import { useFeelProps } from "../../feel";
 
 export type SparklineProps = {
-  values: number[];
+  /** The numbers to draw, oldest first. */ values: number[];
   /** Read by screen readers, e.g. "Share price, last 30 days, up 12%". */
   label: string;
   width?: number;
@@ -22,9 +23,10 @@ export type SparklineProps = {
  * A word-sized line for running text and table cells. Not for KPIs: a figure
  * on its own reads better without one. Draws in once, left to right.
  */
-export function Sparkline({ values, label, width = 72, height = 20, trend = false, className, labels, accessibilityFeatures, tableToggle }: SparklineProps) {
+export function Sparkline(kilnProps: SparklineProps) {
+  const [{ values, label, width = 72, height = 20, trend = false, className, labels, accessibilityFeatures, tableToggle }, feel] = useFeelProps(kilnProps);
   const l = { ...chartA11yLabels, ...labels };
-  const ca = useChartA11y({ accessibilityFeatures, tableToggle });
+  const ca = useChartA11y({ accessibilityFeatures, tableToggle, ...feel });
   // One-off entrances (draw, grow, fade in) are skipped under calm, reduced motion and no flashing.
   const still = ca.a11y.calm || ca.a11y.reduceMotion || ca.a11y.noFlashing;
   const min = Math.min(...values), max = Math.max(...values);

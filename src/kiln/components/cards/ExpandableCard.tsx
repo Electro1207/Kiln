@@ -6,6 +6,7 @@ import { cn } from "../../cn";
 import { useControllable } from "../../controllable";
 import { fade, springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type ExpandableItem = {
   id: string;
@@ -35,7 +36,7 @@ export const expandableCardsLabels: ExpandableCardsLabels = { close: "Close" };
  * Cards that grow into a full detail view. The picture, title and frame are
  * shared elements, so the card itself becomes the dialog.
  */
-export function ExpandableCards({ items, value, defaultValue = null, onChange, className, labels, icons, accessibilityFeatures }: {
+export function ExpandableCards(kilnProps: {
   items: ExpandableItem[];
   /** Controlled id of the open card, or `null` for none. Leave out to let the cards keep their own. */
   value?: string | null;
@@ -50,9 +51,10 @@ export function ExpandableCards({ items, value, defaultValue = null, onChange, c
   icons?: Partial<ExpandableCardsIcons>;
   /** Accessibility features to add for this one only (`calm` and `reduceMotion` open and close without the flying card). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
+} & FeelProps) {
+  const [{ items, value, defaultValue = null, onChange, className, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
   const l = { ...expandableCardsLabels, ...labels };
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const tr = a11y.calm || a11y.reduceMotion ? { duration: 0 } : springSoft;
   const ic = useMemo(() => ({ ...expandableCardsIcons, ...icons }), [icons]);
   const uid = useId();
@@ -87,7 +89,7 @@ export function ExpandableCards({ items, value, defaultValue = null, onChange, c
 
   return (
     <LayoutGroup id={uid}>
-      <ul {...rootProps} className={cn("grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3", className)}>
+      <ul {...rootProps} className={cn("grid w-full grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4", className)}>
         {items.map((item) => (
           <li key={item.id} className={cn("relative min-w-0", (openId === item.id || returning === item.id) && "z-[1]")}>
             <motion.button
@@ -98,7 +100,6 @@ export function ExpandableCards({ items, value, defaultValue = null, onChange, c
               layoutId={`card-${item.id}`}
               onClick={() => setOpenId(item.id)}
               onLayoutAnimationComplete={() => setReturning((r) => (r === item.id ? null : r))}
-              whileTap={a11y.calm || a11y.reduceMotion ? undefined : { scale: 0.98 }}
               transition={tr}
               style={{ borderRadius: 14 }}
               className="block w-full overflow-hidden border border-line bg-surface text-left outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent"
@@ -133,7 +134,7 @@ export function ExpandableCards({ items, value, defaultValue = null, onChange, c
                 transition={fade}
                 onClick={close}
               />
-              <div key="frame" className="pointer-events-none fixed inset-0 z-[61] grid place-items-center overflow-y-auto p-4">
+              <div key="frame" className="pointer-events-none fixed inset-0 z-[61] grid place-items-center k-scroll overflow-y-auto p-4">
                 <motion.div
                   layoutId={`card-${open.id}`}
                   transition={tr}
@@ -153,10 +154,9 @@ export function ExpandableCards({ items, value, defaultValue = null, onChange, c
                     onClick={close}
                     aria-label={l.close}
                     className="absolute right-3 top-3 grid size-9 place-items-center rounded-full bg-surface text-ink outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent [&>svg]:size-4"
-                    initial={{ opacity: 0, scale: 0.6 }}
+                    initial={{ opacity: 0, scale: 0.97 }}
                     animate={{ opacity: 1, scale: 1, transition: { delay: 0.15, ...tr } }}
-                    exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.12 } }}
-                    whileTap={{ scale: 0.9 }}
+                    exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.12 } }}
                   >
                     {ic.close}
                   </motion.button>

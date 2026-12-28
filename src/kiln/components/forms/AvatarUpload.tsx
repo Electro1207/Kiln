@@ -7,6 +7,7 @@ import { fade, springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { Button } from "../buttons/Button";
 import { ImageCropper, type ImageCropperHandle, type ImageCropperLabels } from "./ImageCropper";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by AvatarUpload. Pass a partial via `labels` to translate or reword. */
 export interface AvatarUploadLabels {
@@ -54,9 +55,7 @@ export const avatarUploadIcons: AvatarUploadIcons = { upload: <Upload />, sample
  * A round avatar with upload, crop and remove. The cropper opens beneath it;
  * the saved picture cross-fades into the avatar.
  */
-export function AvatarUpload({
-  value: valueProp, defaultValue = null, onChange: onChangeProp, name, size = 96, className, sample, labels, cropperLabels, icons, accessibilityFeatures,
-}: {
+export function AvatarUpload(kilnProps: {
   /** Controlled picture as a URL or data URL; null shows initials. Leave out to let the component keep its own. */
   value?: string | null;
   /** Where an uncontrolled avatar starts. Default null (initials). */
@@ -77,8 +76,11 @@ export function AvatarUpload({
   icons?: Partial<AvatarUploadIcons>;
   /** Accessibility features to add for this component only. `reduceMotion` makes the cropper appear without sliding and the picture swap without a cross-fade movement; errors are announced (`role="alert"`) and the picture has a text name. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{
+  value: valueProp, defaultValue = null, onChange: onChangeProp, name, size = 96, className, sample, labels, cropperLabels, icons, accessibilityFeatures,
+}, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...avatarUploadLabels, ...labels };
   const ic = { ...avatarUploadIcons, ...icons };
   const [value, onChange] = useControllable<string | null>(valueProp, defaultValue, onChangeProp);

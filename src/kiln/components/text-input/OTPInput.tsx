@@ -4,6 +4,7 @@ import { cn } from "../../cn";
 import { easeOut, springLand, useMotionTier } from "../../motion";
 import { useControllable } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { CONTROL_FIT, useFeelProps, type FeelProps } from "../../feel";
 
 /**
  * A one-time code: separate cells drawn over one real <input>,
@@ -20,15 +21,13 @@ export interface OTPInputLabels {
 }
 export const otpInputLabels: OTPInputLabels = { label: "Verification code", complete: "Code complete" };
 
-export function OTPInput({
-  length = 6, value: valueProp, defaultValue = "", onChange: onChangeProp, onComplete, label: labelProp, error, disabled, className, labels, accessibilityFeatures,
-}: {
-  length?: number;
+export function OTPInput(kilnProps: {
+  /** How many digits the code has. */ length?: number;
   /** Controlled code. Leave out and use `defaultValue` to let the field keep its own. */
   value?: string;
   defaultValue?: string;
   onChange?: (v: string) => void;
-  onComplete?: (v: string) => void;
+  /** Called with the code once every box is filled. */ onComplete?: (v: string) => void;
   label?: string;
   /** Override any UI text. Merged over `otpInputLabels`. */
   labels?: Partial<OTPInputLabels>;
@@ -38,8 +37,11 @@ export function OTPInput({
   className?: string;
   /** Accessibility features to add for this field only (`calm` and `reduceMotion` skip the error nudge and the digit drop, and stop the caret blinking; adds to the person's settings). */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{
+  length = 6, value: valueProp, defaultValue = "", onChange: onChangeProp, onComplete, label: labelProp, error, disabled, className, labels, accessibilityFeatures,
+}, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel, CONTROL_FIT);
   const l = { ...otpInputLabels, ...labels };
   const label = labelProp ?? l.label;
   const [value, onChange] = useControllable(valueProp, defaultValue, onChangeProp);

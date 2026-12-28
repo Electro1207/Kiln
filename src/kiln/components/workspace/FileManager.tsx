@@ -8,6 +8,7 @@ import { easeOut, fade, springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { MenuContent, type MenuEntry } from "../menus/DropdownMenu";
 import { SegmentedControl } from "../buttons/SegmentedControl";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type FMNode = { id: string; name: string; kind: "folder" | "file"; parent: string | null; size?: number; modified?: string };
 
@@ -57,9 +58,9 @@ export const fileManagerIcons: FileManagerIcons = {
 };
 
 export type FileManagerProps = {
-  initial: FMNode[];
-  rootName?: string;
-  onOpenFile?: (node: FMNode) => void;
+  /** The files and folders it starts with. */ initial: FMNode[];
+  /** Name of the top folder. */ rootName?: string;
+  /** Called when a file is opened. */ onOpenFile?: (node: FMNode) => void;
   onChange?: (nodes: FMNode[]) => void;
   /** Override any UI text. Merged over `fileManagerLabels`. */
   labels?: Partial<Omit<FileManagerLabels, "menu">> & { menu?: Partial<FileManagerLabels["menu"]> };
@@ -68,7 +69,7 @@ export type FileManagerProps = {
   className?: string;
   /** Accessibility features to add for this component only (`reduceMotion` and `calm` stop the folder and tile fades; `largeTargets` enlarges tiles). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** Text used by FileManager. Pass a partial via `labels` to translate or reword. */
 export interface FileManagerLabels {
@@ -190,8 +191,9 @@ const newId = () => `n${Date.now().toString(36)}${(seq++).toString(36)}`;
  * Keyboard: arrows move, Shift+arrows extend, Space toggles, Enter opens,
  * Backspace goes up, Delete removes, Cmd/Ctrl+A selects all.
  */
-export function FileManager({ initial, rootName = "Home", onOpenFile, onChange, labels, icons, className, accessibilityFeatures }: FileManagerProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function FileManager(kilnProps: FileManagerProps) {
+  const [{ initial, rootName = "Home", onOpenFile, onChange, labels, icons, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const ic = useMemo(() => ({ ...fileManagerIcons, ...icons }), [icons]);
   const l = { ...fileManagerLabels, ...labels } as FileManagerLabels;
   const lm = { ...fileManagerLabels.menu, ...labels?.menu };
@@ -463,7 +465,7 @@ export function FileManager({ initial, rootName = "Home", onOpenFile, onChange, 
         layout="position"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.14, ease: easeOut } }}
+        exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.14, ease: easeOut } }}
         transition={{ layout: springSoft, opacity: fade }}
         data-node={n.id}
         role="option"
@@ -567,7 +569,7 @@ export function FileManager({ initial, rootName = "Home", onOpenFile, onChange, 
         onClick={() => !renaming && setSel(new Set())}
         onContextMenu={(e) => openMenu(e, null)}
         {...dropProps(cwd, `here-${cwd ?? "root"}`)}
-        className="relative min-h-72 flex-1 overflow-y-auto bg-raised/50 p-2 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-accent"
+        className="relative min-h-72 flex-1 k-scroll overflow-y-auto bg-raised/50 p-2 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-accent"
       >
         <AnimatePresence initial={false} mode="wait">
           <motion.div

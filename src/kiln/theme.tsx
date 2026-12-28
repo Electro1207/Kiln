@@ -8,14 +8,14 @@ type ThemeContextValue = {
   mode: ThemeMode;
   /** The mode actually showing after "system" is resolved. */
   resolved: "light" | "dark";
-  /** Change mode. Pass the clicked element to open the new theme as a circle from it. */
+  /** Change mode. Pass the clicked element and the new theme spreads from it. */
   setMode: (mode: ThemeMode, origin?: HTMLElement | null) => void;
   toggle: (origin?: HTMLElement | null) => void;
   /** The colorways passed to ThemeProvider (empty when none). */
   colorways: ColorwayTheme[];
   /** Id of the colorway in use, or undefined when the page uses tokens.css as it is. */
   colorway: string | undefined;
-  /** Recolour the page. Pass the clicked element to open the new colours as a circle from it. */
+  /** Recolour the page. Pass the clicked element and the new colours spread from it. */
   setColorway: (id: string, origin?: HTMLElement | null) => void;
 };
 
@@ -60,20 +60,78 @@ function writeColorwayCss(g: ColorwayTheme | undefined) {
   tag.textContent = colorwayCss(g);
 }
 
-/** Run `apply` inside a view transition whose new state opens as a circle from `origin`. */
-function reveal(origin: HTMLElement | null | undefined, apply: () => void) {
+/** How the page changes theme: a spreading blot of ink, a plain circle, or at once. */
+export type ThemeTransition = "ink" | "circle" | "none";
+
+const eased = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+const n1 = (v: number) => v.toFixed(1);
+
+/** A closed curve through points round a centre, always with the same commands so two of them can be tweened. */
+function curve(cx: number, cy: number, count: number, radius: (angle: number) => number) {
+  const pts = Array.from({ length: count }, (_, i) => {
+    const a = (i / count) * Math.PI * 2;
+    const r = radius(a);
+    return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+  });
+  const mid = (i: number) => {
+    const p = pts[i % count], q = pts[(i + 1) % count];
+    return `${n1((p[0] + q[0]) / 2)} ${n1((p[1] + q[1]) / 2)}`;
+  };
+  return `M${mid(count - 1)}${pts.map((p, i) => `Q${n1(p[0])} ${n1(p[1])} ${mid(i)}`).join("")}Z`;
+}
+
+/** Ink dropped at x, y: a ragged edge whose fingers run ahead, and drops that land first and are swallowed. */
+function inkFrames(x: number, y: number, reach: number) {
+  const turn = () => Math.random() * Math.PI * 2;
+  const lobes = [[3, 0.42], [5, 0.3], [8, 0.2], [13, 0.12]].map(([k, amp]) => ({ k, amp, phase: turn() }));
+  const rough = (a: number) => lobes.reduce((s, l) => s + l.amp * Math.sin(l.k * a + l.phase), 0);
+  const drops = Array.from({ length: 9 }, (_, i) => ({
+    angle: (i / 9) * Math.PI * 2 + Math.random() * 0.5,
+    at: 0.16 + Math.random() * 0.5,
+    size: 0.018 + Math.random() * 0.035,
+    phase: turn(),
+  }));
+  const steps = 16;
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const t = i / steps;
+    const front = eased(t) * reach * 1.45;
+    // The edge is raggedest half-way and calms down as it leaves the screen.
+    const ragged = 0.34 * Math.sin(Math.PI * Math.min(1, t * 0.9 + 0.1));
+    const blot = curve(x, y, 72, (a) => front * (1 + ragged * rough(a)));
+    const spots = drops.map((d) => {
+      const far = d.at * reach * 1.3;
+      const grown = Math.min(1, Math.max(0, (front / far - 0.62) / 0.25));
+      return curve(x + Math.cos(d.angle) * far, y + Math.sin(d.angle) * far, 10, (a) => grown * d.size * reach * (1 + 0.18 * Math.sin(3 * a + d.phase)));
+    });
+    return `path("${blot}${spots.join("")}")`;
+  });
+}
+
+type Transition = { ready: Promise<void>; finished: Promise<void> };
+
+/** Run `apply` inside a view transition whose new state spreads from `origin`. */
+export function revealTheme(origin: HTMLElement | null | undefined, how: ThemeTransition, apply: () => void) {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.hasAttribute("data-k-reduce-motion");
-  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-  if (!doc.startViewTransition || reduce) return apply();
-  const root = document.documentElement;
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => Transition };
+  if (!doc.startViewTransition || reduce || how === "none") return apply();
   const rect = origin?.getBoundingClientRect();
   const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
   const y = rect ? rect.top + rect.height / 2 : 0;
   const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-  root.style.setProperty("--k-reveal-x", `${x}px`);
-  root.style.setProperty("--k-reveal-y", `${y}px`);
-  root.style.setProperty("--k-reveal-r", `${r}px`);
-  doc.startViewTransition(apply);
+  const run = doc.startViewTransition(apply);
+  run.ready
+    .then(() => {
+      const ink = how === "ink";
+      const clipPath = ink ? inkFrames(x, y, r) : [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`];
+      document.documentElement.animate({ clipPath }, {
+        duration: ink ? 800 : 620,
+        easing: ink ? "linear" : "cubic-bezier(0.65, 0, 0.35, 1)",
+        fill: "both",
+        pseudoElement: "::view-transition-new(root)",
+      });
+    })
+    .catch(() => { /* skipped: the new theme is already showing */ });
+  run.finished.catch(() => {});
 }
 
 export type ThemeProviderProps = {
@@ -87,9 +145,11 @@ export type ThemeProviderProps = {
   colorways?: ColorwayTheme[];
   /** Id of the colorway before the visitor picks one. Default: the first. */
   defaultColorway?: string;
+  /** How a change of theme or colorway spreads over the page. Default `ink`. */
+  transition?: ThemeTransition;
 };
 
-export function ThemeProvider({ children, defaultMode, colorways = NONE, defaultColorway }: ThemeProviderProps) {
+export function ThemeProvider({ children, defaultMode, colorways = NONE, defaultColorway, transition = "ink" }: ThemeProviderProps) {
   const [colorway, setColorwayState] = useState<string | undefined>(() => readColorway(colorways, defaultColorway));
   const own = (id: string | undefined) => { const g = colorways.find((x) => x.id === id); return g ? colorwayOwnMode(g) : undefined; };
   const [mode, setModeState] = useState<ThemeMode>(() => own(colorway) ?? defaultMode ?? readStored());
@@ -109,6 +169,8 @@ export function ThemeProvider({ children, defaultMode, colorways = NONE, default
   }, [resolved]);
 
   // The colorway's colours sit in one <style> after tokens.css; written before paint so nothing flashes.
+  const how = useRef(transition);
+  useLayoutEffect(() => { how.current = transition; });
   const colorwaysRef = useRef(colorways);
   useLayoutEffect(() => { colorwaysRef.current = colorways; });
   useLayoutEffect(() => {
@@ -118,7 +180,7 @@ export function ThemeProvider({ children, defaultMode, colorways = NONE, default
 
   const setMode = useCallback((next: ThemeMode, origin?: HTMLElement | null) => {
     const root = document.documentElement;
-    reveal(origin, () => {
+    revealTheme(origin, how.current, () => {
       flushSync(() => setModeState(next));
       try { localStorage.setItem(STORAGE_KEY, next); } catch { /* ignore */ }
       // The class must change inside the callback so the new snapshot has it.
@@ -130,7 +192,7 @@ export function ThemeProvider({ children, defaultMode, colorways = NONE, default
     const g = colorwaysRef.current.find((x) => x.id === id);
     if (!g) return;
     const ownMode = colorwayOwnMode(g);
-    reveal(origin, () => {
+    revealTheme(origin, how.current, () => {
       // Colours first, synchronously, so the transition's new snapshot already has them.
       writeColorwayCss(g);
       flushSync(() => {

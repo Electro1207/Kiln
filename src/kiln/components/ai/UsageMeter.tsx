@@ -4,6 +4,7 @@ import { CircleAlert, TriangleAlert } from "lucide-react";
 import { cn } from "../../cn";
 import { springFirm } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type UsageState = "ok" | "warning" | "over";
 
@@ -63,7 +64,7 @@ export type UsageMeterProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> &
   icons?: Partial<UsageMeterIcons>;
   /** Accessibility features to add for this meter only (`colourSafe` adds a hatch to the filled part). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 const defaultFormat = (n: number) => compact.format(n);
@@ -77,12 +78,13 @@ const textTones: Record<UsageState, string> = { ok: "text-ink", warning: "text-w
  * says so again past it, in words and an icon as well as colour. Announced as a meter.
  */
 export const UsageMeter = forwardRef<HTMLDivElement, UsageMeterProps>(function UsageMeter(
-  { label, used, limit, unit = "tokens", warnAt = 0.8, format = defaultFormat, size = "md", note, action, labels, icons, accessibilityFeatures, className, style, ...rest },
+  kilnProps,
   ref,
 ) {
+  const [{ label, used, limit, unit = "tokens", warnAt = 0.8, format = defaultFormat, size = "md", note, action, labels, icons, accessibilityFeatures, className, style, ...rest }, feel] = useFeelProps(kilnProps);
   const l = { ...usageMeterLabels, ...labels };
   const ic = useMemo(() => ({ ...usageMeterIcons, ...icons }), [icons]);
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const id = useId();
   const frac = limit > 0 ? used / limit : 0;
   const state: UsageState = frac > 1 ? "over" : frac >= warnAt ? "warning" : "ok";
@@ -92,7 +94,7 @@ export const UsageMeter = forwardRef<HTMLDivElement, UsageMeterProps>(function U
   const message = state === "over" ? l.over(format(used - limit), unit) : state === "warning" ? l.warning(format(limit - used), unit) : null;
 
   return (
-    <div ref={ref} {...rest} {...rootProps} className={cn("k-fill", className)} style={{ ...rootProps.style, ...style }}>
+    <div {...rest} {...rootProps} ref={joinRefs(rootProps.ref, ref)} className={cn("k-fill", className)} style={{ ...rootProps.style, ...style }}>
       <div className="mb-2 flex items-baseline justify-between gap-3 text-sm">
         <span id={id} className="font-medium text-ink">{label}</span>
         <span className="tabular text-muted">

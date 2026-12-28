@@ -5,6 +5,7 @@ import { cn } from "../../cn";
 import { fade, springFirm } from "../../motion";
 import { Button } from "../buttons/Button";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type ToolCallState = "pending" | "running" | "done" | "denied";
 
@@ -54,12 +55,12 @@ export type ToolCallProps = {
   name: string;
   /** One line on what it will do, in plain words. */
   summary: string;
-  args: Record<string, string | number | boolean>;
-  state: ToolCallState;
+  /** The arguments the tool would run with, shown as names and values. */ args: Record<string, string | number | boolean>;
+  /** Where the call is: waiting for an answer, running, done or denied. */ state: ToolCallState;
   /** Shown once the tool has run or was denied. */
   result?: ReactNode;
-  onApprove?: () => void;
-  onDeny?: () => void;
+  /** Called when the person allows the call. */ onApprove?: () => void;
+  /** Called when the person refuses it. */ onDeny?: () => void;
   className?: string;
   /** Override any UI text. Merged over `toolCallLabels`. */
   labels?: Partial<ToolCallLabels>;
@@ -67,7 +68,7 @@ export type ToolCallProps = {
   icons?: Partial<ToolCallIcons>;
   /** Accessibility features to add for this component only (`reduceMotion` and `calm` fold the body at once and stop the status spinner). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const states: Record<ToolCallState, { tone: string; spin?: boolean }> = {
   pending: { tone: "bg-warning-soft text-warning" },
@@ -81,8 +82,9 @@ const states: Record<ToolCallState, { tone: string; spin?: boolean }> = {
  * laid out plainly; Approve or Deny decides. The status chip cross-fades and
  * the result folds in below.
  */
-export function ToolCall({ name, summary, args, state, result, onApprove, onDeny, className, labels, icons, accessibilityFeatures }: ToolCallProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function ToolCall(kilnProps: ToolCallProps) {
+  const [{ name, summary, args, state, result, onApprove, onDeny, className, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion;
   const l = { ...toolCallLabels, ...labels };
   const ic = useMemo(() => ({ ...toolCallIcons, ...icons }), [icons]);

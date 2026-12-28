@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "../../cn";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { CopyButton } from "../buttons/CopyButton";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by CodeBlock. Pass a partial via `labels` to translate or reword. */
 export interface CodeBlockLabels {
@@ -13,16 +14,16 @@ export interface CodeBlockLabels {
 export const codeBlockLabels: CodeBlockLabels = { code: "Code", copy: "Copy code" };
 
 export type CodeBlockProps = {
-  code: string;
-  filename?: string;
-  language?: string;
-  showLineNumbers?: boolean;
+  /** The source code to show. */ code: string;
+  /** Name shown above the code. */ filename?: string;
+  /** Language to highlight as. */ language?: string;
+  /** Numbers the lines. */ showLineNumbers?: boolean;
   className?: string;
   /** Override any UI text. Merged over `codeBlockLabels`. */
   labels?: Partial<CodeBlockLabels>;
   /** Accessibility features to add for this listing only (`highContrast` turns comments and line numbers to ink, since they are text on a plain background). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const KEYWORDS = new Set(
   "import export from const let var function return if else for while switch case break default new class extends type interface async await of in as true false null undefined try catch throw".split(" "),
@@ -53,9 +54,10 @@ function highlight(line: string): ReactNode[] {
 }
 
 /** A code listing with a filename bar, line numbers and a copy button. */
-export function CodeBlock({ code, filename, language, showLineNumbers = true, className, labels, accessibilityFeatures }: CodeBlockProps) {
+export function CodeBlock(kilnProps: CodeBlockProps) {
+  const [{ code, filename, language, showLineNumbers = true, className, labels, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
   const l = { ...codeBlockLabels, ...labels };
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const lines = code.replace(/\n$/, "").split("\n");
 
   return (
@@ -66,7 +68,7 @@ export function CodeBlock({ code, filename, language, showLineNumbers = true, cl
         </span>
         <CopyButton value={code} label={l.copy} />
       </div>
-      <pre tabIndex={0} className="overflow-x-auto py-3 font-mono text-[0.8125rem] leading-6">
+      <pre tabIndex={0} className="k-scroll overflow-x-auto py-3 font-mono text-[0.8125rem] leading-6">
         <code>
           {lines.map((line, i) => (
             <span key={i} className="flex px-4">

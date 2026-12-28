@@ -4,6 +4,7 @@ import { cn } from "../../cn";
 import { fade } from "../../motion";
 import { useA11yProps, type A11yFeatures, type AccessibilityFeaturesProp } from "../../a11y";
 import { Button } from "../buttons/Button";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /* Shared by every chart: an auto summary, a real data table (read by screen readers, or shown behind
    a "View as table" button), patterns and marker shapes for colour-safe mode, and the colour-safe
@@ -60,11 +61,12 @@ export type ChartA11yProps = {
   accessibilityFeatures?: AccessibilityFeaturesProp;
   /** Show a "View as table" button above the chart. It is also shown when the `screenReaderHints` feature is on. */
   tableToggle?: boolean;
-};
+} & FeelProps;
 
 /** Effective accessibility for one chart. `colourSafe` switches to the colour-safe palette, patterns and markers. */
-export function useChartA11y({ accessibilityFeatures, tableToggle }: ChartA11yProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function useChartA11y(kilnProps: ChartA11yProps) {
+  const [{ accessibilityFeatures, tableToggle }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   return { a11y: a11y as A11yFeatures, rootProps, colourSafe: a11y.colourSafe, toggle: !!tableToggle || a11y.screenReaderHints, uid };
 }
@@ -219,7 +221,7 @@ export function ChartDataTable({ table, visible, className }: { table: ChartTabl
     </table>
   );
   if (!visible) return <div className="sr-only">{body}</div>;
-  return <div className={cn("w-full overflow-x-auto rounded-card border border-line", className)}>{body}</div>;
+  return <div className={cn("w-full k-scroll overflow-x-auto rounded-card border border-line", className)}>{body}</div>;
 }
 
 /* ---------- Shell ---------- */
@@ -289,4 +291,22 @@ export function rovingNext(key: string, i: number, n: number, keys: { prev: stri
   if (key === "Home") return 0;
   if (key === "End") return n - 1;
   return null;
+}
+
+/** Labels under a line or area chart, each centred on its own point; the first and last keep to the edges. */
+export function PointLabels({ labels }: { labels: string[] }) {
+  const last = labels.length - 1;
+  const step = Math.max(1, Math.ceil(last / 4));
+  return (
+    <div className="relative h-4 text-[0.6875rem] leading-4 text-muted" aria-hidden>
+      {labels.map((label, i) =>
+        // A label closer to the last one than the usual step would run into it.
+        i === last || (i % step === 0 && last - i >= step) ? (
+          <span key={i} className={cn("absolute top-0 whitespace-nowrap", i === 0 ? "left-0" : i === last ? "right-0" : "-translate-x-1/2")} style={i && i !== last ? { left: `${(i / last) * 100}%` } : undefined}>
+            {label}
+          </span>
+        ) : null,
+      )}
+    </div>
+  );
 }

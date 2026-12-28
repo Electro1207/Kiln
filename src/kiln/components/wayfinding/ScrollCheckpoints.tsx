@@ -4,6 +4,7 @@ import { cn } from "../../cn";
 import { fade, springSnappy, springSoft } from "../../motion";
 import { useControllable } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** One place on the page: the id of its element, its name and what it covers. */
 export type Checkpoint = { id: string; label: string; summary?: ReactNode };
@@ -36,7 +37,7 @@ export type ScrollCheckpointsProps = {
   labels?: Partial<ScrollCheckpointsLabels>;
   /** Accessibility features for this control only. `calm` and `reduceMotion` jump to a section instead of scrolling smoothly; `highContrast` darkens the inactive ticks. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * Checkpoints for a long page, like the marks beside a long conversation: one tick
@@ -46,8 +47,9 @@ export type ScrollCheckpointsProps = {
  * itself, or you can drive it with `value`. Each preview belongs to its own
  * tick and fades, so nothing slides under the pointer.
  */
-export function ScrollCheckpoints({ items, container, value, onChange, side = "right", line = 0.45, position = "fixed", className, labels, accessibilityFeatures }: ScrollCheckpointsProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function ScrollCheckpoints(kilnProps: ScrollCheckpointsProps) {
+  const [{ items, container, value, onChange, side = "right", line = 0.45, position = "fixed", className, labels, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...scrollCheckpointsLabels, ...labels };
   const [current, setCurrent] = useControllable<string>(value, items[0]?.id ?? "", onChange);
   const [hover, setHover] = useState<string | null>(null);

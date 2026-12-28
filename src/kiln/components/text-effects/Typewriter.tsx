@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "../../cn";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { useLoop, useOnScreen } from "../shared/useLoop";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type TypewriterProps = {
   /** Phrases typed one after another, then deleted, in a loop. */
@@ -13,23 +14,24 @@ export type TypewriterProps = {
   /** ms the full phrase stays before deleting. */
   hold?: number;
   className?: string;
-  caretClassName?: string;
+  /** Classes for the caret. */ caretClassName?: string;
   /**
    * Accessibility features this component supports on its own, on top of the person's settings and any
    * AccessibilityScope: "all", "none", a profile name, a list of profiles, or single features.
    */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * Types phrases out and deletes them again, with a real blinking caret that
  * stays solid while it is typing. Under reduced motion it shows the first
  * phrase, still.
  */
-export function Typewriter({ phrases, speed = 55, deleteSpeed = 28, hold = 1600, className, caretClassName, accessibilityFeatures }: TypewriterProps) {
+export function Typewriter(kilnProps: TypewriterProps) {
+  const [{ phrases, speed = 55, deleteSpeed = 28, hold = 1600, className, caretClassName, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
   const root = useRef<HTMLSpanElement>(null);
   const caret = useRef<HTMLSpanElement>(null);
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   // Reduced motion and calm both hold the first phrase, still.
   const reduce = a11y.reduceMotion || a11y.calm;
   const visible = useOnScreen(root);
@@ -76,7 +78,7 @@ export function Typewriter({ phrases, speed = 55, deleteSpeed = 28, hold = 1600,
 
   const shown = reduce ? phrases[0] : text;
   return (
-    <span ref={root} className={cn("whitespace-pre-wrap", className)} {...rootProps}>
+    <span className={cn("whitespace-pre-wrap", className)} {...rootProps} ref={joinRefs(rootProps.ref, root)}>
       <span className="sr-only">{phrases[0]}</span>
       <span aria-hidden>
         {shown}

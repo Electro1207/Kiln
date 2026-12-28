@@ -5,6 +5,7 @@ import { cn } from "../../cn";
 import { easeOut, fade } from "../../motion";
 import { Button } from "../buttons/Button";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by NewsletterSignup. Pass a partial via `labels` to translate or reword. */
 export interface NewsletterSignupLabels {
@@ -49,7 +50,7 @@ export type NewsletterSignupProps = {
   onSubscribe?: (email: string) => Promise<void>;
   /** Shown under the field. */
   fineprint?: ReactNode;
-  success?: { title: ReactNode; body?: ReactNode };
+  /** What replaces the form once someone has signed up. */ success?: { title: ReactNode; body?: ReactNode };
   /** inline: text beside the form. card: stacked on its own panel. */
   variant?: "inline" | "card";
   /** Override any UI text. Merged over `newsletterSignupLabels`. */
@@ -59,16 +60,17 @@ export type NewsletterSignupProps = {
   className?: string;
   /** Accessibility features to add for this sign-up only. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const valid = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /** Email sign-up with inline validation and a success state that replaces the form in place. */
-export function NewsletterSignup({
+export function NewsletterSignup(kilnProps: NewsletterSignupProps) {
+  const [{
   title, description, onSubscribe = () => wait(900), fineprint, success, variant = "inline", labels, icons, className, accessibilityFeatures,
-}: NewsletterSignupProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+}, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...newsletterSignupLabels, ...labels };
   const ic = { ...newsletterSignupIcons, ...icons };
   const id = useId();

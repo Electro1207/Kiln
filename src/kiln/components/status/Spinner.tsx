@@ -2,6 +2,7 @@ import { useImperativeHandle, useRef, type HTMLAttributes, type Ref } from "reac
 import { cn } from "../../cn";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { useLoop } from "../shared/useLoop";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 /** Text used by Spinner. Pass a partial via `labels` to translate or reword. */
 export interface SpinnerLabels {
@@ -22,14 +23,15 @@ export type SpinnerProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
   /** Accessibility features to add here. `calm` and `reduceMotion` stop the turning and show a still mark (the name is still announced). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
   ref?: Ref<HTMLSpanElement>;
-};
+} & FeelProps;
 
 /**
  * Shows that something is working. Colour follows the text colour. Every kind
  * is a compositor loop (transform and opacity only) that pauses off-screen.
  */
-export function Spinner({ kind = "ring", size = 20, label: labelProp, labels, className, style, ref, accessibilityFeatures, ...rest }: SpinnerProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function Spinner(kilnProps: SpinnerProps) {
+  const [{ kind = "ring", size = 20, label: labelProp, labels, className, style, ref, accessibilityFeatures, ...rest }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const localStill = a11y.calm || a11y.reduceMotion;
   const label = labelProp ?? { ...spinnerLabels, ...labels }.loading;
   const root = useRef<HTMLSpanElement>(null);
@@ -59,7 +61,7 @@ export function Spinner({ kind = "ring", size = 20, label: labelProp, labels, cl
   const still = reduce || localStill;
 
   return (
-    <span ref={root} role="status" aria-label={label} {...rest} {...rootProps} className={cn("inline-grid place-items-center text-accent", className)} style={{ ...rootProps.style, width: size, height: size, ...style }}>
+    <span role="status" aria-label={label} {...rest} {...rootProps} ref={joinRefs(rootProps.ref, root)} className={cn("inline-grid place-items-center text-accent", className)} style={{ ...rootProps.style, width: size, height: size, ...style }}>
       {kind === "ring" && (
         <svg data-part width={size} height={size} viewBox="0 0 24 24" aria-hidden>
           <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" strokeOpacity="0.18" strokeWidth="2.5" />

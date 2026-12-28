@@ -1,25 +1,26 @@
 import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "../../cn";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type VirtualGroup<T> = { id: string; label: string; items: T[] };
 
 export type VirtualListProps<T> = {
-  groups: VirtualGroup<T>[];
+  /** The groups, in order, each with its own items. */ groups: VirtualGroup<T>[];
   /** Height of a row in px. Variable heights are fine; they must be known up front, so nothing jumps. */
   rowHeight: (item: T) => number;
-  renderRow: (item: T, state: { active: boolean }) => ReactNode;
-  getKey: (item: T) => string;
-  getLabel: (item: T) => string;
+  /** Draws one row; `active` is true for the one the keyboard is on. */ renderRow: (item: T, state: { active: boolean }) => ReactNode;
+  /** A stable, unique key for an item. */ getKey: (item: T) => string;
+  /** Name of a row for screen readers. */ getLabel: (item: T) => string;
   onSelect?: (item: T) => void;
-  headerHeight?: number;
+  /** Height of a group heading, in pixels. */ headerHeight?: number;
   /** Visible height of the list in px. */
   height: number;
   label: string;
   className?: string;
   /** Accessibility features to add for this list only (adds to the person's settings). */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 type Entry<T> = { kind: "header"; group: number; top: number; h: number } | { kind: "row"; group: number; item: T; index: number; top: number; h: number };
 
@@ -31,10 +32,11 @@ const OVERSCAN = 400;
  * to the top and is pushed up by the next one. Arrow keys, Page Up/Down, Home
  * and End move the active row and keep it in view.
  */
-export function VirtualList<T>({
+export function VirtualList<T>(kilnProps: VirtualListProps<T>) {
+  const [{
   groups, rowHeight, renderRow, getKey, getLabel, onSelect, headerHeight = 32, height, label, className, accessibilityFeatures,
-}: VirtualListProps<T>) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+}, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const id = useId();
   const boxRef = useRef<HTMLDivElement>(null);
   const [scrollTop, setScrollTop] = useState(0);
@@ -130,7 +132,7 @@ export function VirtualList<T>({
         aria-activedescendant={rows[active] ? `${id}-${active}` : undefined}
         onScroll={onScroll}
         onKeyDown={onKey}
-        className="h-full overflow-y-auto overscroll-contain outline-offset-[-2px] [contain:strict]"
+        className="h-full k-scroll overflow-y-auto overscroll-contain outline-offset-[-2px] [contain:strict]"
       >
         <div className="relative [contain:layout_paint]" style={{ height: total }}>
           {visible.map((e) =>

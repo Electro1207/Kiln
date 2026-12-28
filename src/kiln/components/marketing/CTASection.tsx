@@ -1,13 +1,14 @@
 import { type ReactNode } from "react";
 import { cn } from "../../cn";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type CTASectionProps = {
   title: ReactNode;
-  body?: ReactNode;
+  /** Text under the title. */ body?: ReactNode;
   /** The main action. Rendered as a link styled for the variant. */
   primary: { label: string; href: string };
-  secondary?: { label: string; href: string };
+  /** A quieter second link. */ secondary?: { label: string; href: string };
   /** field: a whole block of the brand's fill, centred. split: text left, actions right, on a quiet ground. */
   variant?: "field" | "split";
   /** A picture beside the text in the split variant. */
@@ -15,11 +16,12 @@ export type CTASectionProps = {
   className?: string;
   /** Accessibility features to add for this section only. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** The closing call to action of a page. */
-export function CTASection({ title, body, primary, secondary, variant = "field", aside, className, accessibilityFeatures }: CTASectionProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function CTASection(kilnProps: CTASectionProps) {
+  const [{ title, body, primary, secondary, variant = "field", aside, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   if (variant === "field") {
     return (
       <section {...rootProps} className={cn("@container w-full overflow-hidden rounded-sheet bg-btn-primary px-6 py-14 text-center text-btn-primary-ink @2xl:px-12 @2xl:py-20", className)}>

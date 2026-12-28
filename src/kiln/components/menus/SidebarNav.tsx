@@ -5,6 +5,7 @@ import { ChevronDown, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { cn } from "../../cn";
 import { easeOut, fade, springFirm, springSnappy, springSoft, useMotionTier } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 const FULL = 248;
 const RAIL = 64;
@@ -26,7 +27,7 @@ export interface SidebarNavLabels {
 export const sidebarNavLabels: SidebarNavLabels = { collapse: "Collapse sidebar", expand: "Expand sidebar", badge: (b) => `${b} new` };
 
 export type SidebarNavProps = {
-  sections: SidebarSection[];
+  /** Groups of links, each with its own heading. */ sections: SidebarSection[];
   /** Active item id; leave out to let the nav keep it. */
   value?: string;
   /** Starting item when uncontrolled. Defaults to the first item. */
@@ -34,8 +35,8 @@ export type SidebarNavProps = {
   onChange?: (id: string) => void;
   /** Shown at the top; receives whether the rail is collapsed. */
   header?: (collapsed: boolean) => ReactNode;
-  collapsible?: boolean;
-  defaultCollapsed?: boolean;
+  /** Lets people fold it to a rail of icons. */ collapsible?: boolean;
+  /** Whether it starts folded. */ defaultCollapsed?: boolean;
   /** Override any UI text. Merged over `sidebarNavLabels`. */
   labels?: Partial<SidebarNavLabels>;
   /** Replace any built-in icon. Merged over `sidebarNavIcons`. */
@@ -43,7 +44,7 @@ export type SidebarNavProps = {
   className?: string;
   /** Accessibility features for this sidebar only. Under `calm` or `reduceMotion` the rail and the groups open and close at once; high contrast, large targets and text size are page-wide. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** Icons used by SidebarNav. Pass a partial via `icons` to swap any of them. */
 export interface SidebarNavIcons {
@@ -60,8 +61,9 @@ export const sidebarNavIcons: SidebarNavIcons = { collapse: <PanelLeftClose />, 
  * A side navigation. Each row owns its fill, which fades in when active; the whole bar folds into an icon rail.
  * Controlled with `value` + `onChange`, or uncontrolled with `defaultValue`.
  */
-export function SidebarNav({ sections, value: valueProp, defaultValue, onChange: onChangeProp, header, collapsible = true, defaultCollapsed = false, labels, icons, className, accessibilityFeatures }: SidebarNavProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function SidebarNav(kilnProps: SidebarNavProps) {
+  const [{ sections, value: valueProp, defaultValue, onChange: onChangeProp, header, collapsible = true, defaultCollapsed = false, labels, icons, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion;
   const l = { ...sidebarNavLabels, ...labels };
   const ic = useMemo(() => ({ ...sidebarNavIcons, ...icons }), [icons]);
@@ -167,7 +169,7 @@ export function SidebarNav({ sections, value: valueProp, defaultValue, onChange:
         </button>
       )}
 
-      <nav aria-label="Sidebar" className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overflow-x-hidden">
+      <nav aria-label="Sidebar" className="flex min-h-0 flex-1 flex-col gap-4 k-scroll overflow-y-auto overflow-x-hidden">
         {sections.map((s, si) => (
           <div key={si} className="flex flex-col gap-0.5">
             {s.label && (

@@ -153,6 +153,21 @@ export function useMediaQuery(query: string) {
   return match;
 }
 
+/** Whether a box is at least `min` px wide. Give the second value to its `ref`. Starts true, and is right before the first paint. */
+export function useRoomy(min: number) {
+  const [roomy, setRoomy] = useState(true);
+  const seen = useRef<ResizeObserver | null>(null);
+  const box = useCallback((el: Element | null) => {
+    seen.current?.disconnect();
+    if (!el) return;
+    const look = () => setRoomy(el.clientWidth >= min);
+    look();
+    seen.current = new ResizeObserver(look);
+    seen.current.observe(el);
+  }, [min]);
+  return [roomy, box] as const;
+}
+
 export const useIsPhone = () => useMediaQuery("(max-width: 639px)");
 
 export type Side = "top" | "bottom" | "left" | "right";

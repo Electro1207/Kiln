@@ -4,6 +4,7 @@ import { cn } from "../../cn";
 import { fade } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { announce } from "../accessibility/announce";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type CountdownUnit = "days" | "hours" | "minutes" | "seconds";
 
@@ -39,13 +40,13 @@ export type CountdownProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
   labels?: Partial<CountdownLabels>;
   /** Accessibility features to add for this countdown only (`calm` updates once a minute). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const ALL: CountdownUnit[] = ["days", "hours", "minutes", "seconds"];
 const sizes = {
-  sm: { cell: "min-w-14 px-2.5 py-2", digit: "text-xl", label: "text-[0.6875rem]" },
-  md: { cell: "min-w-[4.5rem] px-3 py-3", digit: "text-[1.75rem]", label: "text-xs" },
-  lg: { cell: "min-w-24 px-4 py-4", digit: "text-5xl", label: "text-[0.8125rem]" },
+  sm: { cell: "basis-14 px-1.5 py-2", digit: "text-xl", label: "text-[0.6875rem]" },
+  md: { cell: "basis-[4.5rem] px-1.5 py-3", digit: "text-[1.75rem]", label: "text-xs" },
+  lg: { cell: "basis-24 px-2 py-4", digit: "text-5xl", label: "text-[0.8125rem]" },
 };
 
 function parts(ms: number): Record<CountdownUnit, number> {
@@ -79,11 +80,12 @@ function Digit({ ch }: { ch: string }) {
  * with tabular figures, so nothing shifts. Screen readers get one label, refreshed once a minute.
  */
 export const Countdown = forwardRef<HTMLDivElement, CountdownProps>(function Countdown(
-  { target, units = ALL, size = "md", onComplete, labels, accessibilityFeatures, className, style, ...rest },
+  kilnProps,
   ref,
 ) {
+  const [{ target, units = ALL, size = "md", onComplete, labels, accessibilityFeatures, className, style, ...rest }, feel] = useFeelProps(kilnProps);
   const l = { ...countdownLabels, ...labels, units: { ...countdownLabels.units, ...labels?.units } };
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const end = new Date(target).getTime();
   const [ms, setMs] = useState(() => Math.max(0, end - Date.now()));
   const calm = a11y.calm;
@@ -135,17 +137,16 @@ export const Countdown = forwardRef<HTMLDivElement, CountdownProps>(function Cou
 
   return (
     <div
-      ref={ref}
       role="timer"
       aria-live="off"
       aria-label={spoken.current.label}
       {...rest}
-      {...rootProps}
-      className={cn("inline-grid auto-cols-fr grid-flow-col gap-2 sm:gap-3", className)}
+      {...rootProps} ref={joinRefs(rootProps.ref, ref)}
+      className={cn("inline-flex max-w-full gap-2", size === "lg" && "flex-wrap", className)}
       style={{ ...rootProps.style, ...style }}
     >
       {shown.map((u) => (
-        <div key={u} aria-hidden className={cn("flex flex-col items-center gap-1 rounded-card border border-line bg-surface", s.cell)}>
+        <div key={u} aria-hidden className={cn("flex min-w-min flex-col items-center gap-1 rounded-card border border-line bg-surface", s.cell)}>
           <span className={cn("tabular inline-flex font-medium leading-none text-ink", s.digit)}>
             {pad(u).split("").map((ch, i, all) => (
               <Digit key={all.length - i} ch={ch} />

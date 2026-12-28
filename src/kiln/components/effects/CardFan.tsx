@@ -3,6 +3,7 @@ import { animate, motion, useMotionValue, useScroll, useTransform, type MotionVa
 import { cn } from "../../cn";
 import { easeOut, springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type FanCard = {
   id: string;
@@ -11,7 +12,7 @@ export type FanCard = {
 };
 
 export type CardFanProps = {
-  cards: FanCard[];
+  /** The cards in the hand, from left to right. */ cards: FanCard[];
   /** Degrees between the outermost cards. Default 22. */
   spread?: number;
   /** How much each card covers the next, as a share of its width. Default 0.28. */
@@ -34,16 +35,17 @@ export type CardFanProps = {
    * AccessibilityScope: "all", "none", a profile name, a list of profiles, or single features. Reduced motion shows the hand already dealt, and a card lifts without springing.
    */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
 * A hand of cards fanned out on an arc, each overlapping the one before like a hand held to read. It deals itself out of a single stack as it comes into view,
  * and a card lifts out of the hand while it is hovered or focused, so its face can play something.
  * On narrow screens the hand lays out as a row you can scroll sideways. Transform only.
  */
-export function CardFan({ cards, spread = 22, overlap = 0.28, lift = 26, deal = "scroll", onActiveChange, cardClassName, className, "aria-label": ariaLabel, accessibilityFeatures }: CardFanProps) {
+export function CardFan(kilnProps: CardFanProps) {
+  const [{ cards, spread = 22, overlap = 0.28, lift = 26, deal = "scroll", onActiveChange, cardClassName, className, "aria-label": ariaLabel, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
   const root = useRef<HTMLUListElement>(null);
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const reduce = a11y.reduceMotion;
   const [active, setActive] = useState<string | null>(null);
   const { scrollYProgress } = useScroll({ target: root, offset: ["start end", "center 60%"] });
@@ -59,14 +61,14 @@ export function CardFan({ cards, spread = 22, overlap = 0.28, lift = 26, deal = 
   const mid = (n - 1) / 2;
 
   return (
+    <div className="@container w-full">
     <motion.ul
-      ref={root}
       aria-label={ariaLabel}
-      {...rootProps}
+      {...rootProps} ref={joinRefs(rootProps.ref, root)}
       onViewportEnter={() => deal === "view" && animate(once, 1, { duration: 0.9, ease: easeOut })}
       viewport={{ once: true, amount: 0.4 }}
       className={cn(
-        "flex snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-4 pt-10 md:justify-center md:gap-0 md:overflow-visible md:pb-12",
+        "flex snap-x snap-mandatory gap-4 k-scroll overflow-x-auto px-1 pb-4 pt-10 @2xl:justify-center @2xl:gap-0 @2xl:overflow-visible @2xl:pb-12",
         className,
       )}
     >
@@ -89,6 +91,7 @@ export function CardFan({ cards, spread = 22, overlap = 0.28, lift = 26, deal = 
         </Card>
       ))}
     </motion.ul>
+    </div>
   );
 }
 
@@ -114,7 +117,7 @@ function Card({ i, mid, n, spread, overlap, lift, dealt, reduce, active, onActiv
       onFocus={() => onActive(true)}
       onBlur={() => onActive(false)}
       className={cn(
-        "relative shrink-0 snap-center origin-[50%_120%] will-change-transform max-md:![transform:none]",
+        "relative shrink-0 snap-center origin-[50%_120%] will-change-transform @max-2xl:![transform:none]",
         className,
       )}
     >

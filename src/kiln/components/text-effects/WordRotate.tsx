@@ -4,9 +4,10 @@ import { cn } from "../../cn";
 import { easeOut, springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { useOnScreen } from "../shared/useLoop";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type WordRotateProps = {
-  words: string[];
+  /** The words to show in turn. */ words: string[];
   /** ms each word stays. */
   interval?: number;
   className?: string;
@@ -16,7 +17,7 @@ export type WordRotateProps = {
    * AccessibilityScope: "all", "none", a profile name, a list of profiles, or single features.
    */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * One word that swaps for the next in place. Every word is laid out in the
@@ -24,10 +25,11 @@ export type WordRotateProps = {
  * The cell has room above and below the line, so marks over and under letters
  * (Devanagari, Kannada, Thai, Vietnamese) are never clipped.
  */
-export function WordRotate({ words, interval = 2200, className, align = "start", accessibilityFeatures }: WordRotateProps) {
+export function WordRotate(kilnProps: WordRotateProps) {
+  const [{ words, interval = 2200, className, align = "start", accessibilityFeatures }, feel] = useFeelProps(kilnProps);
   const ref = useRef<HTMLSpanElement>(null);
   const [i, setI] = useState(0);
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   // Reduced motion and calm both hold the first word: nothing changes on its own.
   const hold = a11y.reduceMotion || a11y.calm;
   const visible = useOnScreen(ref);
@@ -40,8 +42,7 @@ export function WordRotate({ words, interval = 2200, className, align = "start",
 
   return (
     <span
-      ref={ref}
-      {...rootProps}
+      {...rootProps} ref={joinRefs(rootProps.ref, ref)}
       className={cn(
         "inline-grid overflow-hidden py-[0.3em] -my-[0.3em] align-bottom [&>*]:[grid-area:1/1]",
         align === "center" ? "justify-items-center" : align === "end" ? "justify-items-end" : "justify-items-start",

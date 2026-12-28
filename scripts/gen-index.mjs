@@ -20,7 +20,7 @@ const RENAMES = {
   "components/shared/useOverlay:Placement": "OverlayPlacement",
 };
 
-const CORE = ["cn", "motion", "controllable", "theme", "colorway"];
+const CORE = ["cn", "motion", "controllable", "theme", "colorway", "a11y", "feel"];
 
 function walk(dir) {
   return readdirSync(dir).flatMap((n) => {

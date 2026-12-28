@@ -2,6 +2,7 @@ import { Fragment, type ReactNode } from "react";
 import { Check, Minus } from "lucide-react";
 import { cn } from "../../cn";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type ComparisonPlan = { id: string; name: string; price: string; note?: string; featured?: boolean; action?: ReactNode };
 export type ComparisonRow = {
@@ -33,24 +34,25 @@ export type ComparisonGroup = { title: string; rows: ComparisonRow[] };
  * Plans across, features down. The header with the plan names stays at the top
  * of the scroll area and the feature column stays at the left on phones.
  */
-export function ComparisonTable({
-  plans, groups, caption, maxHeight = 520, className, labels, icons, accessibilityFeatures,
-}: {
-  plans: ComparisonPlan[]; groups: ComparisonGroup[]; caption: string; maxHeight?: number; className?: string;
+export function ComparisonTable(kilnProps: {
+  /** The plans, from left to right. */ plans: ComparisonPlan[]; /** The groups, in order, each with its own items. */ groups: ComparisonGroup[]; /** Name of the table for screen readers. */ caption: string; /** Height in pixels before the table scrolls under its header. */ maxHeight?: number; className?: string;
   /** Override any UI text. Merged over `comparisonTableLabels`. */
   labels?: Partial<ComparisonTableLabels>;
   /** Replace any built-in icon. Merged over `comparisonTableIcons`. */
   icons?: Partial<ComparisonTableIcons>;
   /** Accessibility features to add for this one only (included and not included are a check and a dash with a screen-reader word, never colour alone; `highContrast` makes the dash text darker). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
+} & FeelProps) {
+  const [{
+  plans, groups, caption, maxHeight = 520, className, labels, icons, accessibilityFeatures,
+}, feel] = useFeelProps(kilnProps);
   const l = { ...comparisonTableLabels, ...labels };
   const ic = { ...comparisonTableIcons, ...icons };
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   return (
     <div
       {...rootProps}
-      className={cn("w-full overflow-auto rounded-card border border-line bg-surface", className)}
+      className={cn("w-full k-scroll overflow-auto rounded-card border border-line bg-surface", className)}
       style={{ ...rootProps.style, maxHeight }}
       role="region"
       aria-label={caption}

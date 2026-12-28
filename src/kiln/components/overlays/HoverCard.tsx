@@ -4,6 +4,7 @@ import { cn } from "../../cn";
 import { fade, popVariants } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { originFor, Portal, useAnchored, type Align, type Side } from "../shared/useOverlay";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 type TriggerProps = {
   ref?: Ref<HTMLElement>;
@@ -15,15 +16,15 @@ type TriggerProps = {
 
 export type HoverCardProps = {
   children: ReactElement<TriggerProps>;
-  content: ReactNode;
+  /** What it shows. */ content: ReactNode;
   side?: Side;
   align?: Align;
-  openDelay?: number;
-  closeDelay?: number;
+  /** Milliseconds to wait before it opens. */ openDelay?: number;
+  /** Milliseconds to wait before it closes, so the pointer can cross to it. */ closeDelay?: number;
   className?: string;
   /** Accessibility features to add for this card only (`extendedTime` keeps it open three times longer after the pointer leaves; `reduceMotion` fades instead of popping). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const fadeVariants: Variants = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: fade }, exit: { opacity: 0, transition: { duration: 0.12 } } };
 
@@ -40,8 +41,9 @@ function useTimeout() {
 }
 
 /** A rich preview that opens when a link is hovered or focused, and stays open while the pointer is on it. */
-export function HoverCard({ children, content, side = "bottom", align = "start", openDelay = 380, closeDelay = 180, className, accessibilityFeatures }: HoverCardProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function HoverCard(kilnProps: HoverCardProps) {
+  const [{ children, content, side = "bottom", align = "start", openDelay = 380, closeDelay = 180, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const [open, setOpen] = useState(false);
   const timer = useTimeout();
   const { setAnchor, floatingRef, placement, floatingStyle } = useAnchored(open, side, align, 10);
@@ -73,8 +75,7 @@ export function HoverCard({ children, content, side = "bottom", align = "start",
           {open && (
             <motion.div
               key="hovercard"
-              ref={floatingRef}
-              {...rootProps}
+              {...rootProps} ref={joinRefs(rootProps.ref, floatingRef)}
               variants={a11y.reduceMotion ? fadeVariants : popVariants}
               initial="hidden"
               animate="visible"

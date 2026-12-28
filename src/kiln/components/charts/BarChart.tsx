@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { cn } from "../../cn";
 import { fade, springFirm } from "../../motion";
 import { ChartShell, patternStyle, rovingNext, summariseSeries, useChartA11y, chartA11yLabels, type ChartA11yLabels, type ChartA11yProps } from "./ChartA11y";
+import { useFeelProps } from "../../feel";
 
 export type BarDatum = { label: string; value: number };
 
@@ -30,9 +31,10 @@ function niceMax(v: number) {
  * The hovered bar comes from the pointer's position over the whole plot,
  * so moving between bars never flickers.
  */
-export function BarChart({ data, highlight, height = 200, format = String, title, className, labels, accessibilityFeatures, tableToggle }: BarChartProps) {
+export function BarChart(kilnProps: BarChartProps) {
+  const [{ data, highlight, height = 200, format = String, title, className, labels, accessibilityFeatures, tableToggle }, feel] = useFeelProps(kilnProps);
   const l = { ...chartA11yLabels, ...labels };
-  const ca = useChartA11y({ accessibilityFeatures, tableToggle });
+  const ca = useChartA11y({ accessibilityFeatures, tableToggle, ...feel });
   // One-off entrances (draw, grow, fade in) are skipped under calm, reduced motion and no flashing.
   const still = ca.a11y.calm || ca.a11y.reduceMotion || ca.a11y.noFlashing;
   const [rove, setRove] = useState<number | null>(null);

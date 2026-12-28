@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { cn } from "../../cn";
 import { fade, springFirm } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type NumberTickerProps = {
   value: number;
@@ -12,7 +13,7 @@ export type NumberTickerProps = {
   className?: string;
   /** Accessibility features to add here. `calm`, `reduceMotion` and `noFlashing` swap the roll for the plain number. Screen readers get only the final value either way. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** New characters fade in where they land; old ones fade where they were. */
 const enter = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0, transition: fade } };
@@ -20,8 +21,9 @@ const enter = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacit
 const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
 
 /** A number whose digits roll to their new value, like a departure board. */
-export function NumberTicker({ value, format, locale = "en-GB", className, accessibilityFeatures }: NumberTickerProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function NumberTicker(kilnProps: NumberTickerProps) {
+  const [{ value, format, locale = "en-GB", className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const plain = a11y.reduceMotion || a11y.calm || a11y.noFlashing;
   const text = new Intl.NumberFormat(locale, format).format(value);
   const chars = text.split("");

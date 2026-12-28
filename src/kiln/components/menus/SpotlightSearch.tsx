@@ -6,6 +6,7 @@ import { easeOut, fade, springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { Portal, useModalLayer } from "../shared/useOverlay";
 import { Highlight } from "../pickers/Combobox";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type SpotlightItem = {
   id: string;
@@ -61,8 +62,8 @@ export type SpotlightSearchProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   items: SpotlightItem[];
-  categories: string[];
-  onPick: (item: SpotlightItem) => void;
+  /** The categories to filter by. */ categories: string[];
+  /** Called with what was picked. */ onPick: (item: SpotlightItem) => void;
   placeholder?: string;
   /** Override any UI text. Merged over `spotlightSearchLabels`. */
   labels?: Partial<SpotlightSearchLabels>;
@@ -70,7 +71,7 @@ export type SpotlightSearchProps = {
   icons?: Partial<SpotlightSearchIcons>;
   /** Accessibility features for this window only. Open, highlight and preview fades follow `reduceMotion`; high contrast and text size are page-wide. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** Icons used by SpotlightSearch. Pass a partial via `icons` to swap any of them. */
 export interface SpotlightSearchIcons {
@@ -107,8 +108,9 @@ export function SpotlightSearch(props: SpotlightSearchProps) {
   );
 }
 
-function Window({ onOpenChange, items, categories, onPick, placeholder, labels, icons, accessibilityFeatures }: SpotlightSearchProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+function Window(kilnProps: SpotlightSearchProps) {
+  const [{ onOpenChange, items, categories, onPick, placeholder, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...spotlightSearchLabels, ...labels };
   const ic = useMemo(() => ({ ...spotlightSearchIcons, ...icons }), [icons]);
   const id = useId();
@@ -182,11 +184,10 @@ function Window({ onOpenChange, items, categories, onPick, placeholder, labels, 
         onClick={() => onOpenChange(false)}
       />
       <motion.div
-        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label={l.dialog}
-        {...rootProps}
+        {...rootProps} ref={joinRefs(rootProps.ref, panelRef)}
         initial={{ opacity: 0, scale: 0.97, y: -8 }}
         animate={{ opacity: 1, scale: 1, y: 0, transition: springSoft }}
         exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.14, ease: easeOut } }}
@@ -213,7 +214,7 @@ function Window({ onOpenChange, items, categories, onPick, placeholder, labels, 
             </button>
           )}
         </div>
-        <div role="tablist" aria-label="Categories" className="flex gap-1 overflow-x-auto px-3 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div role="tablist" aria-label="Categories" className="flex gap-1 k-scroll overflow-x-auto px-3 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {tabs.map((t) => {
             const on = t === cat;
             return (
@@ -234,7 +235,7 @@ function Window({ onOpenChange, items, categories, onPick, placeholder, labels, 
         </div>
 
         <div className="grid min-h-0 flex-1 bg-raised/50 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-          <div ref={listRef} id={`${id}-list`} role="listbox" aria-label={l.results} className="min-h-0 overflow-y-auto p-2">
+          <div ref={listRef} id={`${id}-list`} role="listbox" aria-label={l.results} className="min-h-0 k-scroll overflow-y-auto p-2">
             {showingRecent && <p className="flex items-center gap-1.5 px-2.5 pb-1 pt-1.5 text-xs text-muted"><span className="grid [&>svg]:size-3.5" aria-hidden>{ic.recent}</span> {l.recent}</p>}
             {results.length === 0 && <p className="px-3 py-10 text-center text-sm text-muted">{l.noResults(q)}</p>}
             {results.map((it, i) => {
@@ -264,7 +265,7 @@ function Window({ onOpenChange, items, categories, onPick, placeholder, labels, 
               );
             })}
           </div>
-          <div className="hidden min-h-0 overflow-y-auto p-4 sm:grid [&>*]:[grid-area:1/1]" aria-live="polite">
+          <div className="hidden min-h-0 k-scroll overflow-y-auto p-4 sm:grid [&>*]:[grid-area:1/1]" aria-live="polite">
             <AnimatePresence initial={false}>
               {current && (
                 <motion.div

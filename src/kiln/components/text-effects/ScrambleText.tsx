@@ -2,9 +2,10 @@ import { useCallback, useEffect, useRef } from "react";
 import { useInView } from "motion/react";
 import { cn } from "../../cn";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type ScrambleTextProps = {
-  text: string;
+  /** The text to show. */ text: string;
   /** Code-like text (a key, a hash, a call sign) is set in the mono face; anything else stays in the house face. */
   code?: boolean;
   /** When to decode: on entering the screen, on hover, or both. */
@@ -18,7 +19,7 @@ export type ScrambleTextProps = {
    * Reduced motion and no-flashing show the final text with no decode.
    */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const LOWER = "abcdefghijklmnopqrstuvwxyz";
@@ -30,11 +31,12 @@ const CODE = "アイウエオカキクケコサシスセソ0123456789ABCDEF";
  * glyphs and lock in from left to right. Each letter has its own cell sized by
  * the real letter, so nothing on the line moves while it scrambles.
  */
-export function ScrambleText({ text, code, trigger = "both", duration = 900, className, accessibilityFeatures }: ScrambleTextProps) {
+export function ScrambleText(kilnProps: ScrambleTextProps) {
+  const [{ text, code, trigger = "both", duration = 900, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
   const root = useRef<HTMLSpanElement>(null);
   const cells = useRef<Array<HTMLSpanElement | null>>([]);
   const raf = useRef(0);
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   // The decode flickers glyphs at 30 Hz, so no-flashing counts as well as reduced motion.
   const reduce = a11y.reduceMotion || a11y.noFlashing;
   const inView = useInView(root, { once: true, amount: 0.8 });
@@ -83,8 +85,7 @@ export function ScrambleText({ text, code, trigger = "both", duration = 900, cla
 
   return (
     <span
-      ref={root}
-      {...rootProps}
+      {...rootProps} ref={joinRefs(rootProps.ref, root)}
       onPointerEnter={trigger !== "view" ? run : undefined}
       onFocus={trigger !== "view" ? run : undefined}
       className={cn(code && "font-mono", "inline-block", className)}

@@ -6,6 +6,7 @@ import { easeOut, springFirm, springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { Button } from "../buttons/Button";
 import { Portal, useMediaQuery, useModalLayer, type Side } from "../shared/useOverlay";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type TourStep = {
   /** A CSS selector for the element to point at, e.g. '[data-tour="search"]'. */
@@ -44,7 +45,7 @@ export interface ProductTourIcons {
 export const productTourIcons: ProductTourIcons = { close: <X /> };
 
 export type ProductTourProps = {
-  steps: TourStep[];
+  /** The steps, in order. */ steps: TourStep[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Called after the last step's Done. */
@@ -55,7 +56,7 @@ export type ProductTourProps = {
   icons?: Partial<ProductTourIcons>;
   /** Accessibility features to add here. The tour only moves when the person presses Next or Back, so `extendedTime` needs no change; `calm` and `reduceMotion` make the spotlight and card jump instead of glide. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const GAP = 14;
 const EDGE = 16;
@@ -103,8 +104,9 @@ export function ProductTour(props: ProductTourProps) {
   );
 }
 
-function TourLayer({ steps, onOpenChange, onFinish, labels, icons, accessibilityFeatures }: ProductTourProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+function TourLayer(kilnProps: ProductTourProps) {
+  const [{ steps, onOpenChange, onFinish, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...productTourLabels, ...labels };
   const ic = { ...productTourIcons, ...icons };
   const reduced = a11y.reduceMotion || a11y.calm;
@@ -304,14 +306,13 @@ function TourLayer({ steps, onOpenChange, onFinish, labels, icons, accessibility
       <div className="absolute inset-0" aria-hidden />
       <div ref={spotRef} aria-hidden className="k-tour-spot pointer-events-none fixed left-0 top-0 origin-top-left will-change-transform" />
       <div
-        ref={cardRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={bodyId}
         tabIndex={-1}
         onKeyDown={onKey}
-        {...rootProps}
+        {...rootProps} ref={joinRefs(rootProps.ref, cardRef)}
         style={{ ...rootProps.style, width: docked ? `calc(100vw - ${EDGE * 2}px)` : `min(${CARD_W}px, calc(100vw - ${EDGE * 2}px))` }}
         /* outline-none: the card is only a programmatic focus target (tabIndex -1); its buttons show focus. */
         className="fixed left-0 top-0 outline-none will-change-transform"

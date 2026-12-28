@@ -15,6 +15,7 @@ import { cn } from "../../cn";
 import { easeOut, fade, springFirm, springSoft } from "../../motion";
 import { Portal } from "../shared/useOverlay";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type ToastVariant = "neutral" | "success" | "error" | "warning" | "info" | "loading";
 
@@ -101,7 +102,7 @@ export const toastIcons: ToastIcons = {
  * fans it out; leaving folds it back. Timers pause while it is open or the tab
  * is hidden. Swipe a toast to the right to dismiss it.
  */
-export function ToastProvider({ children, labels, icons, accessibilityFeatures }: {
+export function ToastProvider(kilnProps: {
   children: ReactNode;
   /** Accessibility features to add for these toasts (`extendedTime` keeps every toast until dismissed). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
@@ -109,9 +110,10 @@ export function ToastProvider({ children, labels, icons, accessibilityFeatures }
   labels?: Partial<ToastLabels>;
   /** Replace any built-in icon. Merged over `toastIcons`. */
   icons?: Partial<ToastIcons>;
-}) {
+} & FeelProps) {
+  const [{ children, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
   const l = { ...toastLabels, ...labels };
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const ic = useMemo(() => ({ ...toastIcons, ...icons }), [icons]);
   const [toasts, setToasts] = useState<ToastRecord[]>([]);
   const [hovered, setHovered] = useState(false);
@@ -212,9 +214,9 @@ function Glyph({ variant, icons, still }: { variant: ToastVariant; icons: ToastI
       <AnimatePresence initial={false}>
         <motion.span
           key={variant}
-          initial={{ opacity: 0, scale: 0.6 }}
+          initial={{ opacity: 0, scale: 0.97 }}
           animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.6 }}
+          exit={{ opacity: 0, scale: 0.97 }}
           transition={springSoft}
           className={cn("grid place-items-center [&>svg]:size-4 [&>svg]:[stroke-width:2.2]", variant !== "loading" && glyphTone[variant])}
         >

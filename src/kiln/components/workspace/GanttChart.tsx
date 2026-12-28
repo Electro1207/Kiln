@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { cn } from "../../cn";
 import { springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type GanttTask = {
   id: string;
@@ -20,14 +21,14 @@ export type GanttTask = {
 };
 
 export type GanttChartProps = {
-  tasks: GanttTask[];
+  /** The tasks, with their dates and what they depend on. */ tasks: GanttTask[];
   /** ISO date range shown. */
   from: string;
-  to: string;
-  today?: string;
+  /** Last date shown. */ to: string;
+  /** Date the "today" line is drawn at. */ today?: string;
   /** Width of one day in px. */
   dayWidth?: number;
-  rowHeight?: number;
+  /** Height of one row, in pixels. */ rowHeight?: number;
   title: string;
   /** BCP 47 locale for month and date text. */
   locale?: string;
@@ -36,7 +37,7 @@ export type GanttChartProps = {
   className?: string;
   /** Accessibility features to add for this component only (`reduceMotion` and `calm` stop the chain highlight easing; `highContrast` strengthens lines). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** Text used by GanttChart. Pass a partial via `labels` to translate or reword. */
 export interface GanttChartLabels {
@@ -65,8 +66,9 @@ const fromDay = (n: number) => new Date(n * DAY);
  * it, and a line for today. Names stay pinned while the dates scroll. Hovering
  * or focusing a task brings forward its chain of dependencies.
  */
-export function GanttChart({ tasks, from, to, today, dayWidth = 18, rowHeight = 44, title, locale = "en-GB", labels, className, accessibilityFeatures }: GanttChartProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function GanttChart(kilnProps: GanttChartProps) {
+  const [{ tasks, from, to, today, dayWidth = 18, rowHeight = 44, title, locale = "en-GB", labels, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const lb = { ...ganttChartLabels, ...labels };
   const [focus, setFocus] = useState<string | null>(null);
   const d0 = toDay(from);
@@ -124,7 +126,7 @@ export function GanttChart({ tasks, from, to, today, dayWidth = 18, rowHeight = 
       aria-label={title}
       onPointerLeave={() => setFocus(null)}
     >
-      <div className="w-40 shrink-0 border-r border-line sm:w-56">
+      <div className="w-[clamp(7rem,30%,14rem)] shrink-0 border-r border-line">
         <div className="flex h-12 items-end border-b border-line px-4 pb-2 text-[0.8125rem] font-medium text-muted">{lb.task}</div>
         <ul>
           {tasks.map((t) => (
@@ -140,7 +142,7 @@ export function GanttChart({ tasks, from, to, today, dayWidth = 18, rowHeight = 
         </ul>
       </div>
 
-      <div className="min-w-0 flex-1 overflow-x-auto" tabIndex={0} role="region" aria-label={lb.timeline(title)}>
+      <div className="min-w-0 flex-1 k-scroll overflow-x-auto" tabIndex={0} role="region" aria-label={lb.timeline(title)}>
         <div className="relative" style={{ width }}>
           <div className="relative h-12 border-b border-line" aria-hidden>
             {months.map((m) => (
@@ -198,7 +200,7 @@ export function GanttChart({ tasks, from, to, today, dayWidth = 18, rowHeight = 
                     {...hover}
                     className="absolute grid place-items-center"
                     style={{ left: cx - 10, top: yMid(i) - 10, width: 20, height: 20 }}
-                    initial={{ opacity: 0, scale: 0.6 }}
+                    initial={{ opacity: 0, scale: 0.97 }}
                     whileInView={{ opacity: 1, scale: 1 }}
                     viewport={{ once: true }}
                     transition={{ ...springSoft, delay: 0.25 + i * 0.03 }}

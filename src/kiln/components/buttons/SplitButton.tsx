@@ -4,6 +4,7 @@ import { ChevronDown } from "lucide-react";
 import { cn } from "../../cn";
 import { popVariants, springSnappy } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { CONTROL_FIT, useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 /** Text used by SplitButton. Pass a partial via `labels` to translate or reword. */
 export interface SplitButtonLabels {
@@ -22,7 +23,7 @@ export const splitButtonIcons: SplitButtonIcons = { chevron: <ChevronDown /> };
 export type SplitAction = { label: string; description?: string; icon?: ReactNode; onSelect: () => void };
 
 /** A main action with a menu of related ones beside it. */
-export function SplitButton({ label, onClick, actions, className, labels, icons, accessibilityFeatures }: {
+export function SplitButton(kilnProps: {
   label: ReactNode;
   onClick: () => void;
   actions: SplitAction[];
@@ -33,8 +34,9 @@ export function SplitButton({ label, onClick, actions, className, labels, icons,
   icons?: Partial<SplitButtonIcons>;
   /** Accessibility features to add for this button only. `reduceMotion` removes the press scale, chevron turn and menu pop. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{ label, onClick, actions, className, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel, CONTROL_FIT);
   const l = { ...splitButtonLabels, ...labels };
   const ic = useMemo(() => ({ ...splitButtonIcons, ...icons }), [icons]);
   const [open, setOpen] = useState(false);
@@ -55,8 +57,8 @@ export function SplitButton({ label, onClick, actions, className, labels, icons,
   const close = () => { setOpen(false); trigger.current?.focus(); };
 
   const el = (
-    <div ref={root} {...rootProps} className={cn("relative inline-flex", className)}>
-      <motion.button type="button" onClick={onClick} whileTap={{ scale: 0.97 }} transition={springSnappy}
+    <div {...rootProps} ref={joinRefs(rootProps.ref, root)} className={cn("relative inline-flex", className)}>
+      <motion.button type="button" onClick={onClick}  transition={springSnappy}
         className="h-10 rounded-l-control bg-btn-primary px-4 text-sm font-medium text-btn-primary-ink transition-colors duration-200 hover:bg-btn-primary-hover">
         {label}
       </motion.button>
@@ -69,7 +71,6 @@ export function SplitButton({ label, onClick, actions, className, labels, icons,
         aria-label={l.moreActions}
         onClick={() => { setActive(0); setOpen((o) => !o); }}
         onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setActive(0); setOpen(true); } }}
-        whileTap={{ scale: 0.94 }}
         transition={springSnappy}
         className="grid h-10 w-10 place-items-center rounded-r-control border-l border-btn-primary-ink/25 bg-btn-primary text-btn-primary-ink transition-colors duration-200 hover:bg-btn-primary-hover"
       >

@@ -3,6 +3,7 @@ import { animate, motion, useMotionValue } from "motion/react";
 import { cn } from "../../cn";
 import { fade, springFirm } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 type ScrollAreaProps = {
   children: ReactNode;
@@ -13,16 +14,17 @@ type ScrollAreaProps = {
   visibility?: "auto" | "always";
   /** Accessibility features to add for this area only. Reduced motion and calm jump instead of gliding when the track is pressed; high contrast keeps a darker thumb always shown. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** A scroll container with an overlay thumb in the macOS manner: it fades in while
     you scroll or hover, can be dragged, and never takes width from the content.
     The thumb moves through motion values, so scrolling never re-renders React. */
 export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function ScrollArea(
-  { children, className, viewportClassName, visibility = "auto", accessibilityFeatures },
+  kilnProps,
   ref,
 ) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const [{ children, className, viewportClassName, visibility = "auto", accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const viewport = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => viewport.current!);
   const y = useMotionValue(0);
@@ -109,7 +111,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function S
         onScroll={onScroll}
         tabIndex={0}
         className={cn(
-          "h-full overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:outline-offset-[-2px]",
+          "h-full k-scroll overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:outline-offset-[-2px]",
           viewportClassName,
         )}
       >

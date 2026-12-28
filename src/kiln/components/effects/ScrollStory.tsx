@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react";
 import { cn } from "../../cn";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useRoomy } from "../shared/useOverlay";
+import { joinRefs, useFeelProps, type FeelProps } from "../../feel";
 
 export type ScrollStoryStep = {
   id: string;
@@ -23,7 +25,7 @@ export interface ScrollStoryLabels {
 export const scrollStoryLabels: ScrollStoryLabels = { steps: "Steps", goTo: (step, count) => `Go to step ${step} of ${count}` };
 
 export type ScrollStoryProps = {
-  steps: ScrollStoryStep[];
+  /** The steps, in order. */ steps: ScrollStoryStep[];
   /** Distance from the top of the screen at which the panel pins, px; the height of a fixed header. Default 0. */
   stickyTop?: number;
   /**
@@ -49,7 +51,7 @@ export type ScrollStoryProps = {
    * AccessibilityScope: "all", "none", a profile name, a list of profiles, or single features. Reduced motion turns the story into plain stacked content: each step with its visual above it, nothing pinned or faded.
    */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * A page-length story: the words scroll in normal flow while a panel beside them
@@ -58,14 +60,16 @@ export type ScrollStoryProps = {
  * value, so frames cost no React renders; only the current step changes state.
  * Below 768px the panel sits inline above each step's words instead of pinning.
  */
-export function ScrollStory({
+export function ScrollStory(kilnProps: ScrollStoryProps) {
+  const [{
   steps, stickyTop = 0, keepRead = true, onStepChange, container, className, panelClassName, labels, accessibilityFeatures,
-}: ScrollStoryProps) {
+}, feel] = useFeelProps(kilnProps);
   const l = useMemo(() => ({ ...scrollStoryLabels, ...labels }), [labels]);
   const track = useRef<HTMLDivElement>(null);
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const reduce = a11y.reduceMotion;
-  const wide = useWide() && !reduce;
+  const [roomy, box] = useRoomy(640);
+  const wide = roomy && !reduce;
   const n = steps.length;
   const [active, setActive] = useState(0);
   const { scrollYProgress } = useScroll({ target: track, container, offset: ["start center", "end center"] });
@@ -83,7 +87,7 @@ export function ScrollStory({
     track.current?.children[i]?.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
 
   return (
-    <div {...rootProps} className={cn("grid gap-x-12", reduce ? "mx-auto max-w-3xl" : "md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]", className)}>
+    <div {...rootProps} ref={joinRefs(rootProps.ref, box)} className={cn("grid gap-x-12", reduce ? "mx-auto max-w-3xl" : wide && "grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]", className)}>
       <div ref={track}>
         {steps.map((st, i) => (
           <Step key={st.id} s={s} i={i} reduce={reduce} keepRead={keepRead} step={st} inline={!wide} panelClassName={panelClassName} />
@@ -117,18 +121,6 @@ export function ScrollStory({
   );
 }
 
-function useWide() {
-  const q = "(min-width: 768px)";
-  const [wide, setWide] = useState(() => typeof window === "undefined" || window.matchMedia(q).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(q);
-    const on = () => setWide(mq.matches);
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
-  return wide;
-}
-
 /** One pinned layer: cross-fades with its neighbours and drifts a little, so the swap reads as depth. */
 function Layer({ s, i, n, reduce, on, children }: { s: MotionValue<number>; i: number; n: number; reduce: boolean; on: boolean; children: ReactNode }) {
   const inR = i === 0 ? [-2, -1] : [i - 0.5, i - 0.2];
@@ -154,7 +146,7 @@ function Step({
   const opacity = useTransform(s, [i - 0.6, i, i + 0.6], reduce ? [1, 1, 1] : [0.22, 1, keepRead ? 1 : 0.22]);
   const y = useTransform(s, [i - 1, i], reduce ? [0, 0] : [24, 0]);
   return (
-    <section className={cn("flex flex-col justify-center py-10 md:py-16", !reduce && "md:min-h-[calc(var(--story-vh,100vh)*0.78)]")}>
+    <section className={cn("flex flex-col justify-center py-10", !inline && "py-16", !reduce && !inline && "min-h-[calc(var(--story-vh,100vh)*0.78)]")}>
       {inline && <div className={cn("relative mb-6 overflow-hidden rounded-card bg-raised", panelClassName)}>{step.visual}</div>}
       <motion.div style={inline ? undefined : { opacity, y }} className="max-w-xl">
         {step.eyebrow && <p className="text-sm font-medium text-accent">{step.eyebrow}</p>}

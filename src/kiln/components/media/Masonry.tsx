@@ -2,6 +2,7 @@ import { motion } from "motion/react";
 import { cn } from "../../cn";
 import { spring } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type MasonryItem = { id: string; src: string; alt: string; width: number; height: number; caption?: string };
 
@@ -11,13 +12,13 @@ export type MasonryItem = { id: string; src: string; alt: string; width: number;
 const LAYOUTS = {
   2: [{ n: 2, className: "flex" }],
   3: [
-    { n: 2, className: "flex lg:hidden" },
-    { n: 3, className: "hidden lg:flex" },
+    { n: 2, className: "flex @4xl:hidden" },
+    { n: 3, className: "hidden @4xl:flex" },
   ],
   4: [
-    { n: 2, className: "flex sm:hidden" },
-    { n: 3, className: "hidden sm:flex lg:hidden" },
-    { n: 4, className: "hidden lg:flex" },
+    { n: 2, className: "flex @xl:hidden" },
+    { n: 3, className: "hidden @xl:flex @4xl:hidden" },
+    { n: 4, className: "hidden @4xl:flex" },
   ],
 } as const;
 
@@ -35,15 +36,16 @@ function deal(items: MasonryItem[], n: number) {
 }
 
 /** Pictures of mixed heights in columns. Each rises in as it enters the view; `calm`, `reduceMotion` and `noFlashing` show them at once and stop the hover zoom. */
-export function Masonry({ items, columns = 3, className, accessibilityFeatures }: { items: MasonryItem[]; columns?: 2 | 3 | 4; className?: string; /** Accessibility features to add for this grid only (`calm`, `reduceMotion` and `noFlashing` skip the rise and the zoom). Adds to the person's own settings, never removes them. */ accessibilityFeatures?: AccessibilityFeaturesProp }) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function Masonry(kilnProps: { items: MasonryItem[]; /** How many columns there are when there is room. */ columns?: 2 | 3 | 4; className?: string; /** Accessibility features to add for this grid only (`calm`, `reduceMotion` and `noFlashing` skip the rise and the zoom). Adds to the person's own settings, never removes them. */ accessibilityFeatures?: AccessibilityFeaturesProp } & FeelProps) {
+  const [{ items, columns = 3, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion || a11y.noFlashing;
   return (
-    <div {...rootProps} className={cn("w-full", className)}>
+    <div {...rootProps} className={cn("@container w-full", className)}>
       {LAYOUTS[columns].map(({ n, className: shown }) => (
-        <div key={n} className={cn("items-start gap-3 sm:gap-4", shown)}>
+        <div key={n} className={cn("items-start gap-3 @xl:gap-4", shown)}>
           {deal(items, n).map((col, c) => (
-            <ul key={c} className="flex min-w-0 flex-1 flex-col gap-3 sm:gap-4">
+            <ul key={c} className="flex min-w-0 flex-1 flex-col gap-3 @xl:gap-4">
               {col.map((it) => (
                 <motion.li
                   key={it.id}
