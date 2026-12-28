@@ -56,8 +56,8 @@ export function TreeDemo() {
   }, []);
   const node = sel ? all.get(sel) : null;
   return (
-    <Stage align="start" className="p-0 sm:p-0">
-      <div className="grid w-full overflow-hidden rounded-card bg-surface sm:grid-cols-[280px_1fr]">
+    <Stage align="start" className="p-0 @xl:p-0">
+      <div className="grid w-full overflow-hidden rounded-card bg-surface @xl:grid-cols-[280px_1fr]">
         <div className="p-2">
           <TreeView label="Isla Nublar files" nodes={park} selected={sel} onSelect={setSel} defaultExpanded={["control", "paddocks"]} />
         </div>
@@ -97,8 +97,8 @@ const jobs: KanbanColumn[] = [
 export function KanbanDemo() {
   const [cols, setCols] = useState(jobs);
   return (
-    <Stage align="start" className="p-0 sm:p-0">
-      <div className="w-full rounded-card bg-surface p-3 sm:p-4">
+    <Stage align="start" className="p-0 @xl:p-0">
+      <div className="w-full rounded-card bg-surface p-3 @xl:p-4">
         <KanbanBoard columns={cols} onChange={setCols} />
       </div>
     </Stage>
@@ -171,7 +171,7 @@ export function PanelsDemo() {
     </div>
   );
   return (
-    <Stage className="p-0 sm:p-0">
+    <Stage className="p-0 @xl:p-0">
       <div className="h-[420px] w-full overflow-hidden rounded-card bg-surface">
         <ResizablePanels
           label="Resize the message list"
@@ -205,8 +205,8 @@ export function CalendarDemo() {
     ];
   });
   return (
-    <Stage className="p-0 sm:p-0">
-      <div className="w-full rounded-card bg-surface p-4 sm:p-5">
+    <Stage className="p-0 @xl:p-0">
+      <div className="w-full rounded-card bg-surface p-4 @xl:p-5">
         <CalendarMonth events={events} />
       </div>
     </Stage>
@@ -261,7 +261,7 @@ export function FilterDemo() {
           {rows.map((d) => (
             <li key={d.name} className="flex items-center gap-3 rounded-control bg-surface px-3 py-2 text-sm">
               <span className="min-w-0 flex-1 truncate text-ink">{d.name}</span>
-              <span className="hidden w-28 text-muted sm:block">{d.paddock}</span>
+              <span className="hidden w-28 text-muted @xl:block">{d.paddock}</span>
               <span className="w-14 text-right text-muted tabular">{d.length} m</span>
               <span className={d.status === "loose" ? "w-20 text-right text-negative" : "w-20 text-right text-muted"}>{d.status === "loose" ? "Loose" : "Contained"}</span>
             </li>

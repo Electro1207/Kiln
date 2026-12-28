@@ -118,7 +118,7 @@ function makePage(cursor: string | null): { items: Post[]; next: string | null }
 export function FeedDemo() {
   const load = useCallback((cursor: string | null) => new Promise<{ items: Post[]; next: string | null }>((res) => setTimeout(() => res(makePage(cursor)), 900)), []);
   return (
-    <Stage align="start" className="p-0 sm:p-0">
+    <Stage align="start" className="p-0 @xl:p-0">
       <InfiniteFeed
         label="Alliance bulletin board"
         height={460}

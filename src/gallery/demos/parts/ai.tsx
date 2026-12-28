@@ -119,9 +119,9 @@ export function ConversationDemo() {
             const el = e.currentTarget;
             follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
           }}
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+          className="min-h-0 flex-1 k-scroll overflow-y-auto overscroll-contain"
         >
-          <div ref={inner} className="flex min-h-full flex-col px-4 py-6 sm:px-8">
+          <div ref={inner} className="flex min-h-full flex-col px-4 py-6 @xl:px-8">
             <AnimatePresence mode="wait" initial={false}>
               {turns.length === 0 ? (
                 <motion.div key="empty" exit={{ opacity: 0, transition: { duration: 0.15 } }} className="m-auto flex w-full max-w-xl flex-col items-center text-center">
@@ -164,7 +164,7 @@ export function ConversationDemo() {
             </AnimatePresence>
           </div>
         </div>
-        <div className="px-3 pb-3 sm:px-6 sm:pb-5">
+        <div className="px-3 pb-3 @xl:px-6 @xl:pb-5">
           <PromptInput
             value={value}
             onChange={setValue}
@@ -246,7 +246,7 @@ export function StreamingDemo() {
   const [done, setDone] = useState(false);
   return (
     <Stage className="flex-col items-stretch">
-      <div className="mx-auto w-full max-w-2xl rounded-[20px] border border-line bg-surface p-5 sm:p-6">
+      <div className="mx-auto w-full max-w-2xl rounded-[20px] border border-line bg-surface p-5 @xl:p-6">
         <ChatMessage key={round} role="assistant" name="Skynet">
           <StreamingText text={SKYNET} streaming onDone={() => setDone(true)} rate={36} />
           <AnimatePresence>
@@ -271,7 +271,7 @@ export function ReasoningDemo() {
   useEffect(() => () => window.clearTimeout(t.current), []);
   return (
     <Stage className="flex-col items-stretch">
-      <div className="mx-auto w-full max-w-2xl rounded-[20px] border border-line bg-surface p-5 sm:p-6">
+      <div className="mx-auto w-full max-w-2xl rounded-[20px] border border-line bg-surface p-5 @xl:p-6">
         <ChatMessage role="assistant" name="JARVIS">
           <Reasoning thinking={thinking} seconds={thinking ? undefined : 4}>
             Mark III power draw is 3 gigajoules per second at full thrust. The arc reactor supplies 8. That leaves margin for the repulsors and flight stabilisers, but not for the hot-rod red paint job’s extra weight. Recommend the gold titanium alloy from the Seraphim satellite.
@@ -300,7 +300,7 @@ export function ReasoningDemo() {
 export function SourcesDemo() {
   return (
     <Stage className="flex-col items-stretch">
-      <div className="mx-auto w-full max-w-2xl rounded-[20px] border border-line bg-surface p-5 sm:p-6">
+      <div className="mx-auto w-full max-w-2xl rounded-[20px] border border-line bg-surface p-5 @xl:p-6">
         <ChatMessage role="assistant" name="HAL 9000">
           <p className="text-[15px] leading-[26px]">
             HAL runs every system aboard Discovery One <Citation sources={[SOURCES[0], SOURCES[2]]} /> and speaks with the calm voice of Douglas Rain <Citation sources={[SOURCES[3]]} />. The film was written by Stanley Kubrick with Arthur C. Clarke <Citation sources={[SOURCES[1]]} />.
@@ -359,7 +359,7 @@ export function ActionsDemo() {
   const [note, setNote] = useState("Rate the answer, copy it, or ask again");
   return (
     <Stage className="flex-col items-stretch">
-      <div className="mx-auto w-full max-w-2xl rounded-[20px] border border-line bg-surface p-5 sm:p-6">
+      <div className="mx-auto w-full max-w-2xl rounded-[20px] border border-line bg-surface p-5 @xl:p-6">
         <ChatMessage role="assistant" name="KITT">
           <p className="text-[15px] leading-6">Michael, I’ve analysed the situation. The odds of success are 1 in 2.5 million, which is, statistically speaking, an excellent opportunity for turbo boost.</p>
           <MessageActions

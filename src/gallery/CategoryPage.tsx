@@ -4,11 +4,14 @@ import { Check, Copy } from "lucide-react";
 import type { Category, Entry } from "./types";
 import { cn } from "../kiln/cn";
 import { ToastProvider } from "../kiln/components/notices/Toast";
-import { easeOut, springSnappy, fade } from "../kiln/motion";
+import { easeOut, fade } from "../kiln/motion";
 import { KILN_PACKAGE, KILN_SITE } from "./site";
 import { a11yMetaFor } from "./a11y-meta";
 import { A11yPlainNote, A11yTab } from "./a11yView";
 import { useA11yView } from "./a11yViewStore";
+import { Playground } from "./Playground";
+import { DocsTab } from "./DocsTab";
+import { warmDocs } from "./docsData";
 
 /* Source of every library file, loaded only when someone opens the Code tab. */
 const sources = import.meta.glob<string>("../kiln/**/*.{ts,tsx,css}", { query: "?raw", import: "default" });
@@ -72,16 +75,16 @@ export const CategoryPage = memo(function CategoryPage({ category, root, onActiv
         <p className="text-[15px]">{category.summary}</p>
       </header>
       <div className="space-y-20">
-        {category.entries.map((e) => <EntryBlock key={e.id} entry={e} />)}
+        {category.entries.map((e) => <EntryBlock key={e.id} entry={e} group={category.id} />)}
       </div>
     </div>
   );
 });
 
-function EntryBlock({ entry }: { entry: Entry }) {
+function EntryBlock({ entry, group }: { entry: Entry; group: string }) {
   const view = useA11yView();
   const meta = a11yMetaFor(entry.id);
-  const [tab, setTab] = useState<"preview" | "code" | "accessibility">(view && meta ? "accessibility" : "preview");
+  const [tab, setTab] = useState<"preview" | "code" | "docs" | "accessibility">(view && meta ? "accessibility" : "preview");
   /* Turning the view on selects the Accessibility tab; turning it off leaves it. */
   const seen = useRef(view);
   useEffect(() => {
@@ -89,7 +92,7 @@ function EntryBlock({ entry }: { entry: Entry }) {
     seen.current = view;
     setTab((t) => (view ? (meta ? "accessibility" : t) : t === "accessibility" ? "preview" : t));
   }, [view, meta]);
-  const tabs = view && meta ? (["preview", "code", "accessibility"] as const) : (["preview", "code"] as const);
+  const tabs = view && meta ? (["preview", "code", "docs", "accessibility"] as const) : (["preview", "code", "docs"] as const);
   return (
     <section id={entry.id} aria-labelledby={`${entry.id}-title`} className="scroll-mt-6">
       {/* Only the small heading block rises in: fading a whole demo section would ask the browser to
@@ -113,6 +116,8 @@ function EntryBlock({ entry }: { entry: Entry }) {
               type="button"
               aria-selected={tab === t}
               onClick={() => setTab(t)}
+              onPointerEnter={t === "docs" ? () => warmDocs(group) : undefined}
+              onFocus={t === "docs" ? () => warmDocs(group) : undefined}
               className={cn("relative h-7 rounded-full px-3.5 text-[13px] font-medium capitalize transition-colors", tab === t ? "text-ink" : "text-muted hover:text-ink")}
             >
               <motion.span aria-hidden initial={false} animate={{ opacity: tab === t ? 1 : 0 }} transition={fade} className="pointer-events-none absolute inset-0 bg-elevated" style={{ borderRadius: 999 }} />
@@ -131,7 +136,11 @@ function EntryBlock({ entry }: { entry: Entry }) {
           </motion.div>
         ) : tab === "preview" || (tab === "accessibility" && !meta) ? (
           <motion.div key="preview" initial={{ opacity: 0, scale: 0.995 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.995 }} transition={{ duration: 0.18, ease: easeOut }}>
-            <ToastProvider><entry.Demo /></ToastProvider>
+            <Playground entry={entry}><ToastProvider><entry.Demo /></ToastProvider></Playground>
+          </motion.div>
+        ) : tab === "docs" ? (
+          <motion.div key="docs" initial={{ opacity: 0, scale: 0.995 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.995 }} transition={{ duration: 0.18, ease: easeOut }}>
+            <DocsTab group={group} id={entry.id} />
           </motion.div>
         ) : (
           <motion.div key="code" initial={{ opacity: 0, scale: 0.995 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.995 }} transition={{ duration: 0.18, ease: easeOut }}>
@@ -163,12 +172,8 @@ function CopyPath({ path }: { path: string }) {
       aria-label={`Copy path ${path}`}
     >
       <span className="grid size-3.5 [&>*]:[grid-area:1/1]">
-        <motion.span initial={false} animate={{ opacity: done ? 0 : 1, scale: done ? 0.8 : 1 }} transition={springSnappy} className="grid place-items-center">
-          <Copy className="size-3.5" />
-        </motion.span>
-        <motion.span initial={false} animate={{ opacity: done ? 1 : 0, scale: done ? 1 : 0.8 }} transition={springSnappy} className="grid place-items-center">
-          <Check className="size-3.5 text-positive" />
-        </motion.span>
+        <span className="k-swap grid place-items-center" data-on={!done || undefined}><Copy className="size-3.5" /></span>
+        <span className="k-swap grid place-items-center" data-on={done || undefined}><Check className="size-3.5 text-positive" /></span>
       </span>
       {path}
     </motion.button>
@@ -198,7 +203,7 @@ function CommandLine({ label, text, copyLabel }: { label: string; text: string; 
   return (
     <div className="flex items-center gap-3 px-4 py-2">
       <span className="w-20 shrink-0 text-xs text-muted">{label}</span>
-      <code className="min-w-0 flex-1 overflow-x-auto whitespace-pre py-1 font-mono text-[12.5px] text-ink">{text}</code>
+      <code className="min-w-0 flex-1 k-scroll overflow-x-auto whitespace-pre py-1 font-mono text-[12.5px] text-ink">{text}</code>
       <button
         type="button"
         aria-label={copyLabel}
@@ -209,7 +214,10 @@ function CommandLine({ label, text, copyLabel }: { label: string; text: string; 
         }}
         className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-control px-3 text-xs text-muted transition-colors hover:text-ink"
       >
-        {copied ? <Check className="size-3.5 text-positive" /> : <Copy className="size-3.5" />}
+        <span className="grid [&>*]:[grid-area:1/1]" aria-hidden>
+            <span className="k-swap grid place-items-center [&>svg]:size-3.5" data-on={copied || undefined}>{<Check className="text-positive" />}</span>
+            <span className="k-swap grid place-items-center [&>svg]:size-3.5" data-on={!(copied) || undefined}>{<Copy />}</span>
+          </span>
         {copied ? "Copied" : "Copy"}
       </button>
     </div>
@@ -239,7 +247,7 @@ function SourceView({ files }: { files: string[] }) {
   }, [file]);
   return (
     <div className="overflow-hidden rounded-card bg-raised">
-      <div className="flex items-center gap-1 overflow-x-auto px-2 pt-2">
+      <div className="flex items-center gap-1 k-scroll overflow-x-auto px-2 pt-2">
         {files.map((f) => (
           <button
             key={f}
@@ -261,11 +269,14 @@ function SourceView({ files }: { files: string[] }) {
           }}
           className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-control px-3 text-xs text-muted transition-colors hover:text-ink"
         >
-          {copied ? <Check className="size-3.5 text-positive" /> : <Copy className="size-3.5" />}
+          <span className="grid [&>*]:[grid-area:1/1]" aria-hidden>
+            <span className="k-swap grid place-items-center [&>svg]:size-3.5" data-on={copied || undefined}>{<Check className="text-positive" />}</span>
+            <span className="k-swap grid place-items-center [&>svg]:size-3.5" data-on={!(copied) || undefined}>{<Copy />}</span>
+          </span>
           {copied ? "Copied" : "Copy code"}
         </button>
       </div>
-      <pre className="max-h-[520px] overflow-auto p-4 font-mono text-[12.5px] leading-relaxed text-ink">
+      <pre className="max-h-[520px] k-scroll overflow-auto p-4 font-mono text-[12.5px] leading-relaxed text-ink">
         <code>{code ?? "Loading…"}</code>
       </pre>
     </div>

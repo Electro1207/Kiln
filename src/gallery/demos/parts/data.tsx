@@ -36,7 +36,7 @@ const FELLOWSHIP = [
 
 export function AvatarDemo() {
   return (
-    <Stage align="start" className="flex-col sm:flex-row sm:gap-12">
+    <Stage align="start" className="flex-col @xl:flex-row @xl:gap-12">
       <Variant label="Sizes and status">
         <Avatar name="Luke Skywalker" src={`${import.meta.env.BASE_URL}demo/photos/portrait-young.webp`} size="lg" status="online" />
         <Avatar name="Leia Organa" size="md" status="away" />
@@ -169,7 +169,7 @@ export function StatDemo() {
   return (
     <Stage className="flex-col items-stretch">
       <span className="text-sm text-muted">Ghostbusters, Inc., third quarter of 1984.</span>
-      <div key={run} className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
+      <div key={run} className="grid grid-cols-2 gap-x-6 gap-y-8 @4xl:grid-cols-4">
         <Stat locale="en-US" label="Revenue" value={48210} format={{ style: "currency", currency: "USD", maximumFractionDigits: 0 }} delta={0.124} note="vs Q2" />
         <Stat label="Captures" value={128} delta={0.061} note="vs Q2" />
         <Stat locale="en-US" label="Average job" value={376.64} format={{ style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 }} delta={0.059} />
@@ -268,7 +268,7 @@ export function KbdDemo() {
         {rows.map((r) => (
           <div key={r.does} className="flex items-center justify-between gap-4">
             <dt className="text-sm text-ink">{r.does}</dt>
-            <dd className="flex gap-1">
+            <dd className="flex flex-wrap justify-end gap-1">
               {r.keys.map((k, i) => (
                 <Kbd key={k} listen={r.listen[i]}>{k}</Kbd>
               ))}

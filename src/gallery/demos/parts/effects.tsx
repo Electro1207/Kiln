@@ -129,7 +129,7 @@ const DOCK = [
 export function DockDemo() {
   const [opened, setOpened] = useState<string | null>(null);
   return (
-    <Stage className="flex-col pt-24 sm:pt-24">
+    <Stage className="flex-col pt-24 @xl:pt-24">
       <Dock items={DOCK.map((d) => ({ ...d, onSelect: () => setOpened(d.label) }))} />
       <span className="h-5 text-sm text-muted">{opened ? `Opened ${opened}` : "Run the pointer along the dock"}</span>
     </Stage>
@@ -138,7 +138,7 @@ export function DockDemo() {
 
 export function TiltDemo() {
   return (
-    <Stage className="py-12 sm:py-12">
+    <Stage className="py-12 @xl:py-12">
       <TiltCard className="w-full max-w-sm" cardClassName="p-6">
         <TiltLayer depth={10}>
           <div className="flex items-center justify-between">
@@ -189,7 +189,7 @@ export function CompareDemo() {
 
 export function MagneticDemo() {
   return (
-    <Stage className="gap-10 py-12 sm:py-12">
+    <Stage className="gap-10 py-12 @xl:py-12">
       <Magnetic>
         <Btn size="lg" leading={<Zap />}>Engage hyperdrive</Btn>
       </Magnetic>
@@ -298,7 +298,7 @@ export function AnimatedListDemo() {
 
 export function BorderBeamDemo() {
   return (
-    <Stage className="py-12 sm:py-12">
+    <Stage className="py-12 @xl:py-12">
       <BorderBeam className="w-full max-w-sm p-6" radius={18}>
         <p className="text-[13px] font-medium text-muted">Tyrell Corporation</p>
         <p className="mt-1 text-xl font-semibold leading-snug">Voight-Kampff test</p>
@@ -327,7 +327,7 @@ export function ScrollProgressDemo() {
   const box = useRef<HTMLDivElement>(null);
   return (
     <Stage className="flex-col items-stretch">
-      <div ref={box} className="relative mx-auto h-80 w-full max-w-xl overflow-y-auto overscroll-contain rounded-card border border-line bg-surface">
+      <div ref={box} className="relative mx-auto h-80 w-full max-w-xl k-scroll overflow-y-auto overscroll-contain rounded-card border border-line bg-surface">
         <ScrollProgress container={box} className="sticky top-0 z-10" />
         <div className="sticky top-3 z-10 float-right mr-3 rounded-full bg-surface p-1">
           <ScrollProgress container={box} variant="ring" size={48} labels={{ progress: "Reading progress, as a ring" }} />
@@ -436,7 +436,7 @@ function useBox() {
   return useRef<HTMLDivElement>(null);
 }
 
-const BOX = "relative mx-auto w-full max-w-4xl overflow-y-auto overscroll-contain rounded-card border border-line bg-surface";
+const BOX = "relative mx-auto w-full max-w-4xl k-scroll overflow-y-auto overscroll-contain rounded-card border border-line bg-surface";
 
 export function ParallaxDemo() {
   const box = useBox();
@@ -451,7 +451,7 @@ export function ParallaxDemo() {
         <div className="grid h-72 place-items-center text-sm text-muted">Scroll down</div>
         <div className="relative h-[560px]">
           <Parallax container={box} distance={40} className="absolute inset-x-0 top-[12%] text-center">
-            <p className="text-5xl font-semibold tracking-[-0.03em] text-ink sm:text-7xl">Hill Valley</p>
+            <p className="text-[min(3rem,13cqi)] font-semibold tracking-[-0.03em] text-ink @xl:text-7xl">Hill Valley</p>
           </Parallax>
           {cards.map((c) => (
             <Parallax key={c.t} container={box} distance={c.d} rotate={c.r} className={cn("absolute", c.x, c.top)}>
@@ -492,7 +492,7 @@ export function ScrollTimelineDemo() {
   const box = useBox();
   return (
     <Stage className="flex-col items-stretch">
-      <div ref={box} className={cn(BOX, "h-[480px] px-6 sm:px-10")}>
+      <div ref={box} className={cn(BOX, "h-[480px] px-6 @xl:px-10")}>
         <div className="grid h-56 place-items-center text-sm text-muted">Scroll down</div>
         <ScrollTimeline container={box} items={QUEST} labels={{ current: "Now" }} />
         <div className="h-80" />
@@ -513,7 +513,7 @@ export function StampTrailDemo() {
   const box = useBox();
   return (
     <Stage className="flex-col items-stretch">
-      <div ref={box} className={cn(BOX, "h-[520px] px-6 sm:px-10")}>
+      <div ref={box} className={cn(BOX, "h-[520px] px-6 @xl:px-10")}>
         <div className="grid h-56 place-items-center text-sm text-muted">Scroll down</div>
         <StampTrail
           container={box}
@@ -579,7 +579,7 @@ const DEMO_VIDEO = `${import.meta.env.BASE_URL}demo/video/`;
 
 export function FloatingCardDemo() {
   return (
-    <Stage className="py-14 sm:py-16">
+    <Stage className="py-14 @xl:py-16">
       <FloatingCard className="w-full max-w-xl" cardClassName="p-2">
         <VideoPlayer
           title="Big Buck Bunny"
@@ -611,7 +611,7 @@ export function ParallaxSectionDemo() {
         {ACTS.map((a) => (
           <ParallaxSection key={a.title} container={box}>
             <div className={cn("flex h-[420px] flex-col justify-center gap-3 px-10", a.tone)}>
-              <p className="text-4xl font-semibold tracking-[-0.02em]">{a.title}</p>
+              <p className="text-[min(2.25rem,11cqi)] font-semibold tracking-[-0.02em]">{a.title}</p>
               <p className="max-w-md text-muted">{a.line}</p>
             </div>
           </ParallaxSection>
@@ -747,7 +747,7 @@ export function SecretHuntDemo() {
   return (
     <Stage className="flex-col items-stretch">
       <SecretHunt total={3} labels={{ found: (n, t) => `Sankara stone ${n} of ${t}`, complete: () => "Fortune and glory, kid. All three stones." }}>
-        <div className="relative mx-auto grid w-full max-w-2xl gap-4 sm:grid-cols-3">
+        <div className="relative mx-auto grid grid-cols-1 w-full max-w-2xl gap-4 @xl:grid-cols-3">
           {[
             { title: "Pankot Palace", body: "Dinner is served: snake surprise, chilled monkey brains.", id: "palace" },
             { title: "The mine", body: "Mind the cart on the downhill stretch. And the water.", id: "mine" },

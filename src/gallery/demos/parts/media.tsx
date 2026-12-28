@@ -58,7 +58,7 @@ function DefaultPlayer() {
           Modified: trimmed to 1:00–1:40, resized to 360p, 480p and 720p, re-encoded at 30 fps; captions and preview frames added.
         </p>
       </div>
-      <dl className="mx-auto grid w-full max-w-3xl grid-cols-1 gap-x-8 gap-y-2 text-[13px] sm:grid-cols-2">
+      <dl className="mx-auto grid w-full max-w-3xl grid-cols-1 gap-x-8 gap-y-2 text-[13px] @xl:grid-cols-2">
         {SHORTCUTS.map(([keys, what]) => (
           <div key={what} className="flex items-center justify-between gap-3">
             <dt className="text-muted">{what}</dt>
@@ -157,7 +157,7 @@ function ChaptersPlayer() {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, transition: { duration: 0.14 } }}
               transition={springSoft}
-              className="pointer-events-auto absolute bottom-[88px] right-3 top-3 flex w-[min(240px,62%)] flex-col gap-1 overflow-y-auto rounded-[14px] bg-surface p-2 text-white ring-1 ring-white/10"
+              className="pointer-events-auto absolute bottom-[88px] right-3 top-3 flex w-[min(240px,62%)] flex-col gap-1 k-scroll overflow-y-auto rounded-[14px] bg-surface p-2 text-white ring-1 ring-white/10"
             >
               <p className="px-2 pb-1 pt-1.5 text-[13px] font-semibold">Moments</p>
               {asked !== null && (

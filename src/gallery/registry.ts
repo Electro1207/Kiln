@@ -17,7 +17,7 @@ export const TAXONOMY: SectionSpec[] = [
     id: "foundations",
     name: "Foundations",
     groups: [
-      { id: "tokens", name: "Tokens", summary: "The colours, type and springs every component is made from. Change them once and the whole library follows.", entries: ["colour-tokens", "type-scale", "motion-presets"] },
+      { id: "tokens", name: "Tokens", summary: "The colours, type and springs every component is made from. Change them once and the whole library follows.", entries: ["colour-tokens", "type-scale", "motion-presets", "feel"] },
       { id: "primitives", name: "Primitives", summary: "The small pieces underneath everything else: the theme switch, colorways, scrolling, rules and images.", entries: ["theme-toggle", "colorway-picker", "colorway", "scroll-area", "separator", "aspect-image"] },
       { id: "accessibility", name: "Accessibility", summary: "Let people tune the page to themselves: a menu of profiles, a scope and a prop for developers, a skip link, hidden text and a live announcer.", entries: ["accessibility-menu", "accessibility-scope", "skip-link", "visually-hidden", "live-announcer"] },
     ],

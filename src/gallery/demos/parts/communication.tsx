@@ -37,8 +37,8 @@ export function NotificationCenterDemo() {
     <Stage>
       <div className="flex h-14 w-full max-w-lg items-center gap-3 rounded-card bg-surface pl-4 pr-2">
         <span className="text-sm font-semibold">Rebel Alliance</span>
-        <span className="hidden text-sm text-muted sm:inline">Missions</span>
-        <span className="hidden text-sm text-muted sm:inline">Fleet</span>
+        <span className="hidden text-sm text-muted @xl:inline">Missions</span>
+        <span className="hidden text-sm text-muted @xl:inline">Fleet</span>
         <span className="ml-auto" />
         <NotificationCenter items={items} onItemsChange={setItems} />
         <Avatar name="Luke Skywalker" size="sm" />
@@ -145,7 +145,7 @@ export function CommentDemo() {
   const [comments, setComments] = useState(COMMENTS);
   return (
     <Stage className="flex-col items-stretch">
-      <div className="mx-auto w-full max-w-xl rounded-card border border-line bg-surface px-4 py-2 sm:px-5">
+      <div className="mx-auto w-full max-w-xl rounded-card border border-line bg-surface px-4 py-2 @xl:px-5">
         <CommentThread comments={comments} onChange={setComments} me="Samwise Gamgee" />
       </div>
       <div className="mx-auto w-full max-w-xl">
@@ -168,9 +168,9 @@ export function TourDemo() {
   return (
     <Stage className="flex-col items-stretch">
       <div className="mx-auto w-full max-w-2xl overflow-hidden rounded-card border border-line bg-surface">
-        <div className="flex h-14 items-center gap-3 border-b border-line px-3 sm:px-4">
-          <span className="hidden text-sm font-semibold sm:inline">Ghostbusters</span>
-          <label data-tour="search" className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-control bg-raised px-3 focus-within:ring-2 focus-within:ring-accent text-sm text-faint sm:max-w-64">
+        <div className="flex h-14 items-center gap-3 border-b border-line px-3 @xl:px-4">
+          <span className="hidden text-sm font-semibold @xl:inline">Ghostbusters</span>
+          <label data-tour="search" className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-control bg-raised px-3 focus-within:ring-2 focus-within:ring-accent text-sm text-faint @xl:max-w-64">
             <Search className="size-4 shrink-0" />
             <input placeholder="Search sightings" aria-label="Search sightings" className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-faint" />
           </label>
@@ -182,7 +182,7 @@ export function TourDemo() {
             ))}
           </span>
         </div>
-        <div className="grid gap-4 p-4 sm:grid-cols-[1fr_260px]">
+        <div className="grid grid-cols-1 gap-4 p-4 @xl:grid-cols-[1fr_260px]">
           <ul className="space-y-2 text-sm">
             {[
               ["Sedgewick Hotel, 12th floor", "Class 5 full-roaming vapour"],

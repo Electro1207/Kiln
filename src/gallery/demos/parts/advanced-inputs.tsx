@@ -18,7 +18,7 @@ function Output({ label, children }: { label: string; children: React.ReactNode 
   return (
     <div className="flex w-full min-w-0 flex-col gap-1.5">
       <span className="text-[13px] text-muted">{label}</span>
-      <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-all rounded-control bg-surface px-3 py-2 font-mono text-[12.5px] leading-5 text-ink">{children}</pre>
+      <pre className="max-h-40 k-scroll overflow-auto whitespace-pre-wrap break-all rounded-control bg-surface px-3 py-2 font-mono text-[12.5px] leading-5 text-ink">{children}</pre>
     </div>
   );
 }
@@ -55,7 +55,7 @@ export function PhoneDemo() {
   const [w, setW] = useState<PhoneValue>({ country: "GB", national: "" });
   return (
     <Stage align="start" className="flex-col">
-      <div className="grid w-full gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 w-full gap-6 @2xl:grid-cols-2">
         <PhoneInput label="Ghostbusters hotline" value={v} onChange={setV} hint="Who you gonna call?" />
         <PhoneInput label="Your number" value={w} onChange={setW} hint="Type digits; spaces appear on their own." />
       </div>
@@ -75,7 +75,7 @@ export function CurrencyDemo() {
   const [jpy, setJpy] = useState<number | null>(1985);
   return (
     <Stage align="start" className="flex-col">
-      <div className="grid w-full gap-6 md:grid-cols-3">
+      <div className="grid grid-cols-1 w-full gap-6 @2xl:grid-cols-3">
         <CurrencyInput label="Bounty on Han Solo" value={usd} onChange={setUsd} currency="USD" locale="en-US" hint="Jabba pays on delivery." />
         <CurrencyInput label="DeLorean parts" value={eur} onChange={setEur} currency="EUR" locale="de-DE" hint="German formatting: 1.234,56 €" />
         <CurrencyInput label="Tokyo arcade tokens" value={jpy} onChange={setJpy} currency="JPY" locale="ja-JP" hint="Yen has no minor unit." />
@@ -141,7 +141,7 @@ export function SignatureDemo() {
         <SignaturePad ref={pad} label="Signature" onChange={setEmpty} downloadName="ghostbusters-waiver" />
         <Button className="self-start" disabled={empty} onClick={() => setPng(pad.current?.toDataURL() ?? null)}>Sign the waiver</Button>
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
+      <div className="flex min-w-0 flex-1 basis-40 flex-col gap-2">
         <span className="text-[13px] text-muted">Saved PNG</span>
         <div className="grid min-h-32 place-items-center rounded-card bg-white p-4">
           <AnimatePresence mode="wait" initial={false}>

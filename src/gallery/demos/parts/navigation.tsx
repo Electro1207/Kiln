@@ -327,8 +327,8 @@ const SHIPS: DocsNavSection[] = [
 export function DocsNavDemo() {
   const [value, setValue] = useState("falcon");
   return (
-    <Stage align="start" className="p-0 sm:p-0">
-      <div className="flex h-[460px] w-full overflow-hidden rounded-card sm:w-[300px]">
+    <Stage align="start" className="p-0 @xl:p-0">
+      <div className="flex h-[460px] w-full overflow-hidden rounded-card @xl:w-[300px]">
         <DocsNav
           sections={SHIPS}
           value={value}
@@ -347,7 +347,7 @@ export function DocsNavDemo() {
 export function SidebarDemo() {
   const [value, setValue] = useState("comms");
   return (
-    <Stage align="start" className="p-0 sm:p-0">
+    <Stage align="start" className="p-0 @xl:p-0">
       <div className="flex h-[460px] w-full overflow-hidden rounded-card">
         <SidebarNav
           value={value}
@@ -371,7 +371,7 @@ export function SidebarDemo() {
             },
           ]}
         />
-        <div className="grid flex-1 place-items-center bg-surface p-6 text-sm text-muted">
+        <div className="hidden min-w-0 flex-1 place-items-center bg-surface p-6 text-sm text-muted @md:grid">
           <span>
             Showing <span className="font-medium text-ink">{value.startsWith("s-") ? "Systems / " + value.slice(2) : value}</span>
           </span>
@@ -399,9 +399,9 @@ const notes = [
 export function BackToTopDemo() {
   const ref = useRef<HTMLDivElement>(null);
   return (
-    <Stage className="p-0 sm:p-0">
+    <Stage className="p-0 @xl:p-0">
       <div className="relative h-80 w-full overflow-hidden rounded-card bg-surface">
-        <div ref={ref} className="h-full overflow-y-auto px-6 py-6 sm:px-10">
+        <div ref={ref} className="h-full k-scroll overflow-y-auto px-6 py-6 @xl:px-10">
           <p className="mb-6 text-sm text-muted">Doc Brown’s notebook. Scroll it: the button appears after a little way down and its ring shows how far you are.</p>
           {notes.map(([title, body]) => (
             <div key={title} className="mb-6 max-w-prose">
@@ -429,7 +429,7 @@ export function ScrollCheckpointsDemo() {
   return (
     <Stage className="flex-col items-stretch">
       <div className="relative mx-auto w-full max-w-3xl">
-        <div ref={box} className="relative h-[420px] overflow-y-auto overscroll-contain rounded-card border border-line bg-surface pr-12">
+        <div ref={box} className="relative h-[420px] k-scroll overflow-y-auto overscroll-contain rounded-card border border-line bg-surface pr-12">
           {FELLOWSHIP_PATH.map((c, i) => (
             <section key={c.id} id={c.id} className="flex min-h-[340px] flex-col justify-center gap-2 border-b border-line px-8 last:border-0">
               <span className="text-sm text-faint tabular">Chapter {i + 1}</span>

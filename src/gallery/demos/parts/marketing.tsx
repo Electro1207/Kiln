@@ -89,10 +89,10 @@ const navItems: FlyoutItem[] = [
 export function FlyoutDemo() {
   const [last, setLast] = useState("Hover or tab to Products");
   return (
-    <Stage align="start" className="p-0 sm:p-0">
+    <Stage align="start" className="p-0 @xl:p-0">
       <div className="relative min-h-[520px] w-full rounded-card bg-surface">
         <FlyoutNav brand={<Wordmark />} items={navItems} onNavigate={(h) => setLast(`Went to ${h}`)} action={<Btn size="sm">Start free trial</Btn>} />
-        <div className="px-6 pb-10 pt-16 sm:px-10">
+        <div className="px-6 pb-10 pt-16 @xl:px-10">
           <p className="max-w-lg text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-ink">Who you gonna call?</p>
           <p className="mt-4 max-w-md text-[15px] text-ink">Ecto runs a paranormal elimination business: capture, containment, dispatch and billing.</p>
           <p className="mt-8 text-[13px] text-muted" aria-live="polite">{last}</p>
@@ -283,7 +283,7 @@ export function BentoDemo() {
 
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="flex h-full min-h-72 flex-col gap-4 p-5 sm:p-6">
+    <div className="flex h-full min-h-72 flex-col gap-4 p-5 @xl:p-6">
       <p className="text-[13px] text-muted">{title}</p>
       {children}
     </div>
@@ -647,7 +647,7 @@ export function HeadingsDemo() {
   return (
     <Stage align="start" className="flex-col gap-8">
       <Variant label="Page heading" className="w-full">
-        <div className="w-full rounded-card bg-surface p-5 sm:p-6">
+        <div className="w-full rounded-card bg-surface p-5 @xl:p-6">
           <PageHeading
             above={<Breadcrumbs items={[{ label: "Clients", href: "#/_/table" }, { label: "Hotels", href: "#/_/list" }, { label: "Sedgewick Hotel" }]} />}
             leading={<Avatar name="Sedgewick Hotel" size="lg" />}

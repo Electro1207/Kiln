@@ -5,12 +5,13 @@ export type Route =
   | { page: "overview" }
   | { page: "studio" }
   | { page: "about" }
+  | { page: "why" }
   | { page: "privacy" }
   | { page: "terms" }
   | { page: "whats-new" }
   | { page: "category"; category: string; entry?: string };
 
-const PAGES = ["studio", "about", "privacy", "terms", "whats-new"] as const;
+const PAGES = ["studio", "why", "about", "privacy", "terms", "whats-new"] as const;
 
 /* Every page has a real address (/effects/card-journey), so each can be indexed and shared. Old
    addresses (#/effects/card-journey) still work: they are read once and rewritten to the path. */
