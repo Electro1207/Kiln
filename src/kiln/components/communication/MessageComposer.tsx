@@ -5,6 +5,7 @@ import { cn } from "../../cn";
 import { useControllable } from "../../controllable";
 import { fade, spring, springSnappy } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type Attachment = { id: string; name: string; size: number; kind: "image" | "file" };
 
@@ -48,18 +49,16 @@ export interface MessageComposerIcons {
 }
 export const messageComposerIcons: MessageComposerIcons = { attach: <Paperclip />, image: <ImageIcon />, file: <FileText />, remove: <X />, send: <ArrowUp /> };
 
-export function MessageComposer({
-  value, defaultValue = "", onChange, onSend, placeholder = "Write a message", maxRows = 8, className, label = "Message", labels, icons, accessibilityFeatures,
-}: {
+export function MessageComposer(kilnProps: {
   /** Controlled text. Leave out to let the composer keep its own; it clears after a send. */
   value?: string;
   /** Where uncontrolled text starts. Default empty. */
   defaultValue?: string;
   /** Called with the new text, controlled or not. */
   onChange?: (text: string) => void;
-  onSend: (text: string, attachments: Attachment[]) => void;
+  /** Called with the message when it is sent. */ onSend: (text: string, attachments: Attachment[]) => void;
   placeholder?: string;
-  maxRows?: number;
+  /** How many lines it grows to before it scrolls. */ maxRows?: number;
   className?: string;
   label?: string;
   /** Override any UI text. Merged over `messageComposerLabels`. */
@@ -68,8 +67,11 @@ export function MessageComposer({
   icons?: Partial<MessageComposerIcons>;
   /** Accessibility features to add for this composer only (`reduceMotion` and `calm` stop the send button turning and attachments popping in). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{
+  value, defaultValue = "", onChange, onSend, placeholder = "Write a message", maxRows = 8, className, label = "Message", labels, icons, accessibilityFeatures,
+}, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...messageComposerLabels, ...labels };
   const ic = useMemo(() => ({ ...messageComposerIcons, ...icons }), [icons]);
   const [text, setText] = useControllable(value, defaultValue, onChange);
@@ -132,9 +134,9 @@ export function MessageComposer({
                 <motion.li
                   key={f.id}
                   layout="position"
-                  initial={{ opacity: 0, scale: 0.94 }}
+                  initial={{ opacity: 0, scale: 0.97 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.12 } }}
+                  exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.12 } }}
                   transition={spring}
                   className="flex h-9 max-w-full items-center gap-2 rounded-control bg-raised pl-2.5 pr-1 text-[0.8125rem]"
                 >
@@ -175,7 +177,6 @@ export function MessageComposer({
           aria-label={l.send}
           aria-disabled={!ready}
           onClick={send}
-          whileTap={ready ? { scale: 0.9 } : undefined}
           transition={springSnappy}
           className={cn(
             "relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-full transition-colors duration-300 ease-out-soft",

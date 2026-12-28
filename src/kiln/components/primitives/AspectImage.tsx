@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { cn } from "../../cn";
 import { easeOut } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type AspectImageProps = {
   src: string;
@@ -13,19 +14,20 @@ export type AspectImageProps = {
   placeholder?: string;
   width?: number;
   height?: number;
-  rounded?: boolean;
-  caption?: string;
+  /** Rounds the corners like a card. */ rounded?: boolean;
+  /** Text under the picture. */ caption?: string;
   className?: string;
   /** Accessibility features to add for this picture only. Calm and reduced motion show the sharp picture without the fade and settle. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * Reserves its space before the picture loads (no layout shift), shows a
  * blurred thumbnail, then fades the sharp picture in over it.
  */
-export function AspectImage({ src, alt, ratio = 16 / 9, placeholder, width = 1200, height, rounded = true, caption, className, accessibilityFeatures }: AspectImageProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function AspectImage(kilnProps: AspectImageProps) {
+  const [{ src, alt, ratio = 16 / 9, placeholder, width = 1200, height, rounded = true, caption, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.reduceMotion || a11y.calm;
   const [loaded, setLoaded] = useState(false);
   const img = (

@@ -5,6 +5,7 @@ import { AnchoredLayer, SwapText } from "../shared/Anchored";
 import { useControllable, type Size } from "../../controllable";
 import { inputSizes } from "../shared/Field";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type Time = { hours: number; minutes: number };
 
@@ -83,7 +84,7 @@ function Wheel({ items, value, onChange, label, still }: { items: number[]; valu
       aria-valuemax={items[items.length - 1]}
       onScroll={onScroll}
       onKeyDown={onKey}
-      className="relative z-[1] w-16 snap-y snap-mandatory overflow-y-auto overscroll-contain rounded-control outline-offset-[-2px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="relative z-[1] w-16 snap-y snap-mandatory k-scroll overflow-y-auto overscroll-contain rounded-control outline-offset-[-2px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       style={{ height: ITEM * VISIBLE, paddingBlock: ITEM * 2 }}
     >
       {items.map((n, i) => (
@@ -107,16 +108,17 @@ function Wheel({ items, value, onChange, label, still }: { items: number[]; valu
 }
 
 /** Hours and minutes as two wheels on a centre band. */
-export function TimeWheels({ value, onChange, minuteStep = 5, labels, accessibilityFeatures }: {
+export function TimeWheels(kilnProps: {
   value: Time;
   onChange: (t: Time) => void;
-  minuteStep?: number;
+  /** Minutes between two choices. */ minuteStep?: number;
   /** Override any UI text. Merged over `timeWheelsLabels`. */
   labels?: Partial<TimeWheelsLabels>;
   /** Accessibility features to add for these wheels only (`calm` and `reduceMotion` jump to a time instead of gliding; adds to the person's settings, never removes them). */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{ value, onChange, minuteStep = 5, labels, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion;
   const l = { ...timeWheelsLabels, ...labels };
   const hours = Array.from({ length: 24 }, (_, i) => i);
@@ -172,11 +174,12 @@ export type TimePickerProps = {
   className?: string;
   /** Accessibility features to add for this picker only (`calm` and `reduceMotion` make the wheels jump instead of glide; adds to the person's settings, never removes them). */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** A button that opens hour and minute wheels. Controlled with `value` + `onChange`, or uncontrolled with `defaultValue`. */
-export function TimePicker({ value: valueProp, defaultValue = null, onChange: onChangeProp, label, placeholder, minuteStep = 5, size = "md", labels, icons, className, accessibilityFeatures }: TimePickerProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function TimePicker(kilnProps: TimePickerProps) {
+  const [{ value: valueProp, defaultValue = null, onChange: onChangeProp, label, placeholder, minuteStep = 5, size = "md", labels, icons, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...timePickerLabels, ...labels };
   const ic = { ...timePickerIcons, ...icons };
   const id = useId();

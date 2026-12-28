@@ -4,6 +4,7 @@ import { AlertCircle } from "lucide-react";
 import { cn } from "../../cn";
 import { easeOut, springFirm } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 /** One problem: the id of the field it belongs to, and what is wrong. */
 export type ErrorSummaryItem = { id: string; message: ReactNode };
@@ -41,7 +42,7 @@ export type ErrorSummaryProps = Omit<HTMLMotionProps<"div">, "title" | "children
   icons?: Partial<ErrorSummaryIcons>;
   /** Turn accessibility features on for this component only. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** Focus a field by id and bring it into view. Falls back to the element's first focusable child. */
 function focusField(id: string) {
@@ -59,21 +60,21 @@ function focusField(id: string) {
  * is announced as an alert, and each line is a link that jumps to its field.
  */
 export const ErrorSummary = forwardRef<HTMLDivElement, ErrorSummaryProps>(function ErrorSummary(
-  { errors, title, autoFocus = true, focusKey, onItemClick, labels, icons, accessibilityFeatures, className, style, ...rest },
+  kilnProps,
   ref,
 ) {
+  const [{ errors, title, autoFocus = true, focusKey, onItemClick, labels, icons, accessibilityFeatures, className, style, ...rest }, feel] = useFeelProps(kilnProps);
   const l = { ...errorSummaryLabels, ...labels };
   const ic = { ...errorSummaryIcons, ...icons };
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const show = errors.length > 0;
   return (
     <AnimatePresence initial={false}>
       {show && (
         <Panel
           key="summary"
-          ref={ref}
           {...rest}
-          {...rootProps}
+          {...rootProps} ref={joinRefs(rootProps.ref, ref)}
           style={{ ...rootProps.style, ...style }}
           className={className}
           errors={errors}

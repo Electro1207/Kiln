@@ -3,6 +3,7 @@ import { animate, motion, useMotionValue, useMotionValueEvent, useTransform, typ
 import { cn } from "../../cn";
 import { springFirm } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type ListAction = {
   label: string;
@@ -32,7 +33,7 @@ export type ListItemProps = {
   labels?: Partial<ListItemLabels>;
   /** Accessibility features to add for this one only (`calm` and `reduceMotion` open the actions without the spring; `largeTargets` makes the row and actions at least 44px tall). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const ACTION_W = 72;
 const tones = {
@@ -42,8 +43,9 @@ const tones = {
 };
 
 /** A vertical list of ListItem rows. */
-export function List({ children, className, label, accessibilityFeatures }: { children: ReactNode; className?: string; label?: string; /** Accessibility features to add for this list only (`highContrast` makes the row lines stronger via the page rules). Adds to the person's own settings, never removes them. */ accessibilityFeatures?: AccessibilityFeaturesProp }) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function List(kilnProps: { children: ReactNode; className?: string; label?: string; /** Accessibility features to add for this list only (`highContrast` makes the row lines stronger via the page rules). Adds to the person's own settings, never removes them. */ accessibilityFeatures?: AccessibilityFeaturesProp } & FeelProps) {
+  const [{ children, className, label, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   return (
     <ul {...rootProps} aria-label={label} className={cn("overflow-hidden rounded-card border border-line bg-surface", className)}>
       {children}
@@ -52,14 +54,14 @@ export function List({ children, className, label, accessibilityFeatures }: { ch
 }
 
 /** A list row with a title, description, leading and trailing content, and actions. */
-export function ListItem({ title, description, leading, trailing, actions, onClick, className, ref, labels, accessibilityFeatures }: ListItemProps) {
+export function ListItem(kilnProps: ListItemProps) {
+  const [{ title, description, leading, trailing, actions, onClick, className, ref, labels, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
   const l = { ...listItemLabels, ...labels };
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion;
   const x = useMotionValue(0);
   const width = (actions?.length ?? 0) * ACTION_W;
   const actionsOpacity = useTransform(x, [-width, -16, 0], [1, 0.4, 0]);
-  const rowRef = useRef<HTMLLIElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
   // While the row is shut its actions are invisible (not just transparent), so
   // they can't be hovered, clicked or tabbed to through the row. Set straight
@@ -76,12 +78,7 @@ export function ListItem({ title, description, leading, trailing, actions, onCli
 
   return (
     <motion.li
-      ref={(el: HTMLLIElement | null) => {
-        rowRef.current = el;
-        if (typeof ref === "function") ref(el);
-        else if (ref) ref.current = el;
-      }}
-      {...rootProps}
+      {...rootProps} ref={joinRefs(rootProps.ref, ref)}
       initial={false}
       // Allowed exception: a one-off height fold when a row is removed.
       exit={{ opacity: 0, height: 0, borderBottomWidth: 0, transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] } }}
@@ -92,7 +89,7 @@ export function ListItem({ title, description, leading, trailing, actions, onCli
         if (width) settle(-width);
       }}
       onBlur={(e) => {
-        if (width && !rowRef.current?.contains(e.relatedTarget as Node)) settle(0);
+        if (width && !e.currentTarget.contains(e.relatedTarget as Node)) settle(0);
       }}
     >
       {actions && actions.length > 0 && (

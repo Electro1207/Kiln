@@ -3,6 +3,7 @@ import { cn } from "../../cn";
 import { useControllable } from "../../controllable";
 import { type AccessibilityFeaturesProp } from "../../a11y";
 import { TextField, type TextFieldProps } from "./TextField";
+import { type FeelProps } from "../../feel";
 
 /**
  * A mask is a pattern. `9` takes a digit, `A` a letter, `*` a letter or digit; every other
@@ -77,7 +78,7 @@ export type MaskedInputProps = Omit<TextFieldProps, "value" | "defaultValue" | "
   labels?: Partial<MaskedInputLabels>;
   /** Turn accessibility features on for this component only. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** A text field that formats as you type (phone, plate, code). The caret stays where you are typing. */
 export const MaskedInput = forwardRef<HTMLInputElement, MaskedInputProps>(function MaskedInput(

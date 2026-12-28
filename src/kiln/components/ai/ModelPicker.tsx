@@ -6,6 +6,7 @@ import { springSnappy } from "../../motion";
 import { useControllable, type Size } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { AnchoredLayer, RowHighlight, SwapText, optionClass } from "../shared/Anchored";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type ModelSpeed = "fast" | "balanced" | "thorough";
 
@@ -59,7 +60,7 @@ export const modelPickerIcons: ModelPickerIcons = {
 };
 
 export type ModelPickerProps = {
-  models: ModelOption[];
+  /** The models to choose from. */ models: ModelOption[];
   /** Controlled id of the chosen model (`null` for none). Leave out and use `defaultValue` to let it keep its own. */
   value?: string | null;
   defaultValue?: string | null;
@@ -84,7 +85,7 @@ export type ModelPickerProps = {
   icons?: Partial<ModelPickerIcons>;
   /** Accessibility features to add for this picker only. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const triggerSizes: Record<Size, string> = { sm: "k-ctl-sm px-2.5", md: "k-ctl-md px-3", lg: "k-ctl-lg px-4" };
 
@@ -100,13 +101,14 @@ function nextEnabled(items: { disabled?: boolean }[], from: number, dir: 1 | -1)
 }
 
 /** A model chooser: name, a line of description and speed and cost badges on every row. Listbox pattern with typeahead. */
-export function ModelPicker({
+export function ModelPicker(kilnProps: ModelPickerProps) {
+  const [{
   models, value: valueProp, defaultValue = null, onChange: onChangeProp, open: openProp, defaultOpen = false, onOpenChange,
   placeholder, label, "aria-label": ariaLabel, size = "md", disabled, className, triggerClassName, labels, icons, accessibilityFeatures,
-}: ModelPickerProps) {
+}, feel] = useFeelProps(kilnProps);
   const l = { ...modelPickerLabels, ...labels, speed: { ...modelPickerLabels.speed, ...labels?.speed } };
   const ic = useMemo(() => ({ ...modelPickerIcons, ...icons, speed: { ...modelPickerIcons.speed, ...icons?.speed } }), [icons]);
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const [value, setValue] = useControllable<string | null>(valueProp, defaultValue, onChangeProp as (v: string | null) => void);
   const id = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -225,7 +227,7 @@ export function ModelPicker({
         tabIndex={-1}
         aria-activedescendant={active >= 0 ? `${id}-opt-${active}` : undefined}
         onKeyDown={onListKey}
-        className="max-h-80 w-max max-w-[min(26rem,calc(100vw-1rem))] overflow-y-auto"
+        className="max-h-80 w-max max-w-[min(26rem,calc(100vw-1rem))] k-scroll overflow-y-auto"
       >
         {models.map((m, i) => (
           <div
@@ -259,7 +261,7 @@ export function ModelPicker({
               <AnimatePresence initial={false}>
                 {m.value === value && (
                   <motion.span
-                    initial={{ scale: 0.8, opacity: 0 }}
+                    initial={{ scale: 0.97, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ opacity: 0 }}
                     transition={springSnappy}

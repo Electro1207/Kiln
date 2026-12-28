@@ -6,6 +6,7 @@ import { springSoft } from "../../motion";
 import { Avatar } from "../data-display/Avatar";
 import { Button } from "../buttons/Button";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type FeedEntry =
   | { kind: "comment"; id: string; author: string; avatar?: string; time: string; dateTime?: string; body: ReactNode }
@@ -27,10 +28,8 @@ export const commentFeedLabels: CommentFeedLabels = { addComment: "Add a comment
  * Unlike Timeline, people's words sit in their own bubbles; a new comment rises
  * into place at the end.
  */
-export function CommentFeed({
-  entries, me, value, defaultValue = "", onChange, onComment, className, labels, accessibilityFeatures,
-}: {
-  entries: FeedEntry[];
+export function CommentFeed(kilnProps: {
+  /** Comments and events, in the order to show them. */ entries: FeedEntry[];
   /** The current person, shown beside the composer. */
   me: { name: string; avatar?: string };
   /** Controlled draft text. Leave out to let the box keep its own; it clears after a send. */
@@ -39,14 +38,17 @@ export function CommentFeed({
   defaultValue?: string;
   /** Called with the new draft text, controlled or not. */
   onChange?: (text: string) => void;
-  onComment: (text: string) => void;
+  /** Called with the text of a new comment. */ onComment: (text: string) => void;
   className?: string;
   /** Override any UI text. Merged over `commentFeedLabels`. */
   labels?: Partial<CommentFeedLabels>;
   /** Accessibility features to add for this component only. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{
+  entries, me, value, defaultValue = "", onChange, onComment, className, labels, accessibilityFeatures,
+}, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...commentFeedLabels, ...labels };
   const [draft, setDraft] = useControllable(value, defaultValue, onChange);
   const id = useId();

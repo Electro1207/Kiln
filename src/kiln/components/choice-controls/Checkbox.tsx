@@ -1,9 +1,10 @@
 import { createContext, forwardRef, useContext, useId, useMemo, type ReactNode } from "react";
 import { MotionConfig, motion } from "motion/react";
 import { cn } from "../../cn";
-import { fade, springSnappy } from "../../motion";
+import { springSnappy } from "../../motion";
 import { useControllable, type Size } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type CheckedState = boolean | "indeterminate";
 
@@ -63,14 +64,15 @@ export type CheckboxProps = {
   icons?: Partial<CheckboxIcons>;
   /** Accessibility features to add for this box only. `reduceMotion` removes the press scale; the state is always a tick or dash plus `aria-checked`, never colour alone; `largeTargets`, `highContrast` and `strongFocus` are answered by the page CSS. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** A checkbox with an optional label and description. Supports `"indeterminate"`. */
 export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Checkbox(
-  { checked: checkedProp, defaultChecked = false, onCheckedChange, label, description, size = "md", disabled, className, id: idProp, name, icons, accessibilityFeatures },
+  kilnProps,
   ref,
 ) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const [{ checked: checkedProp, defaultChecked = false, onCheckedChange, label, description, size = "md", disabled, className, id: idProp, name, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const ic = useMemo(() => ({ ...checkboxIcons, ...icons }), [icons]);
   const [checked, setChecked] = useControllable<CheckedState>(checkedProp, defaultChecked, onCheckedChange as (v: CheckedState) => void);
   const sz = boxes[size];
@@ -90,7 +92,6 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Ch
         disabled={disabled}
         name={name}
         onClick={() => setChecked(mixed ? true : !on)}
-        whileTap={{ scale: 0.92 }}
         transition={springSnappy}
         className={cn(
           "relative mt-0.5 grid shrink-0 place-items-center border transition-[background-color,border-color] duration-200 ease-out-soft",
@@ -107,9 +108,9 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Ch
           >
             <CheckboxOn.Provider value={on}>{ic.check}</CheckboxOn.Provider>
           </motion.span>
-          <motion.span className="grid" initial={false} animate={{ opacity: mixed ? 1 : 0 }} transition={fade}>
+          <span className="k-swap grid" data-on={mixed || undefined}>
             {ic.indeterminate}
-          </motion.span>
+          </span>
         </span>
       </motion.button>
       {(label || description) && (

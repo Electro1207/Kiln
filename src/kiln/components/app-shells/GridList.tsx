@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { cn } from "../../cn";
 import { staggerChild, staggerParent } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type GridListAction = { label: string; icon: ReactNode; href?: string; onSelect?: () => void };
 
@@ -21,8 +22,9 @@ export type PersonCard = {
  * People as cards in a responsive grid, each with a split footer of actions
  * (email, call). Cards rise in once as the grid comes into view.
  */
-export function PeopleGrid({ people, className, accessibilityFeatures }: { people: PersonCard[]; className?: string; accessibilityFeatures?: AccessibilityFeaturesProp }) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function PeopleGrid(kilnProps: { /** The people to show. */ people: PersonCard[]; className?: string; accessibilityFeatures?: AccessibilityFeaturesProp } & FeelProps) {
+  const [{ people, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   return (
     <div {...rootProps} className={cn("@container w-full", className)}>
     <motion.ul
@@ -81,8 +83,9 @@ export type ProjectTile = {
 };
 
 /** Projects as compact tiles: a coloured initials block, the name and a line of meta. */
-export function ProjectGrid({ projects, className, accessibilityFeatures }: { projects: ProjectTile[]; className?: string; accessibilityFeatures?: AccessibilityFeaturesProp }) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function ProjectGrid(kilnProps: { /** The projects to show. */ projects: ProjectTile[]; className?: string; accessibilityFeatures?: AccessibilityFeaturesProp } & FeelProps) {
+  const [{ projects, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   return (
     <div {...rootProps} className={cn("@container w-full", className)}>
     <motion.ul

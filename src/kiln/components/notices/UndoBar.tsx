@@ -3,6 +3,7 @@ import { animate, AnimatePresence, motion, useMotionValue, useTransform, type An
 import { cn } from "../../cn";
 import { easeOut, fade, springFirm } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by UndoBar. Pass a partial via `labels` to translate or reword. */
 export interface UndoBarLabels {
@@ -20,7 +21,7 @@ export type UndoItem = {
 export type UndoBarProps = {
   /** The last thing removed, or null when there is nothing to undo. */
   item: UndoItem | null;
-  onUndo: (id: string) => void;
+  /** Called with the id of what to bring back. */ onUndo: (id: string) => void;
   /** The window closed without an undo: make the removal permanent. */
   onCommit: (id: string) => void;
   /** ms to change your mind. Default 6000; three times that under `extendedTime`. */
@@ -30,15 +31,16 @@ export type UndoBarProps = {
   className?: string;
   /** Accessibility features to add here (`extendedTime` triples the window). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * "Deleted X · Undo", in the flow of the page. A ring counts down the time
  * left and pauses while the pointer is on the bar or focus is inside it. It opens and closes its
  * own space smoothly.
  */
-export function UndoBar({ item, onUndo, onCommit, duration = 6000, labels, className, accessibilityFeatures }: UndoBarProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function UndoBar(kilnProps: UndoBarProps) {
+  const [{ item, onUndo, onCommit, duration = 6000, labels, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const window_ = a11y.extendedTime ? duration * 3 : duration;
   const l = { ...undoBarLabels, ...labels };
   // A deletion replaced by the next one before its time ran out is committed then.
@@ -84,7 +86,7 @@ export function UndoBar({ item, onUndo, onCommit, duration = 6000, labels, class
   );
 }
 
-function Bar({ item, onUndo, onCommit, duration, undoText, className }: Required<Omit<UndoBarProps, "item" | "className" | "labels" | "accessibilityFeatures">> & { item: UndoItem; undoText: string; className?: string }) {
+function Bar({ item, onUndo, onCommit, duration, undoText, className }: Required<Pick<UndoBarProps, "onUndo" | "onCommit" | "duration">> & { item: UndoItem; undoText: string; className?: string }) {
   const left = useMotionValue(1);
   const seconds = useTransform(left, (v) => Math.max(1, Math.ceil((v * duration) / 1000)));
   const controls = useRef<AnimationPlaybackControls | null>(null);

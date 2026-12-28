@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { cn } from "../../cn";
 import { springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by ChatMessage. Pass a partial via `labels` to translate or reword. */
 export interface ChatMessageLabels {
@@ -25,15 +26,16 @@ export type ChatMessageProps = {
   labels?: Partial<ChatMessageLabels>;
   /** Accessibility features to add for this component only (`reduceMotion` and `calm` show the message without rising in). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * One turn of a conversation. The person's words sit right in a quiet bubble;
  * the assistant's answer reads as open text beside its mark, with room for
  * reasoning, code, sources and actions below it.
  */
-export function ChatMessage({ role, name = "Assistant", avatar, children, className, labels, accessibilityFeatures }: ChatMessageProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function ChatMessage(kilnProps: ChatMessageProps) {
+  const [{ role, name = "Assistant", avatar, children, className, labels, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...chatMessageLabels, ...labels };
   if (role === "user") {
     return (

@@ -5,6 +5,7 @@ import { cn } from "../../cn";
 import { fade, springFirm, staggerChild, staggerParent } from "../../motion";
 import { HoverCard } from "../overlays/HoverCard";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type Source = {
   title: string;
@@ -77,8 +78,8 @@ function SourceCard({ s, l, ic }: { s: Source; l: CitationLabels; ic: CitationIc
 }
 
 /** An inline citation chip, after the sentence it supports. Hover or focus shows the source. */
-export function Citation({ sources, className, labels, icons, accessibilityFeatures }: {
-  sources: Source[];
+export function Citation(kilnProps: {
+  /** The sources to list, in the order they are numbered. */ sources: Source[];
   className?: string;
   /** Override any UI text. Merged over `citationLabels`. */
   labels?: Partial<CitationLabels>;
@@ -86,8 +87,9 @@ export function Citation({ sources, className, labels, icons, accessibilityFeatu
   icons?: Partial<CitationIcons>;
   /** Accessibility features to add for this component only. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{ sources, className, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...citationLabels, ...labels };
   const ic = useMemo(() => ({ ...citationIcons, ...icons }), [icons]);
   const first = sources[0];
@@ -121,8 +123,8 @@ export function Citation({ sources, className, labels, icons, accessibilityFeatu
 }
 
 /** "Used 4 sources" under an answer; opens into the list. */
-export function Sources({ sources, className, labels, icons, accessibilityFeatures }: {
-  sources: Source[];
+export function Sources(kilnProps: {
+  /** The sources to list, in the order they are numbered. */ sources: Source[];
   className?: string;
   /** Override any UI text. Merged over `citationLabels`. */
   labels?: Partial<CitationLabels>;
@@ -130,15 +132,16 @@ export function Sources({ sources, className, labels, icons, accessibilityFeatur
   icons?: Partial<CitationIcons>;
   /** Accessibility features to add for this component only (`reduceMotion` and `calm` open the list at once). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{ sources, className, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion;
   const l = { ...citationLabels, ...labels };
   const ic = useMemo(() => ({ ...citationIcons, ...icons }), [icons]);
   const [open, setOpen] = useState(false);
   const id = useId();
   return (
-    <div {...rootProps} className={cn("text-sm", className)}>
+    <div {...rootProps} className={cn("@container w-full text-sm", className)}>
       <button
         type="button"
         aria-expanded={open}
@@ -166,7 +169,7 @@ export function Sources({ sources, className, labels, icons, accessibilityFeatur
             transition={still ? { duration: 0 } : { height: springFirm, opacity: fade }}
             className="overflow-hidden"
           >
-            <motion.ul variants={staggerParent} initial="hidden" animate="visible" className="grid gap-2 pb-1 pt-2 sm:grid-cols-2">
+            <motion.ul variants={staggerParent} initial="hidden" animate="visible" className="grid grid-cols-1 gap-2 pb-1 pt-2 @md:grid-cols-2">
               {sources.map((s) => (
                 <motion.li key={s.url} variants={staggerChild}>
                   <a href={s.url} target="_blank" rel="noreferrer" className="flex h-full flex-col gap-1 rounded-[12px] bg-raised p-3 transition-colors hover:bg-active focus-visible:outline-2 focus-visible:outline-accent">

@@ -3,6 +3,7 @@ import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from 
 import { cn } from "../../cn";
 import { springFirm } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by ScrollProgress. Pass a partial via `labels` to translate or reword. */
 export interface ScrollProgressLabels {
@@ -27,7 +28,7 @@ export type ScrollProgressProps = {
   labels?: Partial<ScrollProgressLabels>;
   /** Accessibility features for this indicator only. `calm` and `reduceMotion` drop the smoothing, so the fill follows the scroll exactly. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * How far down you have read, as a thin bar that fills (position it yourself: fixed to the top
@@ -35,8 +36,9 @@ export type ScrollProgressProps = {
  * smoothed with the firm spring, so a flick of the wheel never makes it jump, and it never
  * re-renders while you scroll: the fill and the number are written straight from the scroll.
  */
-export function ScrollProgress({ container, variant = "bar", size = 56, stroke = 5, showValue = true, className, labels, accessibilityFeatures }: ScrollProgressProps) {
-  const { a11y: feat, rootProps } = useA11yProps(accessibilityFeatures);
+export function ScrollProgress(kilnProps: ScrollProgressProps) {
+  const [{ container, variant = "bar", size = 56, stroke = 5, showValue = true, className, labels, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y: feat, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...scrollProgressLabels, ...labels };
   const { scrollYProgress } = useScroll(container ? { container } : undefined);
   const smooth = useSpring(scrollYProgress, springFirm);

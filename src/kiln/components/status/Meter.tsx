@@ -3,6 +3,7 @@ import { motion, useSpring, useTransform } from "motion/react";
 import { cn } from "../../cn";
 import { springFirm } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by Meter. Pass a partial via `labels` to translate or reword. */
 export interface MeterLabels {
@@ -29,12 +30,12 @@ export type MeterProps = {
   /** Used amount, in `unit`. Ignored when segments are given. */
   value?: number;
   max: number;
-  unit?: string;
+  /** Written after the number. */ unit?: string;
   /** Split the used part into kinds (photos, documents, mail…). */
   segments?: MeterSegment[];
   /** Fraction at which the bar turns to warning (default 0.8) and to full (0.95). */
   warnAt?: number;
-  fullAt?: number;
+  /** Share of the limit at which it counts as full. */ fullAt?: number;
   /** Decimal places for the figures. */
   decimals?: number;
   className?: string;
@@ -42,13 +43,14 @@ export type MeterProps = {
   labels?: Partial<MeterLabels>;
   /** Accessibility features to add for this meter only (`colourSafe` writes the word nearly full or full beside the figure, so the amber and red are never colour alone; `reduceMotion` and `calm` jump to the value). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const segTone = { accent: "bg-accent", info: "bg-info", warning: "bg-warning", muted: "bg-faint" };
 
 /** How much of a limit is used: storage, seats, a monthly quota. Turns amber, then red, as it fills. */
-export function Meter({ label, value = 0, max, unit = "", segments, warnAt = 0.8, fullAt = 0.95, decimals = 1, className, labels, accessibilityFeatures }: MeterProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function Meter(kilnProps: MeterProps) {
+  const [{ label, value = 0, max, unit = "", segments, warnAt = 0.8, fullAt = 0.95, decimals = 1, className, labels, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.reduceMotion || a11y.calm;
   const l = { ...meterLabels, ...labels };
   const id = useId();

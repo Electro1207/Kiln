@@ -4,6 +4,7 @@ import { cn } from "../../cn";
 import { easeOut, springFirm, springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { Button } from "../buttons/Button";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by OnboardingWizard. Pass a partial via `labels` to translate or reword. */
 export interface OnboardingWizardLabels {
@@ -55,28 +56,29 @@ export type WizardStep<V> = {
 };
 
 export type OnboardingWizardProps<V> = {
-  steps: WizardStep<V>[];
-  initial: V;
+  /** The steps, in order. */ steps: WizardStep<V>[];
+  /** The answers it starts with. */ initial: V;
   /** The last screen: everything entered, with links back to each step. */
   summary: (values: V, goTo: (i: number) => void) => ReactNode;
-  onFinish: (values: V) => Promise<void> | void;
-  finishLabel?: string;
+  /** Called with all the answers. Return a promise and the button waits for it. */ onFinish: (values: V) => Promise<void> | void;
+  /** Text of the last button. */ finishLabel?: string;
   /** Override any UI text. Merged over `onboardingWizardLabels`. */
   labels?: Partial<OnboardingWizardLabels>;
   className?: string;
   /** Accessibility features to add for this wizard only (`reduceMotion` and `calm` swap the sideways slide and the height glide for a fade; the progress is always also written as Step 2 of 4). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * A short multi-step setup. Each step checks itself before moving on, Back
  * keeps what was entered, and the last screen sums everything up with links
  * back to each step. Steps slide in from the side you are heading to.
  */
-export function OnboardingWizard<V extends Record<string, unknown>>({
+export function OnboardingWizard<V extends Record<string, unknown>>(kilnProps: OnboardingWizardProps<V>) {
+  const [{
   steps, initial, summary, onFinish, finishLabel = "Finish", labels, className, accessibilityFeatures,
-}: OnboardingWizardProps<V>) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+}, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.reduceMotion || a11y.calm;
   const l = { ...onboardingWizardLabels, ...labels };
   const [values, setValues] = useState<V>(initial);

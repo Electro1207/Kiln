@@ -7,6 +7,7 @@ import { easeOut, fade, springSnappy } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { ScrollArea } from "../primitives/ScrollArea";
 import { SearchField } from "../text-input/SearchField";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type DocsNavItem = { id: string; label: string; href?: string; /** Extra words the filter matches. */ keywords?: string };
 export type DocsNavGroup = {
@@ -43,7 +44,7 @@ export const docsNavLabels: DocsNavLabels = {
 };
 
 export type DocsNavProps = {
-  sections: DocsNavSection[];
+  /** Groups of links, each with its own heading. */ sections: DocsNavSection[];
   /** The active item or group id. Its group opens, and its row is kept in view. Leave out to let the nav track the last row picked. */
   value?: string;
   /** Where the uncontrolled active id starts. Default none. */
@@ -52,10 +53,10 @@ export type DocsNavProps = {
   onSelect?: (id: string, groupId: string) => void;
   /** Shows a filter field. The shortcut key focuses it from anywhere on the page. */
   searchable?: boolean;
-  shortcut?: string;
+  /** Key that jumps to the filter field. */ shortcut?: string;
   placeholder?: string;
-  emptyText?: ReactNode;
-  header?: ReactNode;
+  /** Shown when nothing matches. */ emptyText?: ReactNode;
+  /** Shown above the links. */ header?: ReactNode;
   /** Pinned under the list: a theme switch, settings, the account. */
   footer?: ReactNode;
   /** Row height in px. 32 by default; 36 or 40 for touch-first layouts. */
@@ -76,7 +77,7 @@ export type DocsNavProps = {
   "aria-label"?: string;
   /** Accessibility features for this nav only. Group folds and row fades follow `reduceMotion` and `calm` (instant); high contrast, large targets and text size are page-wide. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
@@ -106,11 +107,12 @@ export interface DocsNavIcons {
 }
 export const docsNavIcons: DocsNavIcons = { expand: <ChevronRight /> };
 
-export function DocsNav({
+export function DocsNav(kilnProps: DocsNavProps) {
+  const [{
   sections, value: valueProp, defaultValue, onSelect, searchable = true, shortcut = "/", placeholder, emptyText,
   header, footer, rowHeight = 32, groupClick = "link", storageKey, labels, icons, className, "aria-label": ariaLabelProp, accessibilityFeatures,
-}: DocsNavProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+}, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion;
   const l = useMemo(() => ({ ...docsNavLabels, ...labels }), [labels]);
   const ic = useMemo(() => ({ ...docsNavIcons, ...icons }), [icons]);

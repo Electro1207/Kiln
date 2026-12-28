@@ -4,6 +4,7 @@ import { ChevronDown } from "lucide-react";
 import { cn } from "../../cn";
 import { easeOut, fade, springSnappy, springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type FlyoutLink = { label: string; href: string; description?: string; icon?: ReactNode };
 export type FlyoutGroup = { title: string; links: FlyoutLink[] };
@@ -22,11 +23,11 @@ export interface FlyoutNavLabels {
 export const flyoutNavLabels: FlyoutNavLabels = { closeMenu: "Close menu", openMenu: "Open menu" };
 
 export type FlyoutNavProps = {
-  brand: ReactNode;
+  /** Your logo or name, at the start of the bar. */ brand: ReactNode;
   items: FlyoutItem[];
   /** The one action on the right. */
   action?: ReactNode;
-  onNavigate?: (href: string) => void;
+  /** Called with the link that was pressed, for a client-side router. */ onNavigate?: (href: string) => void;
   /** Override any UI text. Merged over `flyoutNavLabels`. */
   labels?: Partial<FlyoutNavLabels>;
   /** Replace any built-in icon. Merged over `flyoutNavIcons`. */
@@ -34,7 +35,7 @@ export type FlyoutNavProps = {
   className?: string;
   /** Accessibility features for this bar only. Panel and accordion motion follow `reduceMotion` and `calm` (the accordion folds at once); high contrast, large targets and text size are page-wide. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** Icons used by FlyoutNav. Pass a partial via `icons` to swap any of them. */
 export interface FlyoutNavIcons {
@@ -82,8 +83,9 @@ function LinkRow({ link, onNavigate, compact }: { link: FlyoutLink; onNavigate?:
  * Down opens and enters a panel; Esc closes and returns focus. Under 768px of its
  * own width the bar folds into a menu where each panel is an accordion.
  */
-export function FlyoutNav({ brand, items, action, onNavigate, labels, icons, className, accessibilityFeatures }: FlyoutNavProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function FlyoutNav(kilnProps: FlyoutNavProps) {
+  const [{ brand, items, action, onNavigate, labels, icons, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion;
   const l = { ...flyoutNavLabels, ...labels };
   const ic = useMemo(() => ({ ...flyoutNavIcons, ...icons }), [icons]);
@@ -151,8 +153,7 @@ export function FlyoutNav({ brand, items, action, onNavigate, labels, icons, cla
 
   return (
     <header
-      ref={barRef}
-      {...rootProps}
+      {...rootProps} ref={joinRefs(rootProps.ref, barRef)}
       className={cn("@container relative z-20 w-full bg-surface", className)}
       onPointerLeave={(e) => e.pointerType === "mouse" && schedule(() => setOpen(null), CLOSE_DELAY)}
       onBlur={(e) => {
@@ -285,7 +286,7 @@ export function FlyoutNav({ brand, items, action, onNavigate, labels, icons, cla
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0, transition: springSoft }}
             exit={{ opacity: 0, y: -8, transition: { duration: 0.16, ease: easeOut } }}
-            className="absolute inset-x-0 top-full max-h-[70vh] overflow-y-auto rounded-b-sheet bg-surface px-3 pb-4 shadow-float @3xl:hidden"
+            className="absolute inset-x-0 top-full max-h-[70vh] k-scroll overflow-y-auto rounded-b-sheet bg-surface px-3 pb-4 shadow-float @3xl:hidden"
           >
             {items.map((it, i) =>
               it.kind === "link" ? (

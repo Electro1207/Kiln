@@ -11,6 +11,7 @@ import { NumberField } from "../text-input/NumberField";
 import { Button } from "../buttons/Button";
 import { formatMoney, type ProductImage } from "./commerce";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type QuickViewProduct = {
   id: string;
@@ -70,8 +71,8 @@ export const productQuickViewIcons: ProductQuickViewIcons = { cart: <ShoppingBag
  * A product in a dialog: gallery, colour, size, quantity and add to cart. The
  * button confirms in place, then returns to normal.
  */
-export function ProductQuickView({ product, open, onOpenChange, onAdd, labels, icons, accessibilityFeatures }: {
-  product: QuickViewProduct;
+export function ProductQuickView(kilnProps: {
+  /** The product to show, with its pictures, colours and sizes. */ product: QuickViewProduct;
   open: boolean;
   onOpenChange: (v: boolean) => void;
   /** Resolve when the item is in the cart. */
@@ -82,8 +83,9 @@ export function ProductQuickView({ product, open, onOpenChange, onAdd, labels, i
   icons?: Partial<ProductQuickViewIcons>;
   /** Accessibility features to add for this quick view only. Extended time keeps the "Added" confirmation three times as long. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{ product, open, onOpenChange, onAdd, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...productQuickViewLabels, ...labels };
   const ic = useMemo(() => ({ ...productQuickViewIcons, ...icons }), [icons]);
   const [colour, setColour] = useState(product.colours[0].value);
@@ -112,8 +114,9 @@ export function ProductQuickView({ product, open, onOpenChange, onAdd, labels, i
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={product.name} size="lg" className="sm:max-w-4xl">
-      <div {...rootProps} className="grid gap-6 pb-1 md:grid-cols-2 md:gap-8">
+    <Dialog open={open} onOpenChange={onOpenChange} title={product.name} size="lg" className="@xl:max-w-4xl">
+      <div {...rootProps} className="@container pb-1">
+      <div className="grid grid-cols-1 gap-6 @2xl:grid-cols-2 @2xl:gap-8">
         <ProductGallery key={c.value} images={c.images} accessibilityFeatures={accessibilityFeatures} />
         <div className="flex min-w-0 flex-col gap-5">
           <div>
@@ -154,6 +157,7 @@ export function ProductQuickView({ product, open, onOpenChange, onAdd, labels, i
           </div>
           <span className="sr-only" aria-live="polite">{state === "added" ? l.addedAnnounce(product.name) : ""}</span>
         </div>
+      </div>
       </div>
     </Dialog>
   );

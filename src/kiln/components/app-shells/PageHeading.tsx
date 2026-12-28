@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { cn } from "../../cn";
 import { fade } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type HeadingTab = { id: string; label: string; count?: number };
 type TabsProp = { items: HeadingTab[]; value: string; onChange: (id: string) => void; label: string };
@@ -13,7 +14,7 @@ export function HeadingTabs({ items, value, onChange, label }: TabsProp) {
     <div
       role="tablist"
       aria-label={label}
-      className="-mx-1 flex gap-5 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="-mx-1 flex gap-5 k-scroll overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {items.map((t) => {
         const on = t.id === value;
@@ -59,19 +60,20 @@ export type SectionHeadingProps = {
   title: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
-  tabs?: TabsProp;
+  /** Tabs under the heading: the same props as `Tabs`. */ tabs?: TabsProp;
   /** Centre one heading on a page at most. */
   align?: "start" | "center";
-  as?: "h1" | "h2" | "h3";
+  /** The element to render. */ as?: "h1" | "h2" | "h3";
   size?: "md" | "lg";
   className?: string;
   /** Accessibility features to add for this one component. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** A section's title with a line of description, optional actions and tabs. */
-export function SectionHeading({ title, description, actions, tabs, align = "start", as: Tag = "h2", size = "md", className, accessibilityFeatures }: SectionHeadingProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function SectionHeading(kilnProps: SectionHeadingProps) {
+  const [{ title, description, actions, tabs, align = "start", as: Tag = "h2", size = "md", className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const centred = align === "center";
   return (
     <div {...rootProps} className={cn("@container flex w-full flex-col gap-4", centred && "items-center text-center", className)}>
@@ -82,7 +84,7 @@ export function SectionHeading({ title, description, actions, tabs, align = "sta
           </Tag>
           {description && <p className="mt-3 text-[0.9375rem] leading-relaxed text-ink @2xl:text-base">{description}</p>}
         </div>
-        {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+        {actions && <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </div>
       {tabs && (
         <div className="relative w-full">
@@ -100,19 +102,20 @@ export type PageHeadingProps = {
   title: ReactNode;
   /** A trail above the title, e.g. <Breadcrumbs/>. */
   above?: ReactNode;
-  meta?: PageMeta[];
+  /** Small details beside or under the title. */ meta?: PageMeta[];
   actions?: ReactNode;
-  tabs?: TabsProp;
+  /** Tabs under the heading: the same props as `Tabs`. */ tabs?: TabsProp;
   /** A picture or avatar before the title. */
   leading?: ReactNode;
   className?: string;
   /** Accessibility features to add for this one component. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** The top of an app or content page: title, facts about it, actions and tabs. */
-export function PageHeading({ title, above, meta, actions, tabs, leading, className, accessibilityFeatures }: PageHeadingProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function PageHeading(kilnProps: PageHeadingProps) {
+  const [{ title, above, meta, actions, tabs, leading, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   return (
     <div {...rootProps} className={cn("@container flex w-full flex-col gap-4", className)}>
       {above}
@@ -133,7 +136,7 @@ export function PageHeading({ title, above, meta, actions, tabs, leading, classN
             )}
           </div>
         </div>
-        {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+        {actions && <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </div>
       {tabs && (
         <div className="relative">

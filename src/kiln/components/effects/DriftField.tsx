@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { motion, useMotionValue, useScroll, useTransform, type MotionValue } from "motion/react";
 import { cn } from "../../cn";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type DriftItem = {
   /** What floats: usually a small live control (a switch, a slider, a progress ring). */
@@ -41,7 +42,7 @@ export type DriftFieldProps = {
    * AccessibilityScope: "all", "none", a profile name, a list of profiles, or single features. Reduced motion keeps the pieces where they start.
    */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 function useScreens() {
   const { scrollY } = useScroll();
@@ -97,8 +98,9 @@ function useDock() {
  * The field fills its positioned parent and only the pieces take the pointer. Transforms only; with
  * reduced motion the pieces stay where they start.
  */
-export function DriftField({ items, progress, speed, loop = 1.5, inset, itemClassName, className, "aria-label": ariaLabel, accessibilityFeatures }: DriftFieldProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function DriftField(kilnProps: DriftFieldProps) {
+  const [{ items, progress, speed, loop = 1.5, inset, itemClassName, className, "aria-label": ariaLabel, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.reduceMotion;
   const screens = useScreens();
   const zero = useMotionValue(0);

@@ -5,6 +5,7 @@ import { cn } from "../../cn";
 import { useControllable } from "../../controllable";
 import { springFirm, springSnappy } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by Carousel. Pass a partial via `labels` to translate or reword. */
 export interface CarouselLabels {
@@ -37,7 +38,7 @@ export const carouselLabels: CarouselLabels = {
 };
 
 export type CarouselProps = {
-  slides: ReactNode[];
+  /** The slides, in order. */ slides: ReactNode[];
   label: string;
   /** Controlled index of the first visible slide. Leave out to let the carousel keep its own. */
   value?: number;
@@ -47,7 +48,7 @@ export type CarouselProps = {
   onChange?: (index: number) => void;
   /** Slides visible at once from 720px wide. Phones always show one with a peek of the next. */
   perView?: number;
-  gap?: number;
+  /** Space between items, in pixels. */ gap?: number;
   /**
    * ms between automatic advances; leave out for no autoplay. It stops while the pointer or focus is
    * on the carousel, never runs under `calm` or `reduceMotion`, and shows a pause button (WCAG 2.2.2).
@@ -60,7 +61,7 @@ export type CarouselProps = {
   className?: string;
   /** Accessibility features to add here. `calm` and `reduceMotion` turn autoplay off; `screenReaderHints` keeps the pause button always visible. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** Drag with momentum, snaps to a slide, arrows and keyboard too. */
 /** Icons used by Carousel. Pass a partial via `icons` to swap any of them. */
@@ -76,8 +77,9 @@ export interface CarouselIcons {
 }
 export const carouselIcons: CarouselIcons = { previous: <ChevronLeft />, next: <ChevronRight />, pause: <Pause />, play: <Play /> };
 
-export function Carousel({ slides, label, value, defaultValue = 0, onChange, perView = 2, gap = 16, autoPlay, labels, icons, className, accessibilityFeatures }: CarouselProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function Carousel(kilnProps: CarouselProps) {
+  const [{ slides, label, value, defaultValue = 0, onChange, perView = 2, gap = 16, autoPlay, labels, icons, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false);
   const canPlay = autoPlay !== undefined && !a11y.reduceMotion && !a11y.calm;
@@ -178,7 +180,7 @@ export function Carousel({ slides, label, value, defaultValue = 0, onChange, per
           style={{ x, gap }}
           drag="x"
           dragConstraints={{ left: minX, right: 0 }}
-          dragElastic={0.14}
+          dragElastic={feel.rubberBand === false ? 0 : 0.14}
           dragMomentum={false}
           onDragStart={() => (dragging.current = true)}
           onDragEnd={onDragEnd}
@@ -214,7 +216,10 @@ export function Carousel({ slides, label, value, defaultValue = 0, onChange, per
               : "opacity-0 focus-visible:opacity-100 group-focus-within/car:opacity-100 group-hover/car:opacity-100",
           )}
         >
-          {paused ? ic.play : ic.pause}
+          <span className="grid [&>*]:[grid-area:1/1]" aria-hidden>
+            <span className="k-swap grid place-items-center [&>svg]:size-4" data-on={paused || undefined}>{ic.play}</span>
+            <span className="k-swap grid place-items-center [&>svg]:size-4" data-on={!(paused) || undefined}>{ic.pause}</span>
+          </span>
         </button>
       )}
       </div>
@@ -263,7 +268,6 @@ function ArrowBtn({ label, disabled, onClick, children }: { label: string; disab
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      whileTap={disabled ? undefined : { scale: 0.9 }}
       transition={springSnappy}
       className="grid size-9 place-items-center rounded-full border border-line-strong bg-surface text-ink transition-[opacity,background-color] hover:bg-raised disabled:opacity-40 [&>svg]:size-4"
     >

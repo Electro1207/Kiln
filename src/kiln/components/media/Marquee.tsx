@@ -3,6 +3,7 @@ import { motion, useAnimationFrame, useInView, useMotionValue } from "motion/rea
 import { Pause, Play } from "lucide-react";
 import { cn } from "../../cn";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 /** Text used by Marquee. Pass a partial via `labels` to translate or reword. */
 export interface MarqueeLabels {
@@ -26,7 +27,7 @@ export type MarqueeProps = {
   children: ReactNode;
   /** Pixels per second. Negative runs the other way. */
   speed?: number;
-  gap?: number;
+  /** Space between items, in pixels. */ gap?: number;
   /** Ease to a stop while the pointer is over it. */
   pauseOnHover?: boolean;
   label?: string;
@@ -41,7 +42,7 @@ export type MarqueeProps = {
    * person's own settings, never removes them.
    */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * An endless row. Content is drawn twice and wrapped by its own width, so the
@@ -49,10 +50,11 @@ export type MarqueeProps = {
  * A pause button (WCAG 2.2.2) fades in on hover or focus, and is always shown
  * with `screenReaderHints`.
  */
-export function Marquee({ children, speed = 40, gap = 40, pauseOnHover = true, label, className, labels, icons, accessibilityFeatures }: MarqueeProps) {
+export function Marquee(kilnProps: MarqueeProps) {
+  const [{ children, speed = 40, gap = 40, pauseOnHover = true, label, className, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
   const l = { ...marqueeLabels, ...labels };
   const ic = useMemo(() => ({ ...marqueeIcons, ...icons }), [icons]);
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const root = useRef<HTMLDivElement>(null);
   const first = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(0);
@@ -96,9 +98,8 @@ export function Marquee({ children, speed = 40, gap = 40, pauseOnHover = true, l
 
   return (
     <div
-      ref={root}
-      {...rootProps}
-      className={cn("group/marquee relative w-full", still ? "overflow-x-auto" : "overflow-hidden", className)}
+      {...rootProps} ref={joinRefs(rootProps.ref, root)}
+      className={cn("group/marquee relative w-full", still ? "k-scroll overflow-x-auto" : "overflow-hidden", className)}
       role="marquee"
       aria-label={label}
       tabIndex={still ? 0 : undefined}
@@ -135,7 +136,10 @@ export function Marquee({ children, speed = 40, gap = 40, pauseOnHover = true, l
                 : "opacity-0 focus-visible:opacity-100 group-focus-within/marquee:opacity-100 group-hover/marquee:opacity-100",
             )}
           >
-            {paused ? ic.play : ic.pause}
+            <span className="grid [&>*]:[grid-area:1/1]" aria-hidden>
+            <span className="k-swap grid place-items-center [&>svg]:size-4" data-on={paused || undefined}>{ic.play}</span>
+            <span className="k-swap grid place-items-center [&>svg]:size-4" data-on={!(paused) || undefined}>{ic.pause}</span>
+          </span>
           </button>
         </>
       )}

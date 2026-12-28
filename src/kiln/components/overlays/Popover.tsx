@@ -5,6 +5,7 @@ import { useControllable } from "../../controllable";
 import { fade, popVariants } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { originFor, Portal, useAnchored, useDismiss, type Align, type Side } from "../shared/useOverlay";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 type TriggerProps = {
   ref?: Ref<HTMLElement>;
@@ -33,13 +34,14 @@ export type PopoverProps = {
   className?: string;
   /** Accessibility features to add for this popover only (`reduceMotion` fades it in place instead of popping). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const fadeVariants: Variants = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: fade }, exit: { opacity: 0, transition: { duration: 0.12 } } };
 
 /** A small floating panel tied to a trigger. Closes on Esc, outside click, or `close()`. */
-export function Popover({ trigger, children, side = "bottom", align = "center", open: openProp, defaultOpen = false, onOpenChange, label, bare, className, accessibilityFeatures }: PopoverProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function Popover(kilnProps: PopoverProps) {
+  const [{ trigger, children, side = "bottom", align = "center", open: openProp, defaultOpen = false, onOpenChange, label, bare, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const [open, setOpen] = useControllable(openProp, defaultOpen, onOpenChange);
   const id = useId();
   const { anchorRef, setAnchor, focusAnchor, floatingRef, placement, floatingStyle } = useAnchored(open, side, align, 8);
@@ -76,10 +78,9 @@ export function Popover({ trigger, children, side = "bottom", align = "center", 
             <motion.div
               key="popover"
               id={id}
-              ref={floatingRef}
               role="dialog"
               aria-label={label}
-              {...rootProps}
+              {...rootProps} ref={joinRefs(rootProps.ref, floatingRef)}
               variants={a11y.reduceMotion ? fadeVariants : popVariants}
               initial="hidden"
               animate="visible"

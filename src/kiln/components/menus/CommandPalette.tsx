@@ -5,6 +5,7 @@ import { CornerDownLeft, Search } from "lucide-react";
 import { cn } from "../../cn";
 import { fade, springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type CommandItem = {
   id: string;
@@ -40,7 +41,7 @@ type CommandPaletteProps = {
   onOpenChange: (open: boolean) => void;
   items: CommandItem[];
   placeholder?: string;
-  emptyText?: string;
+  /** Shown when nothing matches. */ emptyText?: string;
   /** A key that opens and closes the palette with ⌘ (Mac) or Ctrl held, anywhere on the page, e.g. "k". Off when left out. */
   shortcut?: string;
   /** Override any UI text. Merged over `commandPaletteLabels`. */
@@ -49,7 +50,7 @@ type CommandPaletteProps = {
   icons?: Partial<CommandPaletteIcons>;
   /** Accessibility features for this palette only. The open and row-highlight fades follow `reduceMotion`; high contrast and text size are page-wide. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** Icons used by CommandPalette. Pass a partial via `icons` to swap any of them. */
 export interface CommandPaletteIcons {
@@ -97,8 +98,9 @@ function Highlight({ text, q }: { text: string; q: string }) {
 }
 
 /** A searchable command menu in a dialog. Always controlled: you decide when it is `open`; set `shortcut` to open it from the keyboard. */
-export function CommandPalette({ open, onOpenChange, items, placeholder, emptyText, shortcut, labels, icons, accessibilityFeatures }: CommandPaletteProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function CommandPalette(kilnProps: CommandPaletteProps) {
+  const [{ open, onOpenChange, items, placeholder, emptyText, shortcut, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const openRef = useRef(open);
   const changeRef = useRef(onOpenChange);
   useLayoutEffect(() => { openRef.current = open; changeRef.current = onOpenChange; });
@@ -197,7 +199,7 @@ export function CommandPalette({ open, onOpenChange, items, placeholder, emptyTe
             {...rootProps}
             className="relative flex max-h-[min(560px,70vh)] w-full max-w-[600px] flex-col overflow-hidden bg-surface shadow-float"
             style={{ ...rootProps.style, borderRadius: 16 }}
-            initial={{ opacity: 0, scale: 0.96, y: -8 }}
+            initial={{ opacity: 0, scale: 0.97, y: -8 }}
             animate={{ opacity: 1, scale: 1, y: 0, transition: springSoft }}
             exit={{ opacity: 0, scale: 0.98, y: -4, transition: { duration: 0.15 } }}
           >
@@ -217,7 +219,7 @@ export function CommandPalette({ open, onOpenChange, items, placeholder, emptyTe
               />
               <kbd className="hidden shrink-0 rounded-md bg-raised px-1.5 py-0.5 text-xs text-muted sm:block">{l.escape}</kbd>
             </div>
-            <div ref={list} id={listId} role="listbox" className="overflow-y-auto overscroll-contain px-2 pb-2">
+            <div ref={list} id={listId} role="listbox" className="k-scroll overflow-y-auto overscroll-contain px-2 pb-2">
               {flat.length === 0 && <p className="px-3 py-10 text-center text-muted">{emptyText ?? l.empty}</p>}
               {groups.map(([g, its]) => (
                 <div key={g} role="group" aria-label={g || undefined} className="pb-1">

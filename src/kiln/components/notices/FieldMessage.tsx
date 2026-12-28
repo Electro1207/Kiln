@@ -4,6 +4,7 @@ import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { cn } from "../../cn";
 import { easeOut, spring } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type FieldMessageProps = {
   /** Tie it to its field with aria-describedby={id}. */
@@ -16,7 +17,7 @@ export type FieldMessageProps = {
   className?: string;
   /** Accessibility features to add for this message only (`reduceMotion` fades the line in without sliding; the tone always has an icon for errors and successes, so colour is never alone). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** Icons used by FieldMessage. Pass a partial via `icons` to swap any of them. */
 export interface FieldMessageIcons {
@@ -28,8 +29,9 @@ export interface FieldMessageIcons {
 export const fieldMessageIcons: FieldMessageIcons = { error: <AlertCircle />, success: <CheckCircle2 /> };
 
 /** The line under a form field: a hint, an error or a confirmation. */
-export function FieldMessage({ id, tone = "hint", children, icons, className, accessibilityFeatures }: FieldMessageProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function FieldMessage(kilnProps: FieldMessageProps) {
+  const [{ id, tone = "hint", children, icons, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const ic = { ...fieldMessageIcons, ...icons };
   const show = children != null && children !== false && children !== "";
   return (

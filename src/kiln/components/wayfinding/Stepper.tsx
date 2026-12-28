@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { cn } from "../../cn";
 import { fade, springSnappy, springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type Step = { label: string; description?: string };
 
@@ -21,12 +22,12 @@ export const stepperIcons: StepperIcons = { check: <Check /> };
 export const stepperLabels: StepperLabels = { step: (i, label, done) => `Step ${i}: ${label}${done ? ", done" : ""}` };
 
 export type StepperProps = {
-  steps: Step[];
+  /** The steps, in order. */ steps: Step[];
   /** Index of the step in progress. steps.length means all done. */
   current: number;
   /** Lets people go back to a finished step. */
   onStepClick?: (index: number) => void;
-  orientation?: "horizontal" | "vertical";
+  /** Which way it runs. */ orientation?: "horizontal" | "vertical";
   className?: string;
   /** Override any UI text. Merged over `stepperLabels`. */
   labels?: Partial<StepperLabels>;
@@ -34,7 +35,7 @@ export type StepperProps = {
   icons?: Partial<StepperIcons>;
   /** Accessibility features for this stepper only. Each step says its number, name and whether it is done, and the current one is `aria-current="step"` (never colour alone); the line and tick animations follow `reduceMotion`; high contrast and text size are page-wide. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 function Dot({ index, state, check }: { index: number; state: "done" | "current" | "todo"; check: ReactNode }) {
   return (
@@ -62,7 +63,7 @@ function Dot({ index, state, check }: { index: number; state: "done" | "current"
         {state === "done" ? (
           <motion.span
             key="tick"
-            initial={{ opacity: 0, scale: 0.8 }}
+            initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
             transition={{ opacity: fade, scale: springSnappy }}
@@ -88,8 +89,9 @@ function Dot({ index, state, check }: { index: number; state: "done" | "current"
 }
 
 /** A progress indicator for multi-step flows, horizontal or vertical. Pass `onStepClick` to let people go back. */
-export function Stepper({ steps, current, onStepClick, orientation = "horizontal", className, labels, icons, accessibilityFeatures }: StepperProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function Stepper(kilnProps: StepperProps) {
+  const [{ steps, current, onStepClick, orientation = "horizontal", className, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...stepperLabels, ...labels };
   const ic = { ...stepperIcons, ...icons };
   const vertical = orientation === "vertical";
@@ -118,7 +120,7 @@ export function Stepper({ steps, current, onStepClick, orientation = "horizontal
               <div className={cn("min-w-0", vertical ? "pb-6 pt-1" : "mt-2 px-1")}>
                 <p className={cn("truncate text-sm transition-colors duration-300", state === "todo" ? "text-muted" : "font-medium text-ink")}>{s.label}</p>
                 {s.description && (
-                  <p className={cn("text-xs text-muted", !vertical && "hidden sm:block")}>{s.description}</p>
+                  <p className={cn("text-xs text-muted", !vertical && "hidden sm:block @max-md:hidden")}>{s.description}</p>
                 )}
               </div>
             </li>

@@ -6,6 +6,7 @@ import { useControllable } from "../../controllable";
 import { fade } from "../../motion";
 import { SegmentedControl } from "../buttons/SegmentedControl";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 type Op = { type: "same" | "del" | "add"; text: string; a?: number; b?: number };
 type Row =
@@ -125,9 +126,9 @@ export interface DiffViewerIcons {
 export const diffViewerIcons: DiffViewerIcons = { unfold: <ChevronsUpDown /> };
 
 export type DiffViewerProps = {
-  oldText: string;
-  newText: string;
-  filename: string;
+  /** The text before. */ oldText: string;
+  /** The text after. */ newText: string;
+  /** Name shown above the code. */ filename: string;
   /** Unchanged lines kept around each change before the rest folds away. */
   context?: number;
   /** Where the uncontrolled view starts. Narrow containers still start unified until someone picks. */
@@ -143,15 +144,16 @@ export type DiffViewerProps = {
   icons?: Partial<DiffViewerIcons>;
   /** Accessibility features to add for this viewer only (`colourSafe` adds +/− markers and underline or strike-through on changed words; `highContrast` and `strongFocus` apply as page-wide). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * Two versions of a file, side by side or unified. Changed lines are paired and
  * the words that changed are marked; long unchanged stretches fold away and open
  * in place.
  */
-export function DiffViewer({ oldText, newText, filename, context = 3, defaultView = "split", view: viewProp, onViewChange, className, labels, icons, accessibilityFeatures }: DiffViewerProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function DiffViewer(kilnProps: DiffViewerProps) {
+  const [{ oldText, newText, filename, context = 3, defaultView = "split", view: viewProp, onViewChange, className, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const safe = a11y.colourSafe;
   const l = { ...diffViewerLabels, ...labels };
   const ic = { ...diffViewerIcons, ...icons };
@@ -180,7 +182,7 @@ export function DiffViewer({ oldText, newText, filename, context = 3, defaultVie
   // [contain:inline-size] on the root: its measured width (the narrow flag) picks the layout of the children,
   // so the children must never size it, or a content-sized parent could grow it without end.
   return (
-    <div {...rootProps} ref={root} className={cn("w-full overflow-hidden rounded-card border border-line bg-surface [contain:inline-size]", className)}>
+    <div {...rootProps} ref={joinRefs(rootProps.ref, root)}  className={cn("w-full overflow-hidden rounded-card border border-line bg-surface [contain:inline-size]", className)}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-2.5">
         <div className="flex min-w-0 items-center gap-3 text-sm">
           <span className="truncate font-medium text-ink">{filename}</span>
@@ -196,7 +198,7 @@ export function DiffViewer({ oldText, newText, filename, context = 3, defaultVie
           options={[{ value: "split", label: l.split }, { value: "unified", label: l.unified }]}
         />
       </div>
-      <motion.div key={view} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={fade} className="overflow-x-auto font-mono text-[0.78125rem] leading-[22px]">
+      <motion.div key={view} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={fade} className="k-scroll overflow-x-auto font-mono text-[0.78125rem] leading-[22px]">
         <div className={cn(view === "split" ? "min-w-[640px]" : "min-w-[420px]")}>
           {shown.map((r, i) => {
             if (r.kind === "fold") {

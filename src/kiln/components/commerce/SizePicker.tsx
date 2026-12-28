@@ -4,6 +4,7 @@ import { cn } from "../../cn";
 import { fade } from "../../motion";
 import { useControllable } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { CONTROL_FIT, useFeelProps, type FeelProps } from "../../feel";
 
 export type SizeOption = { value: string; label?: string; soldOut?: boolean };
 
@@ -21,9 +22,9 @@ export const sizePickerLabels: SizePickerLabels = { size: "Size", soldOut: (s) =
  * sizes are struck through and cannot be picked.
  * Controlled with `value` + `onChange`, or uncontrolled with `defaultValue`.
  */
-export function SizePicker({ label, sizes, value: valueProp, defaultValue = null, onChange: onChangeProp, guide, className, labels, accessibilityFeatures }: {
+export function SizePicker(kilnProps: {
   label?: string;
-  sizes: SizeOption[];
+  /** The sizes, with the sold-out ones marked. */ sizes: SizeOption[];
   /** Chosen size, or null for none; leave out to let the component keep it. */
   value?: string | null;
   /** Starting size when uncontrolled. */
@@ -36,8 +37,9 @@ export function SizePicker({ label, sizes, value: valueProp, defaultValue = null
   labels?: Partial<SizePickerLabels>;
   /** Accessibility features to add for this picker only. High contrast keeps sold-out sizes readable. A sold-out size is also struck through and named as sold out, never shown by colour alone. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{ label, sizes, value: valueProp, defaultValue = null, onChange: onChangeProp, guide, className, labels, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel, CONTROL_FIT);
   const l = { ...sizePickerLabels, ...labels };
   const id = useId();
   const [value, setValue] = useControllable<string | null>(valueProp, defaultValue, (v) => v != null && onChangeProp?.(v));
@@ -55,12 +57,12 @@ export function SizePicker({ label, sizes, value: valueProp, defaultValue = null
   };
 
   return (
-    <div {...rootProps} className={cn("flex flex-col gap-3", className)}>
+    <div {...rootProps} className={cn("@container flex w-full flex-col gap-3", className)}>
       <div className="flex items-baseline justify-between gap-3">
         <span id={`${id}-l`} className="text-sm font-medium text-ink">{label ?? l.size}</span>
         {guide}
       </div>
-      <div role="radiogroup" aria-labelledby={`${id}-l`} className="grid grid-cols-4 gap-2 sm:grid-cols-6">
+      <div role="radiogroup" aria-labelledby={`${id}-l`} className="grid grid-cols-4 gap-2 @sm:grid-cols-6">
         {sizes.map((s, i) => {
           const on = s.value === value;
           const first = value == null && i === open[0];

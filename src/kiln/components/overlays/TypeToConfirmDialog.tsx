@@ -5,6 +5,7 @@ import { announce } from "../accessibility/announce";
 import { Button } from "../buttons/Button";
 import { TextField } from "../text-input/TextField";
 import { Dialog } from "./Dialog";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by TypeToConfirmDialog. Pass a partial via `labels` to translate or reword. */
 export interface TypeToConfirmDialogLabels {
@@ -40,7 +41,7 @@ export type TypeToConfirmDialogProps = {
   confirmText: string;
   /** Label of the confirm button. Default "Delete". */
   confirmLabel?: string;
-  cancelLabel?: string;
+  /** Text of the button that backs out. */ cancelLabel?: string;
   /** "danger" (default) paints the confirm button red. */
   tone?: "danger" | "default";
   /** Match capitals exactly. Default true. */
@@ -54,14 +55,15 @@ export type TypeToConfirmDialogProps = {
   className?: string;
   /** Turn accessibility features on for this component only. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** A confirmation for something that cannot be undone: the button stays off until the person types the name of what they are deleting. */
-export function TypeToConfirmDialog({
+export function TypeToConfirmDialog(kilnProps: TypeToConfirmDialogProps) {
+  const [{
   open, onOpenChange, title, description, confirmText, confirmLabel = "Delete", cancelLabel, tone = "danger", caseSensitive = true, onConfirm, placeholder, labels, className, accessibilityFeatures,
-}: TypeToConfirmDialogProps) {
+}, feel] = useFeelProps(kilnProps);
   const l = { ...typeToConfirmDialogLabels, ...labels };
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const id = useId();
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
@@ -103,7 +105,7 @@ export function TypeToConfirmDialog({
       footer={
         <>
           <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={busy}>{cancelLabel ?? l.cancel}</Button>
-          <Button variant={tone === "danger" ? "danger" : "primary"} loading={busy} disabled={!match} onClick={confirm}>{confirmLabel}</Button>
+          <Button variant={tone === "danger" ? "danger" : "primary"} loading={busy} disabled={!match} successPulse={false} onClick={confirm}>{confirmLabel}</Button>
         </>
       }
     >

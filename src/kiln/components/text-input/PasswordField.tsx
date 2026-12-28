@@ -2,10 +2,11 @@ import { forwardRef, useId, useMemo, useState, type InputHTMLAttributes, type Re
 import { AnimatePresence, motion } from "motion/react";
 import { Eye, EyeOff, Lock } from "lucide-react";
 import { cn } from "../../cn";
-import { easeOut, spring, springSnappy } from "../../motion";
+import { easeOut, spring } from "../../motion";
 import { Field, inputBox } from "../shared/Field";
 import { useControllable, type Size } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type PasswordRule = { label: string; test: (v: string) => boolean };
 
@@ -64,22 +65,22 @@ export const PasswordField = forwardRef<HTMLInputElement, Omit<InputHTMLAttribut
   /** Controlled text. Leave out and use `defaultValue` to let the field keep its own. */
   value?: string;
   defaultValue?: string;
-  onValueChange?: (v: string) => void;
+  /** Called with the new text. */ onValueChange?: (v: string) => void;
   size?: Size;
   label?: ReactNode;
   error?: ReactNode;
   /** Show the strength meter and rule list (for new passwords). */
   meter?: boolean;
-  rules?: PasswordRule[];
+  /** The rules it is checked against. */ rules?: PasswordRule[];
   /** Override any UI text. Merged over `passwordFieldLabels`. */
   labels?: Partial<PasswordFieldLabels>;
   /** Replace any built-in icon. Merged over `passwordFieldIcons`. */
   icons?: Partial<PasswordFieldIcons>;
   /** Accessibility features to add for this field only (`calm` and `reduceMotion` swap the eye icon without scaling; adds to the person's settings). */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}>(function PasswordField({ value: valueProp, defaultValue = "", onValueChange: onValueProp, label = "Password", error, meter, rules = defaultPasswordRules, size = "md", id: idProp, labels, icons, accessibilityFeatures, ...rest }, ref) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
-  const still = a11y.calm || a11y.reduceMotion;
+} & FeelProps>(function PasswordField(kilnProps, ref) {
+  const [{ value: valueProp, defaultValue = "", onValueChange: onValueProp, label = "Password", error, meter, rules = defaultPasswordRules, size = "md", id: idProp, labels, icons, accessibilityFeatures, ...rest }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...passwordFieldLabels, ...labels };
   const ic = { ...passwordFieldIcons, ...icons };
   const [value, onValueChange] = useControllable(valueProp, defaultValue, onValueProp);
@@ -114,12 +115,12 @@ export const PasswordField = forwardRef<HTMLInputElement, Omit<InputHTMLAttribut
           aria-pressed={shown}
           className="grid size-7 shrink-0 place-items-center rounded-md text-muted transition-colors hover:bg-raised hover:text-ink [&>*]:[grid-area:1/1] [&_svg]:size-4"
         >
-          <motion.span className="grid" initial={false} animate={{ opacity: shown ? 0 : 1, scale: shown && !still ? 0.7 : 1 }} transition={springSnappy}>
+          <span className="k-swap grid" data-on={!shown || undefined}>
             {ic.show}
-          </motion.span>
-          <motion.span className="grid" initial={false} animate={{ opacity: shown ? 1 : 0, scale: shown || still ? 1 : 0.7 }} transition={springSnappy}>
+          </span>
+          <span className="k-swap grid" data-on={shown || undefined}>
             {ic.hide}
-          </motion.span>
+          </span>
         </button>
       </div>
       <AnimatePresence initial={false}>
@@ -149,7 +150,7 @@ export const PasswordField = forwardRef<HTMLInputElement, Omit<InputHTMLAttribut
               {value ? (l.strength[Math.min(score, levels.length - 1)] ?? level.word) : l.empty}
             </span>
           </div>
-          <ul className="grid gap-1 sm:grid-cols-2">
+          <div className="@container"><ul className="grid grid-cols-1 gap-1 @sm:grid-cols-2">
             {rules.map((r, i) => (
               <li key={r.label} className={cn("flex items-center gap-2 text-[0.8125rem] transition-colors duration-300", passed[i] ? "text-ink" : "text-muted")}>
                 <svg viewBox="0 0 16 16" className="size-3.5 shrink-0" aria-hidden>
@@ -160,7 +161,7 @@ export const PasswordField = forwardRef<HTMLInputElement, Omit<InputHTMLAttribut
                 <span>{r.label}<span className="sr-only">{passed[i] ? l.met : l.notMet}</span></span>
               </li>
             ))}
-          </ul>
+          </ul></div>
         </motion.div>
       )}
       </AnimatePresence>

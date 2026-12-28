@@ -7,6 +7,7 @@ import { Button } from "../buttons/Button";
 import { useControllable } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { announce } from "../accessibility/announce";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type KeyValueRow = { id: string; key: string; value: string; secret: boolean; revealed?: boolean };
 
@@ -81,7 +82,7 @@ export interface KeyValueEditorIcons {
 }
 export const keyValueEditorIcons: KeyValueEditorIcons = { markSecret: <LockOpen />, reveal: <Eye />, hide: <EyeOff />, remove: <X />, add: <Plus /> };
 
-export function KeyValueEditor({ rows: rowsProp, defaultRows = [], onChange: onChangeProp, keyLabel, valueLabel, addLabel, className, labels, icons, accessibilityFeatures }: {
+export function KeyValueEditor(kilnProps: {
   /** Replace any built-in icon. Merged over `keyValueEditorIcons`. */
   icons?: Partial<KeyValueEditorIcons>;
   /** The rows; leave out to let the component keep them. */
@@ -89,21 +90,22 @@ export function KeyValueEditor({ rows: rowsProp, defaultRows = [], onChange: onC
   /** Starting rows when uncontrolled. */
   defaultRows?: KeyValueRow[];
   onChange?: (rows: KeyValueRow[]) => void;
-  keyLabel?: string;
-  valueLabel?: string;
-  addLabel?: string;
+  /** Heading of the names column. */ keyLabel?: string;
+  /** Heading of the values column. */ valueLabel?: string;
+  /** Text of the button that adds a row. */ addLabel?: string;
   className?: string;
   /** Override any UI text. Merged over `keyValueEditorLabels`. */
   labels?: Partial<KeyValueEditorLabels>;
   /** Accessibility features to add for this editor only. `reduceMotion` makes rows appear and leave without sliding. Adding and removing a row is always announced, and a secret is marked by its lock icon and a masked field, never colour alone. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{ rows: rowsProp, defaultRows = [], onChange: onChangeProp, keyLabel: keyText, valueLabel: valueText, addLabel: addText, className, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...keyValueEditorLabels, ...labels };
   const ic = { ...keyValueEditorIcons, ...icons };
-  keyLabel ??= l.key;
-  valueLabel ??= l.value;
-  addLabel ??= l.add;
+  const keyLabel = keyText ?? l.key;
+  const valueLabel = valueText ?? l.value;
+  const addLabel = addText ?? l.add;
   const id = useId();
   const [rows, onChange] = useControllable<KeyValueRow[]>(rowsProp, defaultRows, onChangeProp);
   const keyInputs = useRef(new Map<string, HTMLInputElement>());
@@ -128,8 +130,8 @@ export function KeyValueEditor({ rows: rowsProp, defaultRows = [], onChange: onC
   const cell = "h-9 w-full min-w-0 rounded-control border bg-surface px-2.5 text-[0.8125rem] text-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-faint focus-visible:border-accent focus-visible:ring-[3px] focus-visible:ring-accent/20";
 
   const el = (
-    <div {...rootProps} className={cn("flex w-full flex-col gap-2", className)}>
-      <div className="hidden grid-cols-[minmax(0,2fr)_minmax(0,3fr)_76px] gap-2 px-0.5 text-[0.8125rem] font-medium text-muted sm:grid" aria-hidden>
+    <div {...rootProps} className={cn("@container flex w-full flex-col gap-2", className)}>
+      <div className="hidden grid-cols-[minmax(0,2fr)_minmax(0,3fr)_76px] gap-2 px-0.5 text-[0.8125rem] font-medium text-muted @xl:grid" aria-hidden>
         <span>{keyLabel}</span><span>{valueLabel}</span><span />
       </div>
       <ul className="flex flex-col gap-2">
@@ -147,9 +149,9 @@ export function KeyValueEditor({ rows: rowsProp, defaultRows = [], onChange: onC
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, transition: { duration: 0.15 } }}
                 transition={spring}
-                className="grid grid-cols-[minmax(0,1fr)_76px] gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_76px]"
+                className="grid grid-cols-[minmax(0,1fr)_76px] gap-2 @xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_76px]"
               >
-                <div className="col-span-2 flex flex-col gap-1 sm:col-span-1">
+                <div className="col-span-2 flex flex-col gap-1 @xl:col-span-1">
                   <input
                     ref={(el) => { if (el) keyInputs.current.set(r.id, el); else keyInputs.current.delete(r.id); }}
                     aria-label={`${keyLabel} ${i + 1}`}

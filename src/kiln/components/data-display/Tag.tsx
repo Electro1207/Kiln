@@ -5,6 +5,7 @@ import { cn } from "../../cn";
 import { easeOut, spring, springSnappy } from "../../motion";
 import type { Size } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelFit, type FeelProps } from "../../feel";
 
 export type TagTone = "neutral" | "accent" | "positive" | "negative" | "warning" | "info";
 
@@ -31,7 +32,7 @@ export type TagProps = Omit<HTMLMotionProps<"span">, "children"> & {
   icons?: Partial<TagIcons>;
   /** Accessibility features to add for this one only (`calm`, `reduceMotion` and `noFlashing` skip the pop-in; `highContrast` adds a solid border; `largeTargets` is handled by the page rules for the remove button). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 export interface TagIcons {
   /** Remove button. */
@@ -39,6 +40,7 @@ export interface TagIcons {
 }
 export const tagIcons: TagIcons = { remove: <X /> };
 
+const FITS: Record<Size, FeelFit> = { sm: { height: 24 }, md: { height: 28 }, lg: { height: 32 } };
 const tagSizes: Record<Size, string> = { sm: "h-6 text-xs", md: "h-7 text-[0.8125rem]", lg: "h-8 text-sm" };
 
 const tones: Record<TagTone, string> = {
@@ -52,20 +54,20 @@ const tones: Record<TagTone, string> = {
 
 /** A tag or chip. Put a list of them in <TagGroup> for smooth add and remove. */
 export const Tag = forwardRef<HTMLSpanElement, TagProps>(function Tag(
-  { children, tone = "neutral", size = "md", leading, onRemove, className, labels, icons, accessibilityFeatures, ...rest },
+  kilnProps,
   ref,
 ) {
+  const [{ children, tone = "neutral", size = "md", leading, onRemove, className, labels, icons, accessibilityFeatures, ...rest }, feel] = useFeelProps(kilnProps);
   const l = { ...tagLabels, ...labels };
   const ic = { ...tagIcons, ...icons };
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel, FITS[size]);
   const still = a11y.calm || a11y.reduceMotion || a11y.noFlashing;
   return (
     <motion.span
-      ref={ref}
-      {...rootProps}
-      initial={still ? false : { opacity: 0, scale: 0.85 }}
+      {...rootProps} ref={joinRefs(rootProps.ref, ref)}
+      initial={still ? false : { opacity: 0, scale: 0.97 }}
       animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.12, ease: easeOut } }}
+      exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.12, ease: easeOut } }}
       transition={spring}
       className={cn(
         "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full font-medium",
@@ -84,7 +86,6 @@ export const Tag = forwardRef<HTMLSpanElement, TagProps>(function Tag(
         <motion.button
           type="button"
           onClick={onRemove}
-          whileTap={{ scale: 0.85 }}
           transition={springSnappy}
           aria-label={l.remove(typeof children === "string" ? children : l.tag)}
           className="k-hit grid size-5 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-accent place-items-center rounded-full opacity-70 transition-[opacity,background-color] hover:bg-ink/10 hover:opacity-100 [&>svg]:size-3 [&>svg]:stroke-[2.5]"

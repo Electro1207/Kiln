@@ -4,6 +4,7 @@ import { cn } from "../../cn";
 import { fade, spring, springSoft } from "../../motion";
 import type { Size } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 const tabSizes: Record<Size, { underline: string; pill: string; text: string }> = {
   sm: { underline: "h-8 px-0.5", pill: "h-7 px-2.5", text: "text-[0.8125rem]" },
@@ -29,11 +30,12 @@ export type TabsProps = {
   listClassName?: string;
   /** Accessibility features for this control only. Under `calm` or `reduceMotion` the panel changes at once, with no slide and no height animation; high contrast, large targets and text size are page-wide. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** Tabs with their panels. The panel area's height follows its content smoothly. */
-export function Tabs({ items, value, defaultValue, onChange, variant = "underline", label, size = "md", className, listClassName, accessibilityFeatures }: TabsProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function Tabs(kilnProps: TabsProps) {
+  const [{ items, value, defaultValue, onChange, variant = "underline", label, size = "md", className, listClassName, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion;
   const id = useId();
   const [inner, setInner] = useState(defaultValue ?? items[0]?.id);
@@ -83,7 +85,7 @@ export function Tabs({ items, value, defaultValue, onChange, variant = "underlin
         aria-label={label}
         onKeyDown={onKey}
         className={cn(
-          "flex max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          "flex max-w-full k-scroll overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
           variant === "underline" ? "gap-5 border-b border-line" : "w-fit gap-1 rounded-control bg-active p-1",
           listClassName,
         )}

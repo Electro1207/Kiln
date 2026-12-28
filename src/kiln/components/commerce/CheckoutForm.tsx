@@ -9,6 +9,7 @@ import { Select, type SelectOption } from "../pickers/Select";
 import { Button } from "../buttons/Button";
 import { cartTotals, formatMoney, type CartLine } from "./commerce";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type DeliveryOption = {
   id: string;
@@ -155,17 +156,15 @@ export interface CheckoutFormIcons {
 }
 export const checkoutFormIcons: CheckoutFormIcons = { secure: <Lock />, card: <CreditCard />, promo: <TagIcon />, expand: <ChevronDown /> };
 
-export function CheckoutForm({
-  lines, delivery, countries, taxRate, currency = "USD", checkPromo, onPlaceOrder, paymentSlot, labels, icons, accessibilityFeatures,
-}: {
-  lines: CartLine[];
-  delivery: DeliveryOption[];
-  countries: SelectOption[];
-  taxRate: number;
-  currency?: string;
+export function CheckoutForm(kilnProps: {
+  /** What is being bought. */ lines: CartLine[];
+  /** The delivery choices, with prices. */ delivery: DeliveryOption[];
+  /** The countries you ship to. */ countries: SelectOption[];
+  /** Tax as a fraction, e.g. `0.2` for 20%. */ taxRate: number;
+  /** ISO 4217 code, e.g. `"EUR"`. */ currency?: string;
   /** Return the promo for a code, or null if it isn't valid. */
   checkPromo: (code: string) => Promo | null;
-  onPlaceOrder: (details: CheckoutDetails) => Promise<void>;
+  /** Called with everything entered. Return a promise and the button waits for it. */ onPlaceOrder: (details: CheckoutDetails) => Promise<void>;
   /** Your payment provider's fields. Without it, a clearly marked demo card shows. */
   paymentSlot?: ReactNode;
   /** Override any UI text. Merged over `checkoutFormLabels`. */
@@ -174,8 +173,11 @@ export function CheckoutForm({
   icons?: Partial<CheckoutFormIcons>;
   /** Accessibility features to add for this form only. Calm and reduced motion open the phone summary without the height fold. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{
+  lines, delivery, countries, taxRate, currency = "USD", checkPromo, onPlaceOrder, paymentSlot, labels, icons, accessibilityFeatures,
+}, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.reduceMotion || a11y.calm;
   const l = { ...checkoutFormLabels, ...labels };
   const ic = useMemo(() => ({ ...checkoutFormIcons, ...icons }), [icons]);
@@ -208,7 +210,8 @@ export function CheckoutForm({
   const summary = <Summary lines={lines} t={t} money={money} promo={promo} setPromo={setPromo} checkPromo={checkPromo} shippingLabel={opt.label} l={l} ic={ic} />;
 
   return (
-    <form {...rootProps} onSubmit={submit} noValidate className="grid w-full gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-10">
+    <form {...rootProps} onSubmit={submit} noValidate className="@container w-full">
+      <div className="grid grid-cols-1 gap-6 @4xl:grid-cols-[minmax(0,1fr)_380px] @4xl:items-start @4xl:gap-10">
       <MobileSummary total={money(t.total)} l={l} ic={ic} still={still}>{summary}</MobileSummary>
 
       <div className="flex min-w-0 flex-col gap-8">
@@ -219,7 +222,7 @@ export function CheckoutForm({
         <Section title={l.shippingAddress}>
           <TextField label={l.fullName} autoComplete="name" value={f.name} onChange={(e) => set("name")(e.target.value)} error={errors.name} />
           <TextField label={l.address} autoComplete="street-address" value={f.address} onChange={(e) => set("address")(e.target.value)} error={errors.address} />
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 @xl:grid-cols-2">
             <TextField label={l.city} autoComplete="address-level2" value={f.city} onChange={(e) => set("city")(e.target.value)} error={errors.city} />
             <TextField label={l.postcode} autoComplete="postal-code" value={f.postcode} onChange={(e) => set("postcode")(e.target.value)} error={errors.postcode} />
           </div>
@@ -258,9 +261,10 @@ export function CheckoutForm({
         </div>
       </div>
 
-      <aside className="hidden lg:sticky lg:top-6 lg:block" aria-label={l.orderSummary}>
+      <aside className="hidden @4xl:sticky @4xl:top-6 @4xl:block" aria-label={l.orderSummary}>
         <div className="rounded-sheet bg-surface p-5">{summary}</div>
       </aside>
+      </div>
     </form>
   );
 }
@@ -322,7 +326,7 @@ function Summary({ lines, t, money, promo, setPromo, checkPromo, shippingLabel, 
   return (
     <div className="flex flex-col gap-5">
       {/* On a phone the fold's toggle already says "order summary". */}
-      <h3 className="hidden text-base font-semibold text-ink lg:block">{l.orderSummaryTitle}</h3>
+      <h3 className="hidden text-base font-semibold text-ink @4xl:block">{l.orderSummaryTitle}</h3>
       <ul className="flex flex-col gap-3.5">
         {lines.map((ln) => (
           <li key={ln.id} className="flex items-center gap-3">
@@ -387,7 +391,7 @@ function Line({ label, value }: { label: string; value: string }) {
 function MobileSummary({ total, children, l, ic, still }: { total: string; children: ReactNode; l: CheckoutFormLabels; ic: CheckoutFormIcons; still: boolean }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="rounded-sheet bg-surface lg:hidden">
+    <div className="rounded-sheet bg-surface @4xl:hidden">
       <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between gap-3 rounded-sheet px-4 py-3.5 text-sm focus-visible:outline-2 focus-visible:outline-accent">
         <span className="flex items-center gap-2 font-medium text-accent">
           {open ? l.hideSummary : l.showSummary}

@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Button } from "../buttons/Button";
 import type { AccessibilityFeaturesProp } from "../../a11y";
 import { Dialog } from "./Dialog";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by AlertDialog. Pass a partial via `labels` to translate or reword. */
 export interface AlertDialogLabels {
@@ -15,8 +16,8 @@ export type AlertDialogProps = {
   onOpenChange: (open: boolean) => void;
   title: ReactNode;
   description: ReactNode;
-  confirmLabel: string;
-  cancelLabel?: string;
+  /** Text of the button that goes ahead. */ confirmLabel: string;
+  /** Text of the button that backs out. */ cancelLabel?: string;
   /** "danger" paints the confirm button red. */
   tone?: "danger" | "default";
   /** May return a promise; the button shows a spinner until it settles, then the dialog closes. */
@@ -25,10 +26,11 @@ export type AlertDialogProps = {
   labels?: Partial<AlertDialogLabels>;
   /** Accessibility features to add for this dialog only; passed to the Dialog (`reduceMotion` fades instead of sliding). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** A confirmation that must be answered. Esc and the scrim count as "cancel". */
-export function AlertDialog({
+export function AlertDialog(kilnProps: AlertDialogProps) {
+  const [{
   open,
   onOpenChange,
   title,
@@ -39,7 +41,7 @@ export function AlertDialog({
   onConfirm,
   labels,
   accessibilityFeatures,
-}: AlertDialogProps) {
+}, feel] = useFeelProps(kilnProps);
   const l = { ...alertDialogLabels, ...labels };
   const [busy, setBusy] = useState(false);
 
@@ -60,6 +62,7 @@ export function AlertDialog({
       role="alertdialog"
       size="sm"
       hideClose
+      {...feel}
       accessibilityFeatures={accessibilityFeatures}
       title={title}
       description={description}
@@ -68,7 +71,7 @@ export function AlertDialog({
           <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={busy} data-autofocus>
             {cancelLabel ?? l.cancel}
           </Button>
-          <Button variant={tone === "danger" ? "danger" : "primary"} loading={busy} onClick={confirm}>
+          <Button variant={tone === "danger" ? "danger" : "primary"} loading={busy} successPulse={false} onClick={confirm}>
             {confirmLabel}
           </Button>
         </>

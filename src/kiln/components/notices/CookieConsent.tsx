@@ -6,6 +6,7 @@ import { Button } from "../buttons/Button";
 import { Switch } from "../choice-controls/Switch";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { Portal } from "../shared/useOverlay";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type ConsentCategory = {
   id: string;
@@ -51,14 +52,14 @@ export type CookieConsentProps = {
   defaultOpen?: boolean;
   /** Called when the card wants to hide, which is after a decision. */
   onOpenChange?: (open: boolean) => void;
-  categories: ConsentCategory[];
+  /** The kinds of cookies people can choose between. */ categories: ConsentCategory[];
   /** Controlled category choices. Leave out to let the card keep its own. */
   value?: ConsentChoice;
   /** Where the uncontrolled choices start. Default only the required categories on. */
   defaultValue?: ConsentChoice;
   /** Called when a category is switched, controlled or not. */
   onChange?: (choice: ConsentChoice) => void;
-  onDecide: (choice: ConsentChoice) => void;
+  /** Called with the choice made. */ onDecide: (choice: ConsentChoice) => void;
   title?: ReactNode;
   children?: ReactNode;
   /** A link to the full policy. */
@@ -67,16 +68,17 @@ export type CookieConsentProps = {
   labels?: Partial<CookieConsentLabels>;
   /** Accessibility features to add for this card only (`reduceMotion` fades it in place without sliding or folding the category list; Accept and Reject always have equal weight). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * A consent card in the bottom corner. Equal weight for Accept and Reject;
  * "Choose" opens the categories in place, the card growing upwards.
  */
-export function CookieConsent({
+export function CookieConsent(kilnProps: CookieConsentProps) {
+  const [{
   open: openProp, defaultOpen = true, onOpenChange, categories, value, defaultValue, onChange, onDecide, title, children, policy, labels, accessibilityFeatures,
-}: CookieConsentProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+}, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...cookieConsentLabels, ...labels };
   const [manage, setManage] = useState(false);
   const [open, setOpen] = useControllable(openProp, defaultOpen, onOpenChange);

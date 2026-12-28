@@ -2,14 +2,15 @@ import { useLayoutEffect, useRef, type ElementType } from "react";
 import { useInView } from "motion/react";
 import { cn } from "../../cn";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type TextAnimateProps = {
-  text: string;
+  /** The text to show. */ text: string;
   /** Animate each word or each letter. */
   by?: "word" | "char";
   /** fade-up: rise 0.4em while fading in · rise: slide up from behind a line mask · fade: opacity only. */
   preset?: "fade-up" | "rise" | "fade";
-  as?: ElementType;
+  /** The element to render. */ as?: ElementType;
   /** Seconds between units. Default 0.06 for words, 0.022 for letters. */
   stagger?: number;
   delay?: number;
@@ -21,7 +22,7 @@ export type TextAnimateProps = {
    * AccessibilityScope: "all", "none", a profile name, a list of profiles, or single features.
    */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /* The same feel as springSoft, as a curve the compositor can run on its own. */
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
@@ -39,10 +40,11 @@ const frames: Record<NonNullable<TextAnimateProps["preset"]>, Keyframe[]> = {
  * on the compositor and never competes with scrolling. Words never break
  * apart, and screen readers get the plain text.
  */
-export function TextAnimate({ text, by = "word", preset = "fade-up", as: Tag = "p", stagger, delay = 0, repeat, className, accessibilityFeatures }: TextAnimateProps) {
+export function TextAnimate(kilnProps: TextAnimateProps) {
+  const [{ text, by = "word", preset = "fade-up", as: Tag = "p", stagger, delay = 0, repeat, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: !repeat, amount: 0.6 });
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   // Reduced motion: every unit sits in its final pose, no animation.
   const reduce = a11y.reduceMotion;
   const words = text.split(" ");
@@ -71,7 +73,7 @@ export function TextAnimate({ text, by = "word", preset = "fade-up", as: Tag = "
   }, [inView, reduce, preset, delay, gap, text]);
 
   return (
-    <Tag ref={ref} className={className} {...rootProps}>
+    <Tag className={className} {...rootProps} ref={joinRefs(rootProps.ref, ref)}>
       <span className="sr-only">{text}</span>
       <span aria-hidden className="inline">
         {words.map((w, i) => (

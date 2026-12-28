@@ -3,12 +3,13 @@ import { motion, useSpring, useTransform } from "motion/react";
 import { cn } from "../../cn";
 import { springFirm } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type ProgressRingProps = {
   /** 0..100 */
   value: number;
   size?: number;
-  stroke?: number;
+  /** Width of the ring, in pixels. */ stroke?: number;
   /** Shows the number in the middle. Pass children to show something else. */
   showValue?: boolean;
   children?: ReactNode;
@@ -17,13 +18,14 @@ export type ProgressRingProps = {
   className?: string;
   /** Accessibility features to add for this ring only (`reduceMotion` and `calm` jump to the value instead of easing the arc and number). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const strokeColour = { accent: "text-accent", positive: "text-positive", negative: "text-negative", warning: "text-warning" };
 
 /** A circular progress indicator. The arc and the number move together on one spring. */
-export function ProgressRing({ value, size = 88, stroke = 7, showValue = true, children, label, tone = "accent", className, accessibilityFeatures }: ProgressRingProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function ProgressRing(kilnProps: ProgressRingProps) {
+  const [{ value, size = 88, stroke = 7, showValue = true, children, label, tone = "accent", className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.reduceMotion || a11y.calm;
   const v = Math.min(Math.max(value, 0), 100);
   const sp = useSpring(0, springFirm);

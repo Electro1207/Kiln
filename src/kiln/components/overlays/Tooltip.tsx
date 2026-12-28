@@ -4,6 +4,7 @@ import { cn } from "../../cn";
 import { easeOut, springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { originFor, Portal, useAnchored, type Side } from "../shared/useOverlay";
+import { CONTROL_FIT, useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 /* One tooltip is open at a time. Leaving a trigger keeps its tooltip for a
    short grace period; if the pointer reaches another trigger in that time
@@ -26,7 +27,7 @@ type TriggerProps = {
 };
 
 export type TooltipProps = {
-  content: ReactNode;
+  /** What it shows. */ content: ReactNode;
   children: ReactElement<TriggerProps>;
   side?: Side;
   /** Delay before the first tooltip opens, in ms. */
@@ -34,7 +35,7 @@ export type TooltipProps = {
   className?: string;
   /** Accessibility features to add here (`extendedTime` keeps the tip a little longer when the pointer slips off). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** The open-delay and close-grace timeouts, cleared on unmount. */
 function useTimers() {
@@ -61,8 +62,9 @@ function useTimers() {
  * Meets WCAG 1.4.13: the pointer can move onto the tip without it closing, Esc dismisses it,
  * and it stays while the trigger is hovered or focused.
  */
-export function Tooltip({ content, children, side = "top", delay = 450, className, accessibilityFeatures }: TooltipProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function Tooltip(kilnProps: TooltipProps) {
+  const [{ content, children, side = "top", delay = 450, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel, CONTROL_FIT);
   const [focused, setFocused] = useState(false);
   const [open, setOpen] = useState(false);
   const [instant, setInstant] = useState(false);
@@ -134,12 +136,11 @@ export function Tooltip({ content, children, side = "top", delay = 450, classNam
             <motion.div
               key="tip"
               id={id}
-              ref={floatingRef}
               role="tooltip"
-              {...rootProps}
+              {...rootProps} ref={joinRefs(rootProps.ref, floatingRef)}
               onPointerEnter={() => timers.clearAll()}
               onPointerLeave={() => hide()}
-              initial={instant ? { opacity: 1 } : a11y.reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94, ...offsetFrom }}
+              initial={instant ? { opacity: 1 } : a11y.reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, ...offsetFrom }}
               animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
               custom={instant}
               variants={{

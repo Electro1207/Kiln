@@ -6,12 +6,13 @@ import { useControllable } from "../../controllable";
 import { springFirm, springSoft } from "../../motion";
 import { AnchoredLayer } from "../shared/Anchored";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type CalTone = "accent" | "info" | "positive" | "warning" | "negative";
 export type CalEvent = { id: string; date: Date; title: string; time?: string; place?: string; tone?: CalTone };
 
 export type CalendarMonthProps = {
-  events: CalEvent[];
+  /** The events to place on the calendar. */ events: CalEvent[];
   /** Controlled selected day. Leave out to let the calendar keep its own. */
   value?: Date;
   /** Where the uncontrolled calendar starts. Default today. */
@@ -31,7 +32,7 @@ export type CalendarMonthProps = {
   className?: string;
   /** Accessibility features to add for this calendar only (`reduceMotion` and `calm` stop the month and day slides). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** Text used by CalendarMonth. Pass a partial via `labels` to translate or reword. */
 export interface CalendarMonthLabels {
@@ -104,8 +105,9 @@ function grid(month: Date) {
 }
 
 /** A month of events with a day agenda. Months slide in the direction you move; so do days. */
-export function CalendarMonth({ events, value, defaultValue, defaultDate, onChange, maxPerDay = 2, locale, labels, icons, className, accessibilityFeatures }: CalendarMonthProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function CalendarMonth(kilnProps: CalendarMonthProps) {
+  const [{ events, value, defaultValue, defaultDate, onChange, maxPerDay = 2, locale, labels, icons, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...calendarMonthLabels, ...labels };
   const ic = { ...calendarMonthIcons, ...icons };
   const loc = locale ?? "en-GB";

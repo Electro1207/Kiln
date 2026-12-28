@@ -4,6 +4,7 @@ import { cn } from "../../cn";
 import { easeOut, springFirm } from "../../motion";
 import { useControllable, type Size } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 /** How far the thumb grows into a pill while pressed, in px. */
 const STRETCH = 5;
@@ -14,10 +15,12 @@ const thumbSpring = { ...springFirm, visualDuration: 0.36 };
 const stretchEase = { duration: 0.2, ease: easeOut };
 
 const sizes = {
-  sm: { track: "h-5 w-8", thumb: 16, travel: 12, pad: 2 },
-  md: { track: "h-6 w-10", thumb: 20, travel: 16, pad: 2 },
-  lg: { track: "h-7 w-12", thumb: 24, travel: 20, pad: 2 },
+  sm: { track: "h-5 aspect-[8/5]", thumb: 16, travel: 12, pad: 2 },
+  md: { track: "h-6 aspect-[5/3]", thumb: 20, travel: 16, pad: 2 },
+  lg: { track: "h-7 aspect-[12/7]", thumb: 24, travel: 20, pad: 2 },
 };
+
+const FITS = { sm: { height: 20, exact: true }, md: { height: 24, exact: true }, lg: { height: 28, exact: true } };
 
 export type SwitchProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onChange" | "defaultChecked" | "children"> & {
   /** Controlled state. Leave out and use `defaultChecked` to let the switch keep its own. */
@@ -31,14 +34,15 @@ export type SwitchProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onChang
   labelFirst?: boolean;
   /** Accessibility features to add for this switch only. `reduceMotion` drops the thumb glide and press stretch; the state is also shown by the thumb position, never colour alone; `highContrast`, `largeTargets` and `strongFocus` are answered by the page CSS. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** An on/off control. `<Switch label="Wi-Fi" defaultChecked />` is enough to start. */
 export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch(
-  { checked: checkedProp, defaultChecked = false, onCheckedChange, label, description, size = "md", disabled, className, labelFirst, id: idProp, accessibilityFeatures, ...rest },
+  kilnProps,
   ref,
 ) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const [{ checked: checkedProp, defaultChecked = false, onCheckedChange, label, description, size = "md", disabled, className, labelFirst, id: idProp, accessibilityFeatures, ...rest }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel, FITS[size]);
   const [checked, setChecked] = useControllable(checkedProp, defaultChecked, onCheckedChange);
   const autoId = useId();
   const id = idProp ?? autoId;
@@ -54,9 +58,8 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
   const control = (
     <button
       {...rest}
-      {...rootProps}
+      {...rootProps} ref={joinRefs(rootProps.ref, ref)}
       style={{ ...rootProps.style, ...rest.style }}
-      ref={ref}
       id={id}
       type="button"
       role="switch"

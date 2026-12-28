@@ -5,6 +5,7 @@ import { springFirm } from "../../motion";
 import { Field } from "../shared/Field";
 import type { Size } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 const textareaSizes: Record<Size, string> = {
   sm: "px-2.5 py-2 text-[0.8125rem] leading-5",
@@ -16,7 +17,7 @@ const textareaSizes: Record<Size, string> = {
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement> & {
   label?: ReactNode; hint?: ReactNode; error?: ReactNode;
   /** Height bounds in lines: it grows with the text between them. */
-  minRows?: number; maxRows?: number;
+  minRows?: number; /** How many lines it grows to before it scrolls. */ maxRows?: number;
   /** Show "n / maxLength" by the label. */
   showCount?: boolean;
   /** Called with the new text. `onChange` still receives the native event. */
@@ -27,8 +28,9 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
   containerClassName?: string;
   /** Accessibility features to add for this field only (`calm` and `reduceMotion` make the box change height at once instead of easing; adds to the person's settings). */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}>(function Textarea({ label, hint, error, minRows = 3, maxRows = 10, size = "md", showCount, maxLength, id: idProp, className, containerClassName, value, defaultValue, onChange, onValueChange, accessibilityFeatures, ...rest }, ref) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps>(function Textarea(kilnProps, ref) {
+  const [{ label, hint, error, minRows = 3, maxRows = 10, size = "md", showCount, maxLength, id: idProp, className, containerClassName, value, defaultValue, onChange, onValueChange, accessibilityFeatures, ...rest }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion;
   const autoId = useId();
   const id = idProp ?? autoId;

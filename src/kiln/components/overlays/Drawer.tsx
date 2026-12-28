@@ -5,6 +5,7 @@ import { cn } from "../../cn";
 import { easeOut, fade, springFirm } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { Portal, useModalLayer } from "../shared/useOverlay";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 /** Text used by Drawer. Pass a partial via `labels` to translate or reword. */
 export interface DrawerLabels {
@@ -43,7 +44,7 @@ export type DrawerProps = {
   icons?: Partial<DrawerIcons>;
   /** Accessibility features to add for this drawer only (`reduceMotion` swaps the slide or scale for a fade; `highContrast` and `strongFocus` come from the page-wide styles). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const offscreen: Record<DrawerSide, { x?: string; y?: string }> = {
   left: { x: "-100%" },
@@ -63,8 +64,9 @@ export function Drawer(props: DrawerProps) {
   );
 }
 
-function DrawerLayer({ onOpenChange, side = "right", title, label, children, footer, width = 360, className, bodyClassName, labels, icons, accessibilityFeatures }: DrawerProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+function DrawerLayer(kilnProps: DrawerProps) {
+  const [{ onOpenChange, side = "right", title, label, children, footer, width = 360, className, bodyClassName, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...drawerLabels, ...labels };
   const ic = useMemo(() => ({ ...drawerIcons, ...icons }), [icons]);
   const ref = useRef<HTMLDivElement>(null);
@@ -98,13 +100,12 @@ function DrawerLayer({ onOpenChange, side = "right", title, label, children, foo
         onClick={close}
       />
       <motion.div
-        ref={ref}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
         aria-label={title ? undefined : label}
         tabIndex={-1}
-        {...rootProps}
+        {...rootProps} ref={joinRefs(rootProps.ref, ref)}
         initial={a11y.reduceMotion ? { opacity: 0 } : offscreen[side]}
         animate={a11y.reduceMotion ? { opacity: 1, x: 0, y: 0 } : { x: 0, y: 0 }}
         exit={a11y.reduceMotion ? { opacity: 0, transition: { duration: 0.2, ease: easeOut } } : { ...offscreen[side], transition: { duration: 0.3, ease: easeOut } }}
@@ -143,14 +144,13 @@ function DrawerLayer({ onOpenChange, side = "right", title, label, children, foo
               type="button"
               aria-label={l.close}
               onClick={close}
-              whileTap={{ scale: 0.9 }}
               className="-mr-2 grid size-8 place-items-center rounded-full text-muted transition-colors hover:bg-raised hover:text-ink [&>svg]:size-4"
             >
               {ic.close}
             </motion.button>
           </div>
         )}
-        <div className={cn("min-h-0 flex-1 overflow-y-auto px-5 py-3", bodyClassName)}>{children}</div>
+        <div className={cn("min-h-0 flex-1 k-scroll overflow-y-auto px-5 py-3", bodyClassName)}>{children}</div>
         {footer && <div className="flex gap-2 px-5 pb-5 pt-3">{footer}</div>}
       </motion.div>
     </div>

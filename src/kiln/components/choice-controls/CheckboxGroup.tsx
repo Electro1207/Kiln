@@ -5,6 +5,7 @@ import { Checkbox } from "./Checkbox";
 import { cn } from "../../cn";
 import { useControllable, type Size } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type CheckOption = { value: string; label: ReactNode; description?: ReactNode };
 
@@ -16,9 +17,7 @@ export interface CheckboxGroupLabels {
 export const checkboxGroupLabels: CheckboxGroupLabels = { selectAll: "Select all" };
 
 /** A list of checkboxes with a parent "select all" that goes indeterminate. */
-export function CheckboxGroup({
-  label, options, value: valueProp, defaultValue = [], onChange: onChangeProp, selectAllLabel: selectAllProp, size = "md", className, labels, accessibilityFeatures,
-}: {
+export function CheckboxGroup(kilnProps: {
   label: string;
   options: CheckOption[];
   /** Controlled list of checked values. Leave out and use `defaultValue` to let the group keep its own. */
@@ -33,8 +32,11 @@ export function CheckboxGroup({
   labels?: Partial<CheckboxGroupLabels>;
   /** Accessibility features to add for this group. `reduceMotion` and `calm` show the options at once instead of staggering in. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{
+  label, options, value: valueProp, defaultValue = [], onChange: onChangeProp, selectAllLabel: selectAllProp, size = "md", className, labels, accessibilityFeatures,
+}, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const selectAllLabel = selectAllProp === undefined ? { ...checkboxGroupLabels, ...labels }.selectAll : selectAllProp;
   const [value, onChange] = useControllable(valueProp, defaultValue, onChangeProp);
   const all = value.length === options.length;

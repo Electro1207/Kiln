@@ -2,4 +2,4 @@
 export { type Placement as AnchoredPlacement, type AnchoredLayerProps, panelClass, optionClass, AnchoredLayer, RowHighlight, SwapText } from "../components/shared/Anchored";
 export { type FieldLabels, fieldLabels, Field, inputSizes, inputBox } from "../components/shared/Field";
 export { usePrefersReducedMotion, useOnScreen, useLoop } from "../components/shared/useLoop";
-export { Portal, useScrollLock, useModalLayer, useDismiss, useMediaQuery, useIsPhone, type Side, type Align, type Placement as OverlayPlacement, computePlacement, useAnchored, originFor } from "../components/shared/useOverlay";
+export { Portal, useScrollLock, useModalLayer, useDismiss, useMediaQuery, useRoomy, useIsPhone, type Side, type Align, type Placement as OverlayPlacement, computePlacement, useAnchored, originFor } from "../components/shared/useOverlay";

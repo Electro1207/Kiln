@@ -4,10 +4,11 @@ import { cn } from "../../cn";
 import { easeOut, springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { useOnScreen } from "../shared/useLoop";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type AnimatedListProps<T> = {
   items: T[];
-  render: (item: T) => ReactNode;
+  /** Draws one item. */ render: (item: T) => ReactNode;
   /** ms between arrivals. */
   interval?: number;
   /** How many stay in view; the oldest leaves when a new one lands. */
@@ -18,17 +19,18 @@ export type AnimatedListProps<T> = {
    * AccessibilityScope: "all", "none", a profile name, a list of profiles, or single features. Reduced motion and calm stop the cycling and show the first items, still.
    */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * Items arriving one at a time at the top of a stack, like notifications
  * landing; the rest slide down to make room. It loops through `items` while
  * on screen.
  */
-export function AnimatedList<T>({ items, render, interval = 1800, visible = 4, className, accessibilityFeatures }: AnimatedListProps<T>) {
+export function AnimatedList<T>(kilnProps: AnimatedListProps<T>) {
+  const [{ items, render, interval = 1800, visible = 4, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
   const ref = useRef<HTMLUListElement>(null);
   const onScreen = useOnScreen(ref);
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   // Self-advancing, so calm holds it still as well as reduced motion.
   const reduce = a11y.reduceMotion || a11y.calm;
   const [count, setCount] = useState(1);
@@ -47,15 +49,15 @@ export function AnimatedList<T>({ items, render, interval = 1800, visible = 4, c
       });
 
   return (
-    <ul ref={ref} aria-live="off" {...rootProps} className={cn("relative flex flex-col gap-2.5", className)}>
+    <ul aria-live="off" {...rootProps} ref={joinRefs(rootProps.ref, ref)} className={cn("relative flex flex-col gap-2.5", className)}>
       <AnimatePresence initial={false} mode="popLayout">
         {shown.map(({ key, item }) => (
           <motion.li
             key={key}
             layout
-            initial={{ opacity: 0, y: -16, scale: 0.96 }}
+            initial={{ opacity: 0, y: -16, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.2, ease: easeOut } }}
+            exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.2, ease: easeOut } }}
             transition={springSoft}
             style={{ borderRadius: 14 }}
           >

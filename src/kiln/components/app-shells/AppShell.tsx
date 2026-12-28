@@ -6,6 +6,7 @@ import { useControllable } from "../../controllable";
 import { fade, springFirm } from "../../motion";
 import { Drawer } from "../overlays/Drawer";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type ShellNavItem = { id: string; label: string; icon: ReactNode; badge?: number };
 export type ShellNavSection = { label?: string; items: ShellNavItem[] };
@@ -48,7 +49,7 @@ export const appShellIcons: AppShellIcons = { menu: <Menu />, collapse: <PanelLe
 export type AppShellProps = {
   /** Mark and name, shown at the top of the sidebar. `collapsed` is true in the icon rail. */
   brand: (collapsed: boolean) => ReactNode;
-  nav: ShellNavSection[];
+  /** The links in the sidebar, in sections. */ nav: ShellNavSection[];
   /** Controlled active nav id. Leave out to let the shell keep its own. */
   value?: string;
   /** Where the uncontrolled shell starts. Default the first nav item. */
@@ -69,7 +70,7 @@ export type AppShellProps = {
   icons?: Partial<AppShellIcons>;
   /** Accessibility features to add for this shell only (`reduceMotion` and `calm` make the sidebar collapse jump instead of slide; `largeTargets` and `strongFocus` apply to its buttons). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const FULL = 240;
 const RAIL = 64;
@@ -85,8 +86,9 @@ const RAIL = 64;
  * Below 768px of its own width the sidebar moves into a drawer behind a menu
  * button.
  */
-export function AppShell({ brand, nav, value: valueProp, defaultValue, onNavigate, topBar, footer, children, height = 640, className, labels: labelsProp, icons, accessibilityFeatures }: AppShellProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function AppShell(kilnProps: AppShellProps) {
+  const [{ brand, nav, value: valueProp, defaultValue, onNavigate, topBar, footer, children, height = 640, className, labels: labelsProp, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...appShellLabels, ...labelsProp };
   const ic = useMemo(() => ({ ...appShellIcons, ...icons }), [icons]);
   const [value, setValue] = useControllable<string | undefined>(valueProp, defaultValue ?? nav[0]?.items[0]?.id);
@@ -125,7 +127,7 @@ export function AppShell({ brand, nav, value: valueProp, defaultValue, onNavigat
   };
 
   const navList = (rail: boolean, onPick?: () => void) => (
-    <nav aria-label={l.main} className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto">
+    <nav aria-label={l.main} className="flex min-h-0 flex-1 flex-col gap-5 k-scroll overflow-y-auto">
       {nav.map((s, si) => (
         <div key={si} className="flex flex-col gap-0.5">
           {s.label && (
@@ -228,7 +230,7 @@ export function AppShell({ brand, nav, value: valueProp, defaultValue, onNavigat
         {/* Page: clipped to the sheet's right rounding, laid out at its final box and carried back to the edge. */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 top-[57px] z-[2] overflow-hidden rounded-t-[calc(var(--radius-sheet)-1px)] @3xl:bottom-[9px] @3xl:left-16 @3xl:right-[9px] @3xl:rounded-none @3xl:rounded-r-[calc(var(--radius-sheet)-1px)]">
           <motion.main
-            className={cn("pointer-events-auto absolute inset-y-0 left-0 right-0 overflow-y-auto border-x border-transparent @3xl:border-r-0", collapsed ? "@3xl:left-0" : "@3xl:left-44")}
+            className={cn("pointer-events-auto absolute inset-y-0 left-0 right-0 k-scroll overflow-y-auto border-x border-transparent @3xl:border-r-0", collapsed ? "@3xl:left-0" : "@3xl:left-44")}
             style={{ x: shift }}
           >
             {children}
@@ -254,12 +256,12 @@ export function AppShell({ brand, nav, value: valueProp, defaultValue, onNavigat
               onClick={labels ? collapse : expand}
               className="hidden size-9 place-items-center rounded-control text-muted transition-colors duration-200 hover:bg-raised hover:text-ink @3xl:grid [&>*]:[grid-area:1/1]"
             >
-              <motion.span className="grid [&>svg]:size-[18px]" aria-hidden initial={false} animate={{ opacity: labels ? 1 : 0 }} transition={fade}>
+              <span className="k-swap grid [&>svg]:size-[18px]" aria-hidden data-on={labels || undefined}>
                 {ic.collapse}
-              </motion.span>
-              <motion.span className="grid [&>svg]:size-[18px]" aria-hidden initial={false} animate={{ opacity: labels ? 0 : 1 }} transition={fade}>
+              </span>
+              <span className="k-swap grid [&>svg]:size-[18px]" aria-hidden data-on={!labels || undefined}>
                 {ic.expand}
-              </motion.span>
+              </span>
             </button>
           </motion.div>
           <div className="flex min-w-0 flex-1 items-center justify-end gap-2">{topBar}</div>

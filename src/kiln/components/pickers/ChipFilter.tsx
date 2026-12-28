@@ -2,8 +2,16 @@ import { LayoutGroup, motion } from "motion/react";
 import { Check } from "lucide-react";
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { cn } from "../../cn";
-import { fade, press, springSoft } from "../../motion";
+import { fade, springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { CONTROL_FIT, useFeelProps, type FeelProps } from "../../feel";
+
+/** Every piece of text ChipFilter adds itself. Pass a partial via `labels` to translate. */
+export interface ChipFilterLabels {
+  more: (hidden: number) => string;
+  less: string;
+}
+export const chipFilterLabels: ChipFilterLabels = { more: (n) => `+${n} more`, less: "Fewer" };
 
 export type ChipOption = { value: string; label: string; count?: number };
 
@@ -21,9 +29,13 @@ type Base = {
   /** Replace any built-in icon. Merged over `chipFilterIcons`. */
   icons?: Partial<ChipFilterIcons>;
   className?: string;
+  /** Chips shown before the rest fold behind "+N more". Fewer choices at once are picked faster. Default 8; chips that are on never fold. */
+  maxVisible?: number;
+  /** Override any UI text. Merged over `chipFilterLabels`. */
+  labels?: Partial<ChipFilterLabels>;
   /** Accessibility features to add for this group only (`calm` and `reduceMotion` stop neighbours gliding aside and the press shrink; adds to the person's settings, never removes them). */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 export type ChipFilterProps =
   | (Base & {
       /** Several chips can be on (default). */
@@ -48,11 +60,12 @@ export type ChipFilterProps =
  */
 export function ChipFilter(props: ChipFilterProps) {
   const id = useId();
-  const { a11y, rootProps } = useA11yProps(props.accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(props.accessibilityFeatures, useFeelProps(props)[1], CONTROL_FIT);
   const still = a11y.calm || a11y.reduceMotion;
   const ic = useMemo(() => ({ ...chipFilterIcons, ...props.icons }), [props.icons]);
   const single = props.multiple === false;
   const [inner, setInner] = useState<string[] | string | null>(props.defaultValue ?? (single ? null : []));
+  const [all, setAll] = useState(false);
   const current = props.value !== undefined ? props.value : inner;
   const isOn = (v: string) => (single ? current === v : (current as string[]).includes(v));
   const toggle = (v: string) => {
@@ -68,10 +81,16 @@ export function ChipFilter(props: ChipFilterProps) {
     }
   };
 
+  const max = props.maxVisible ?? 8;
+  const folds = props.options.length > max + 1;
+  // Chips that are on always stay in view, folded or not.
+  const shown = folds && !all ? props.options.filter((o, i) => i < max || isOn(o.value)) : props.options;
+  const l = { ...chipFilterLabels, ...props.labels };
+
   return (
     <LayoutGroup id={id}>
       <div role="group" aria-label={props.label} {...rootProps} className={cn("flex flex-wrap gap-2", props.className)}>
-        {props.options.map((o) => {
+        {shown.map((o) => {
           const on = isOn(o.value);
           return (
             <motion.button
@@ -80,7 +99,6 @@ export function ChipFilter(props: ChipFilterProps) {
               aria-pressed={on}
               onClick={() => toggle(o.value)}
               layout={still ? false : "position"}
-              whileTap={still ? undefined : press}
               transition={springSoft}
               className={cn(
                 // The fill cross-fades over 160ms; the text colour switches in one step once the
@@ -109,6 +127,18 @@ export function ChipFilter(props: ChipFilterProps) {
             </motion.button>
           );
         })}
+        {folds && (
+          <motion.button
+            type="button"
+            aria-expanded={all}
+            onClick={() => setAll((v) => !v)}
+            layout={still ? false : "position"}
+            transition={springSoft}
+            className="inline-flex h-8 items-center rounded-full px-3 text-[0.8125rem] font-medium text-accent transition-colors duration-200 hover:bg-active"
+          >
+            {all ? l.less : l.more(props.options.length - shown.length)}
+          </motion.button>
+        )}
       </div>
     </LayoutGroup>
   );

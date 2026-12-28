@@ -7,6 +7,7 @@ import { easeOut, fade, springFirm } from "../../motion";
 import { Button } from "../buttons/Button";
 import { SegmentedControl } from "../buttons/SegmentedControl";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type Review = {
   id: string;
@@ -36,8 +37,9 @@ export interface StarsIcons {
 export const starsIcons: StarsIcons = { star: <svg viewBox="0 0 24 24"><path d={STAR} /></svg> };
 
 /** Read-only stars that can show a fraction (4.3 fills 4 and a third). */
-export function Stars({ value, size = 16, label, labels, icons, accessibilityFeatures }: { value: number; size?: number; label?: string; labels?: Partial<StarsLabels>; /** Replace any built-in icon. Merged over `starsIcons`. */ icons?: Partial<StarsIcons>; /** Accessibility features to add for these stars only. High contrast draws the empty stars darker. Adds to the person's own settings, never removes them. */ accessibilityFeatures?: AccessibilityFeaturesProp }) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function Stars(kilnProps: { value: number; size?: number; label?: string; labels?: Partial<StarsLabels>; /** Replace any built-in icon. Merged over `starsIcons`. */ icons?: Partial<StarsIcons>; /** Accessibility features to add for these stars only. High contrast draws the empty stars darker. Adds to the person's own settings, never removes them. */ accessibilityFeatures?: AccessibilityFeaturesProp } & FeelProps) {
+  const [{ value, size = 16, label, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...starsLabels, ...labels };
   const ic = { ...starsIcons, ...icons };
   return (
@@ -114,15 +116,15 @@ export interface ReviewsSummaryIcons {
 }
 export const reviewsSummaryIcons: ReviewsSummaryIcons = { write: <PenLine />, helpful: <ThumbsUp />, star: starsIcons.star };
 
-export function ReviewsSummary({ reviews, sort: sortProp, defaultSort = "helpful", onSortChange, onWrite, className, locale, labels, icons, accessibilityFeatures }: {
-  reviews: Review[];
+export function ReviewsSummary(kilnProps: {
+  /** The reviews; the average and the bars are worked out from them. */ reviews: Review[];
   /** Controlled order. Leave out to let the list keep its own. */
   sort?: "helpful" | "newest";
   /** Where the uncontrolled order starts. Default `"helpful"`. */
   defaultSort?: "helpful" | "newest";
   /** Called with the new order, controlled or not. */
   onSortChange?: (sort: "helpful" | "newest") => void;
-  onWrite: () => void;
+  /** Called when someone wants to write a review. Leave out to hide the button. */ onWrite: () => void;
   className?: string;
   /** BCP 47 locale for dates and numbers. Defaults to "en-US". */
   locale?: string;
@@ -132,8 +134,9 @@ export function ReviewsSummary({ reviews, sort: sortProp, defaultSort = "helpful
   icons?: Partial<ReviewsSummaryIcons>;
   /** Accessibility features to add for this summary only. Calm and reduced motion show the rating bars full-grown at once. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{ reviews, sort: sortProp, defaultSort = "helpful", onSortChange, onWrite, className, locale, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.reduceMotion || a11y.calm;
   const l = { ...reviewsSummaryLabels, ...labels };
   const ic = useMemo(() => ({ ...reviewsSummaryIcons, ...icons }), [icons]);
@@ -147,7 +150,8 @@ export function ReviewsSummary({ reviews, sort: sortProp, defaultSort = "helpful
   const fmt = (d: string) => new Date(d + "T12:00:00").toLocaleDateString(locale ?? "en-US", { month: "short", day: "numeric", year: "numeric" });
 
   return (
-    <div {...rootProps} className={cn("grid w-full gap-8 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-12", className)}>
+    <div {...rootProps} className={cn("@container w-full", className)}>
+      <div className="grid grid-cols-1 gap-8 @4xl:grid-cols-[300px_minmax(0,1fr)] @4xl:gap-12">
       <div className="flex flex-col gap-5">
         <div>
           <p className="flex items-baseline gap-2">
@@ -191,7 +195,7 @@ export function ReviewsSummary({ reviews, sort: sortProp, defaultSort = "helpful
             const on = !!voted[r.id];
             const count = r.helpful + (on ? 1 : 0);
             return (
-              <li key={r.id} className="rounded-card bg-surface p-4 sm:p-5">
+              <li key={r.id} className="rounded-card bg-surface p-4 @xl:p-5">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <Stars value={r.rating} size={14} icons={ic} accessibilityFeatures={accessibilityFeatures} />
                   <span className="text-sm font-medium text-ink">{r.title}</span>
@@ -218,6 +222,7 @@ export function ReviewsSummary({ reviews, sort: sortProp, defaultSort = "helpful
           })}
         </motion.ul>
         </AnimatePresence>
+      </div>
       </div>
     </div>
   );

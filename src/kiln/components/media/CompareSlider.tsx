@@ -5,6 +5,7 @@ import { cn } from "../../cn";
 import { useControllable } from "../../controllable";
 import { springFirm } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 /** Text used by CompareSlider. Pass a partial via `labels` to translate or reword. */
 export interface CompareSliderLabels {
@@ -16,10 +17,10 @@ export const compareSliderLabels: CompareSliderLabels = {
 };
 
 export type CompareSliderProps = {
-  before: ReactNode;
-  after: ReactNode;
-  beforeLabel?: string;
-  afterLabel?: string;
+  /** What is on the left of the handle. */ before: ReactNode;
+  /** What is on the right of the handle. */ after: ReactNode;
+  /** Label over the left side. */ beforeLabel?: string;
+  /** Label over the right side. */ afterLabel?: string;
   /** Controlled split, 0..100. Leave out to let the slider keep its own. */
   value?: number;
   /** Where an uncontrolled slider starts, 0..100. Default 50. */
@@ -37,7 +38,7 @@ export type CompareSliderProps = {
   className?: string;
   /** Accessibility features for this slider only (`calm` and `reduceMotion` jump the handle instead of gliding it). */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * Before and after, one over the other, with a handle you drag or move with
@@ -53,8 +54,9 @@ export interface CompareSliderIcons {
 }
 export const compareSliderIcons: CompareSliderIcons = { handle: <ChevronsLeftRight /> };
 
-export function CompareSlider({ before, after, beforeLabel = "Before", afterLabel = "After", value: valueProp, defaultValue, onChange, initial = 50, label = "Compare", labels, icons, className, accessibilityFeatures }: CompareSliderProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function CompareSlider(kilnProps: CompareSliderProps) {
+  const [{ before, after, beforeLabel = "Before", afterLabel = "After", value: valueProp, defaultValue, onChange, initial = 50, label = "Compare", labels, icons, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const tr = a11y.calm || a11y.reduceMotion ? INSTANT : springFirm;
   const l = { ...compareSliderLabels, ...labels };
   const ic = useMemo(() => ({ ...compareSliderIcons, ...icons }), [icons]);
@@ -84,8 +86,7 @@ export function CompareSlider({ before, after, beforeLabel = "Before", afterLabe
 
   return (
     <div
-      {...rootProps}
-      ref={box}
+      {...rootProps} ref={joinRefs(rootProps.ref, box)}
       className={cn("relative select-none overflow-hidden rounded-card touch-pan-y", className)}
       onPointerDown={(e) => {
         dragging.current = true;

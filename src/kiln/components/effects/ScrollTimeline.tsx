@@ -2,6 +2,7 @@ import { useMemo, useRef, type ReactNode, type RefObject } from "react";
 import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { cn } from "../../cn";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type ScrollTimelineItem = {
   id: string;
@@ -48,7 +49,7 @@ export type ScrollTimelineProps = {
    * AccessibilityScope: "all", "none", a profile name, a list of profiles, or single features. Reduced motion shows every entry fully told, with the rail filled.
    */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * A history told as you scroll. A rail fills down to a reading line; each entry
@@ -58,21 +59,22 @@ export type ScrollTimelineProps = {
  * motion is opacity and transform tied to scroll. With reduced motion everything
  * is simply shown.
  */
-export function ScrollTimeline({ items, line = 0.6, headingLevel = 3, container, className, labels, accessibilityFeatures }: ScrollTimelineProps) {
+export function ScrollTimeline(kilnProps: ScrollTimelineProps) {
+  const [{ items, line = 0.6, headingLevel = 3, container, className, labels, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
   const l = useMemo(() => ({ ...scrollTimelineLabels, ...labels }), [labels]);
   const ref = useRef<HTMLOListElement>(null);
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const reduce = a11y.reduceMotion;
   const { scrollYProgress } = useScroll({ target: ref, container, offset: [`start ${line}`, `end ${line}`] });
   const fill = useTransform(scrollYProgress, (p) => (reduce ? 1 : p));
 
   return (
-    <ol ref={ref} {...rootProps} className={cn("relative", className)}>
-      <span aria-hidden className="absolute bottom-2 top-2 left-[7px] w-px bg-line md:left-[calc(11rem+7px)]" />
+    <ol {...rootProps} ref={joinRefs(rootProps.ref, ref)} className={cn("@container relative", className)}>
+      <span aria-hidden className="absolute bottom-2 top-2 left-[7px] w-px bg-line @2xl:left-[calc(11rem+7px)]" />
       <motion.span
         aria-hidden
         style={{ scaleY: fill }}
-        className="absolute bottom-2 top-2 left-[7px] w-px origin-top bg-accent md:left-[calc(11rem+7px)]"
+        className="absolute bottom-2 top-2 left-[7px] w-px origin-top bg-accent @2xl:left-[calc(11rem+7px)]"
       />
       {items.map((item, i) => (
         <Entry key={item.id} item={item} index={i} line={line} reduce={reduce} container={container} headingLevel={headingLevel} l={l} />
@@ -98,16 +100,16 @@ function Entry({
   const tags = item.tags ?? [];
 
   return (
-    <li ref={ref} className="relative grid gap-x-10 pb-14 pl-9 last:pb-0 md:grid-cols-[11rem_minmax(0,1fr)] md:pl-0">
-      <span aria-hidden className="absolute left-0 top-[0.4em] grid size-[15px] place-items-center rounded-full border border-line-strong bg-ground md:left-[11rem]">
+    <li ref={ref} className="relative grid grid-cols-1 gap-x-10 pb-14 pl-9 last:pb-0 @2xl:grid-cols-[11rem_minmax(0,1fr)] @2xl:pl-0">
+      <span aria-hidden className="absolute left-0 top-[0.4em] grid size-[15px] place-items-center rounded-full border border-line-strong bg-ground @2xl:left-[11rem]">
         <motion.span style={{ opacity: dot }} className="size-[7px] rounded-full bg-accent" />
       </span>
-      <motion.p style={{ opacity: head, y: headY }} className="pb-1 text-sm text-muted tabular md:pr-6 md:pt-[0.15em] md:text-right">
+      <motion.p style={{ opacity: head, y: headY }} className="pb-1 text-sm text-muted tabular @2xl:pr-6 @2xl:pt-[0.15em] @2xl:text-right">
         <time dateTime={item.dateTime}>{item.time}</time>
       </motion.p>
-      <div className="min-w-0 md:pl-10">
+      <div className="min-w-0 @2xl:pl-10">
         <motion.div style={{ opacity: head, y: headY }}>
-          <H className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xl font-semibold leading-tight tracking-[-0.015em] text-ink md:text-2xl">
+          <H className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xl font-semibold leading-tight tracking-[-0.015em] text-ink @2xl:text-2xl">
             {item.title}
             {item.current && (
               <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium tracking-normal text-accent">{l.current}</span>

@@ -4,6 +4,7 @@ import { Field, inputBox } from "../shared/Field";
 import { countBefore, placeCaret, positionAfter } from "./caret";
 import { useControllable, type Size } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 const isDigit = (c: string) => c >= "0" && c <= "9";
 
@@ -13,15 +14,13 @@ const isDigit = (c: string) => c >= "0" && c <= "9";
  * of minor units (cents), or null when empty. Controlled with `value` + `onChange`,
  * or uncontrolled with `defaultValue`.
  */
-export function CurrencyInput({
-  value: valueProp, defaultValue = null, onChange: onChangeProp, currency = "USD", locale = "en-US", label, hint, error, max, size = "md", className, placeholder, accessibilityFeatures,
-}: {
+export function CurrencyInput(kilnProps: {
   /** Amount in minor units; leave out to let the component keep it. */
   value?: number | null;
   /** Starting amount when uncontrolled. */
   defaultValue?: number | null;
   onChange?: (cents: number | null) => void;
-  currency?: string;
+  /** ISO 4217 code, e.g. `"EUR"`. */ currency?: string;
   locale?: string;
   label?: ReactNode;
   hint?: ReactNode;
@@ -34,8 +33,11 @@ export function CurrencyInput({
   placeholder?: string;
   /** Accessibility features to add for this field only (adds to the person's settings, never removes them). */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{
+  value: valueProp, defaultValue = null, onChange: onChangeProp, currency = "USD", locale = "en-US", label, hint, error, max, size = "md", className, placeholder, accessibilityFeatures,
+}, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const id = useId();
   const [value, onChange] = useControllable<number | null>(valueProp, defaultValue, onChangeProp);
   const input = useRef<HTMLInputElement>(null);

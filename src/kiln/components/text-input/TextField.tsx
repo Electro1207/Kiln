@@ -6,6 +6,7 @@ import { springSnappy } from "../../motion";
 import { Field, inputBox } from "../shared/Field";
 import type { Size } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by TextField. Pass a partial via `labels` to translate or reword. */
 export interface TextFieldLabels {
@@ -33,8 +34,8 @@ export type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size">
   trailing?: ReactNode;
   /** Shows an × that empties the field (controlled use: pass onClear). */
   clearable?: boolean;
-  onClear?: () => void;
-  optional?: boolean;
+  /** Called when the clear button is pressed. */ onClear?: () => void;
+  /** Writes "optional" beside the label. */ optional?: boolean;
   size?: Size;
   /** Called with the new text. `onChange` still receives the native event. */
   onValueChange?: (value: string) => void;
@@ -48,15 +49,16 @@ export type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size">
   icons?: Partial<TextFieldIcons>;
   /** Accessibility features to add for this field only (`calm` and `reduceMotion` skip the error shake and the clear button pop; adds to the person's settings, never removes them). */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** A labelled text input: native `<input>` props plus label, hint, error, icons and a clear button. */
 
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
-  { label, hint, error, leading, trailing, clearable, onClear, optional, size = "md", onValueChange, id: idProp, className, containerClassName, boxClassName, value, defaultValue, onChange, labels, icons, accessibilityFeatures, ...rest },
+  kilnProps,
   ref,
 ) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const [{ label, hint, error, leading, trailing, clearable, onClear, optional, size = "md", onValueChange, id: idProp, className, containerClassName, boxClassName, value, defaultValue, onChange, labels, icons, accessibilityFeatures, ...rest }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion;
   const l = { ...textFieldLabels, ...labels };
   const ic = { ...textFieldIcons, ...icons };
@@ -97,9 +99,9 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
             <motion.button
               type="button"
               aria-label={l.clear}
-              initial={{ opacity: 0, scale: still ? 1 : 0.5 }}
+              initial={{ opacity: 0, scale: still ? 1 : 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: still ? 1 : 0.5 }}
+              exit={{ opacity: 0, scale: still ? 1 : 0.97 }}
               transition={springSnappy}
               onClick={() => {
                 if (value === undefined) { setInner(""); if (input.current) input.current.value = ""; }

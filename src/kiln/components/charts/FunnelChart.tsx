@@ -2,6 +2,7 @@ import { motion } from "motion/react";
 import { cn } from "../../cn";
 import { springSoft } from "../../motion";
 import { ChartShell, chartA11yLabels, patternStyle, useChartA11y, type ChartA11yLabels, type ChartA11yProps } from "./ChartA11y";
+import { useFeelProps } from "../../feel";
 
 export type FunnelStage = { label: string; value: number };
 
@@ -9,18 +10,19 @@ export type FunnelStage = { label: string; value: number };
  * Stages that narrow, each bar centred and as wide as its share of the first,
  * with the step-to-step conversion between them. Bars open from the centre once in view.
  */
-export function FunnelChart({
-  stages, title, format = (v) => v.toLocaleString("en-US"), className, labels, accessibilityFeatures, tableToggle,
-}: {
-  stages: FunnelStage[];
+export function FunnelChart(kilnProps: {
+  /** The stages from first to last, with their counts. */ stages: FunnelStage[];
   title: string;
   format?: (v: number) => string;
   className?: string;
   /** Override the accessibility text (table button, summary). Merged over `chartA11yLabels`. */
   labels?: Partial<ChartA11yLabels>;
 } & ChartA11yProps) {
+  const [{
+  stages, title, format = (v: number) => v.toLocaleString("en-US"), className, labels, accessibilityFeatures, tableToggle,
+}, feel] = useFeelProps(kilnProps);
   const l = { ...chartA11yLabels, ...labels };
-  const ca = useChartA11y({ accessibilityFeatures, tableToggle });
+  const ca = useChartA11y({ accessibilityFeatures, tableToggle, ...feel });
   // One-off entrances (draw, grow, fade in) are skipped under calm, reduced motion and no flashing.
   const still = ca.a11y.calm || ca.a11y.reduceMotion || ca.a11y.noFlashing;
   const top = stages[0]?.value || 1;

@@ -8,6 +8,7 @@ import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { announce } from "../accessibility/announce";
 import { IconButton } from "../buttons/IconButton";
 import { TextField } from "../text-input/TextField";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type TransferItem = { id: string; label: string; description?: string; disabled?: boolean };
 
@@ -83,18 +84,19 @@ export type TransferListProps = Omit<HTMLAttributes<HTMLDivElement>, "onChange" 
   icons?: Partial<TransferListIcons>;
   /** Turn accessibility features on for this component only. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 type Side = "available" | "chosen";
 
 /** Two lists and the buttons between them: pick several, move them across. Both lists are listboxes. */
 export const TransferList = forwardRef<HTMLDivElement, TransferListProps>(function TransferList(
-  { items, value, defaultValue = [], onChange, titles, filterable = true, height = 240, labels, icons, accessibilityFeatures, className, style, ...rest },
+  kilnProps,
   ref,
 ) {
+  const [{ items, value, defaultValue = [], onChange, titles, filterable = true, height = 240, labels, icons, accessibilityFeatures, className, style, ...rest }, feel] = useFeelProps(kilnProps);
   const l = { ...transferListLabels, ...labels };
   const ic = { ...transferListIcons, ...icons };
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const [chosen, setChosen] = useControllable<string[]>(value, defaultValue, onChange);
   const t: Record<Side, string> = { available: titles?.[0] ?? l.available, chosen: titles?.[1] ?? l.chosen };
 
@@ -155,20 +157,21 @@ export const TransferList = forwardRef<HTMLDivElement, TransferListProps>(functi
 
   return (
     <div
-      ref={ref}
       {...rest}
-      {...rootProps}
+      {...rootProps} ref={joinRefs(rootProps.ref, ref)}
       style={{ ...rootProps.style, ...style }}
-      className={cn("grid w-full items-stretch gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]", className)}
+      className={cn("@container w-full", className)}
     >
+      <div className="grid grid-cols-1 h-full items-stretch gap-3 @xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
       <Panel {...left} accessibilityFeatures={accessibilityFeatures} />
-      <div role="group" className="flex items-center justify-center gap-2 sm:flex-col" aria-label={`${t.available} / ${t.chosen}`}>
-        <IconButton variant="outline" size="sm" icon={<span className="grid max-sm:rotate-90">{ic.moveRight}</span>} aria-label={l.moveSelectedRight} disabled={!picked("available").length} onClick={() => move("available", picked("available"))} />
-        <IconButton variant="outline" size="sm" icon={<span className="grid max-sm:rotate-90">{ic.moveAllRight}</span>} aria-label={l.moveAllRight} disabled={!visible("available").some((i) => !i.disabled)} onClick={() => moveAll("available")} />
-        <IconButton variant="outline" size="sm" icon={<span className="grid max-sm:rotate-90">{ic.moveLeft}</span>} aria-label={l.moveSelectedLeft} disabled={!picked("chosen").length} onClick={() => move("chosen", picked("chosen"))} />
-        <IconButton variant="outline" size="sm" icon={<span className="grid max-sm:rotate-90">{ic.moveAllLeft}</span>} aria-label={l.moveAllLeft} disabled={!visible("chosen").some((i) => !i.disabled)} onClick={() => moveAll("chosen")} />
+      <div role="group" className="flex flex-wrap items-center justify-center gap-2 @xl:flex-col @xl:flex-nowrap" aria-label={`${t.available} / ${t.chosen}`}>
+        <IconButton variant="outline" size="sm" icon={<span className="grid @max-xl:rotate-90">{ic.moveRight}</span>} aria-label={l.moveSelectedRight} disabled={!picked("available").length} onClick={() => move("available", picked("available"))} />
+        <IconButton variant="outline" size="sm" icon={<span className="grid @max-xl:rotate-90">{ic.moveAllRight}</span>} aria-label={l.moveAllRight} disabled={!visible("available").some((i) => !i.disabled)} onClick={() => moveAll("available")} />
+        <IconButton variant="outline" size="sm" icon={<span className="grid @max-xl:rotate-90">{ic.moveLeft}</span>} aria-label={l.moveSelectedLeft} disabled={!picked("chosen").length} onClick={() => move("chosen", picked("chosen"))} />
+        <IconButton variant="outline" size="sm" icon={<span className="grid @max-xl:rotate-90">{ic.moveAllLeft}</span>} aria-label={l.moveAllLeft} disabled={!visible("chosen").some((i) => !i.disabled)} onClick={() => moveAll("chosen")} />
       </div>
       <Panel {...right} accessibilityFeatures={accessibilityFeatures} />
+      </div>
     </div>
   );
 });
@@ -193,7 +196,7 @@ type PanelProps = {
   getAnchor: () => string | null;
   setAnchor: (id: string | null) => void;
   send: (ids: string[]) => void;
-};
+} & FeelProps;
 
 function Panel({ title, rows, total, selected, active, filter, filterable, height, labels: l, icon, domId, setFilter, setSelected, setActive, getAnchor, setAnchor, send, accessibilityFeatures }: PanelProps) {
   const list = useRef<HTMLDivElement>(null);
@@ -287,7 +290,7 @@ function Panel({ title, rows, total, selected, active, filter, filterable, heigh
         onKeyDown={onKey}
         onFocus={() => { if (!current && enabled[0]) setActive(enabled[0].id); }}
         style={{ height }}
-        className={cn("group/list min-h-0 flex-1 overflow-y-auto border-t border-line p-1 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent")}
+        className={cn("group/list min-h-0 flex-1 k-scroll overflow-y-auto border-t border-line p-1 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent")}
       >
         {rows.length === 0 && <p className="grid h-full place-items-center px-4 text-center text-sm text-muted">{filter ? l.noMatch : l.empty}</p>}
         {rows.map((r) => {

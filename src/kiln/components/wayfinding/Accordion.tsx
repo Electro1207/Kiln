@@ -5,6 +5,7 @@ import { cn } from "../../cn";
 import { useControllable } from "../../controllable";
 import { easeOut, springSnappy, springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Icons used by Accordion. Pass a partial via `icons` to swap any of them. */
 export interface AccordionIcons {
@@ -31,11 +32,12 @@ export type AccordionProps = {
   icons?: Partial<AccordionIcons>;
   /** Accessibility features for this accordion only. Under `calm` or `reduceMotion` the panels open and close at once; high contrast, large targets and text size are page-wide. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** Rows that open to show more. Uncontrolled by default; pass `value` and `onChange` to control which are open. */
-export function Accordion({ items, type = "single", defaultOpen = [], value, onChange, variant = "lines", className, icons, accessibilityFeatures }: AccordionProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function Accordion(kilnProps: AccordionProps) {
+  const [{ items, type = "single", defaultOpen = [], value, onChange, variant = "lines", className, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion;
   const id = useId();
   const ic = { ...accordionIcons, ...icons };

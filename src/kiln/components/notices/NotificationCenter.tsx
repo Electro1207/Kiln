@@ -7,6 +7,7 @@ import { easeOut, fade, springFirm, springSoft } from "../../motion";
 import { Avatar } from "../data-display/Avatar";
 import { NotificationBell } from "./NotificationBell";
 import { Popover } from "../overlays/Popover";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type Notice = {
   id: string;
@@ -74,7 +75,7 @@ export const notificationCenterLabels: NotificationCenterLabels = {
 
 export type NotificationCenterProps = {
   items: Notice[];
-  onItemsChange: (items: Notice[]) => void;
+  /** Called with the whole list when something is read or removed. */ onItemsChange: (items: Notice[]) => void;
   /** Called when a notice is opened (it is marked read first). */
   onOpen?: (n: Notice) => void;
   side?: "bottom" | "top";
@@ -85,7 +86,7 @@ export type NotificationCenterProps = {
   icons?: Partial<NotificationCenterIcons>;
   /** Accessibility features to add for this inbox only (`reduceMotion` fades the empty message in place and opens the popover without a pop; unread rows always say Unread in words as well as the dot). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** Icons used by NotificationCenter. Pass a partial via `icons` to swap any of them. */
 export interface NotificationCenterIcons {
@@ -114,7 +115,8 @@ type TabId = "all" | "unread" | "mentions";
  * A bell that opens an inbox: All, Unread and Mentions. Opening a notice marks
  * it read, so its dot and weight fade; under Unread it then folds away.
  */
-export function NotificationCenter({ items, onItemsChange, onOpen, side = "bottom", align = "end", labels, icons, accessibilityFeatures }: NotificationCenterProps) {
+export function NotificationCenter(kilnProps: NotificationCenterProps) {
+  const [{ items, onItemsChange, onOpen, side = "bottom", align = "end", labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
   const a11y = useA11y(accessibilityFeatures);
   const l = { ...notificationCenterLabels, ...labels };
   const ic = useMemo(() => ({ ...notificationCenterIcons, ...icons }), [icons]);
@@ -125,6 +127,7 @@ export function NotificationCenter({ items, onItemsChange, onOpen, side = "botto
       label={l.notifications}
       side={side}
       align={align}
+      {...feel}
       accessibilityFeatures={accessibilityFeatures}
       trigger={<NotificationBell count={unread} icons={{ bell: ic.bell }} labels={{ notifications: l.notifications, unread: l.bellUnread }} />}
     >
@@ -210,7 +213,7 @@ function Inboxes({ items, onItemsChange, onOpen, l, ic, still }: Pick<Notificati
         })}
       </div>
 
-      <div role="tabpanel" aria-label={tabs.find((t) => t.id === tab)?.label} className="h-[min(360px,60vh)] overflow-y-auto overscroll-contain">
+      <div role="tabpanel" aria-label={tabs.find((t) => t.id === tab)?.label} className="h-[min(360px,60vh)] k-scroll overflow-y-auto overscroll-contain">
         <motion.ul key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={fade} className="py-1">
           <AnimatePresence initial={false}>
             {shown.map((n) => (

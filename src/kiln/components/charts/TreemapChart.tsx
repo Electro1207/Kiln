@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { cn } from "../../cn";
 import { springSoft } from "../../motion";
 import { ChartShell, chartA11yLabels, patternStyle, rovingNext, summariseParts, useChartA11y, type ChartA11yLabels, type ChartA11yProps } from "./ChartA11y";
+import { useFeelProps, zoomOf } from "../../feel";
 
 export type TreemapItem = { label: string; value: number };
 type Rect = { x: number; y: number; w: number; h: number };
@@ -51,9 +52,7 @@ const STRENGTH_HC = [1, 0.85, 0.7, 0.55, 0.45, 0.35];
  * The hovered tile comes from the pointer over the whole map, so the 2px gaps
  * between tiles never flip it back and forth.
  */
-export function TreemapChart({
-  items, title, height = 320, format = (v) => v.toLocaleString("en-US"), className, labels, accessibilityFeatures, tableToggle,
-}: {
+export function TreemapChart(kilnProps: {
   items: TreemapItem[];
   title: string;
   height?: number;
@@ -62,8 +61,11 @@ export function TreemapChart({
   /** Override the accessibility text (table button, summary). Merged over `chartA11yLabels`. */
   labels?: Partial<ChartA11yLabels>;
 } & ChartA11yProps) {
+  const [{
+  items, title, height = 320, format = (v: number) => v.toLocaleString("en-US"), className, labels, accessibilityFeatures, tableToggle,
+}, feel] = useFeelProps(kilnProps);
   const l = { ...chartA11yLabels, ...labels };
-  const ca = useChartA11y({ accessibilityFeatures, tableToggle });
+  const ca = useChartA11y({ accessibilityFeatures, tableToggle, ...feel });
   const STRENGTH = ca.a11y.highContrast ? STRENGTH_HC : STRENGTH_BASE;
   const still = ca.a11y.calm || ca.a11y.reduceMotion || ca.a11y.noFlashing;
   const [rove, setRove] = useState(0);
@@ -109,7 +111,8 @@ export function TreemapChart({
         aria-label={`${title}. ${l.keysHint}`}
         onPointerMove={(e) => {
           const r = box.current!.getBoundingClientRect();
-          const x = e.clientX - r.left, y = e.clientY - r.top;
+          const z = zoomOf(box.current!);
+          const x = (e.clientX - r.left) / z, y = (e.clientY - r.top) / z;
           const i = tiles.findIndex((t) => x >= t.x - 1 && x < t.x + t.w + 1 && y >= t.y - 1 && y < t.y + t.h + 1);
           if (i >= 0 && i !== hover) setHover(i);
         }}
@@ -134,7 +137,7 @@ export function TreemapChart({
               }}
               className="absolute p-[1px] outline-offset-[-2px]"
               style={{ left: t.x, top: t.y, width: t.w, height: t.h, originX: 0, originY: 0 }}
-              initial={still ? false : { opacity: 0, scale: 0.96 }}
+              initial={still ? false : { opacity: 0, scale: 0.97 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
               transition={{ ...springSoft, delay: i * 0.03 }}

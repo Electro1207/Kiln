@@ -10,6 +10,7 @@
    kiln.css answers both. Everything here works without a provider (system settings only) and
    renders safely on the server. */
 
+import { useFeelRoot, type FeelFit, type FeelProps, type FeelRootProps } from "./feel";
 import { createContext, useContext, useLayoutEffect, useMemo, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { MotionConfig } from "motion/react";
 import { cn } from "./cn";
@@ -349,15 +350,22 @@ export function useA11y(prop?: AccessibilityFeaturesProp): A11yFeatures {
 }
 
 /** For a component root: features + the attributes to spread for the *local* prop only. */
-export function useA11yProps(prop?: AccessibilityFeaturesProp): { a11y: A11yFeatures; rootProps: A11yAttrs } {
+export function useA11yProps(prop?: AccessibilityFeaturesProp, feel?: FeelProps, fit?: FeelFit): { a11y: A11yFeatures; rootProps: KilnRootProps } {
   const a11y = useA11y(prop);
   const ctx = useContext(A11yContext);
   const scope = useContext(ScopeContext);
   const local = useResolvedProp(prop);
   const inherited = Math.max(ctx?.effective.textScale ?? 1, scope?.textScale ?? 1);
-  const rootProps = useMemo(() => localAttrs(local, inherited), [local, inherited]);
+  const feelRoot = useFeelRoot(feel, fit);
+  const rootProps = useMemo(() => {
+    const attrs = localAttrs(local, inherited);
+    return { ...attrs, ...feelRoot, style: { ...attrs.style, ...feelRoot.style } } as KilnRootProps;
+  }, [local, inherited, feelRoot]);
   return { a11y, rootProps };
 }
+
+/** What `useA11yProps` gives a component's root: accessibility attributes plus the feel props (feel.tsx). */
+export type KilnRootProps = { [k: `data-${string}`]: string | undefined; ref: FeelRootProps["ref"]; style: CSSProperties };
 
 export type AccessibilityScopeProps = {
   /** What to turn on inside: "all", "none", a profile, several profiles, or single features. */

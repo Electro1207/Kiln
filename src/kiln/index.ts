@@ -5,8 +5,10 @@
 export { cn } from "./cn";
 export { springSoft, spring, springFirm, springSnappy, springLand, springBouncy, easeOut, easeInOut, fade, press, popVariants, staggerParent, staggerChild, type MotionTier, deviceMotionTier, MotionTierProvider, useMotionTier } from "./motion";
 export { type Size, useControllable } from "./controllable";
-export { type ThemeMode, type ThemeProviderProps, ThemeProvider, useThemeActions, useTheme } from "./theme";
+export { type ThemeMode, type ThemeTransition, revealTheme, type ThemeProviderProps, ThemeProvider, useThemeActions, useTheme } from "./theme";
 export { type ColorwayMode, type ColorwayColors, type ColorwayTheme, hexToRgb, mix, contrast, completeColors, colorwayTokens, radiusTokens, colorwayColors, colorwayOwnMode, colorwaySwatch, colorwayCss, colorwayTokensFile, kilnColorways } from "./colorway";
+export { type A11yProfile, A11Y_PROFILES, type A11yFeatures, type A11yFeatureKey, A11Y_BOOLEAN_KEYS, type A11yBooleanKey, A11Y_TEXT_SCALES, A11Y_OFF, A11Y_PROFILE_FEATURES, type AccessibilityFeaturesProp, resolveA11y, mergeA11y, type A11yAttrs, a11yAttrs, type A11ySettings, resolveSettings, type AccessibilityProviderProps, AccessibilityProvider, useA11ySettings, useA11y, useA11yProps, type KilnRootProps, type AccessibilityScopeProps, AccessibilityScope } from "./a11y";
+export { type FeelScale, type FeelProps, useFeelProps, feelVars, type FeelFit, CONTROL_FIT, type FeelRootProps, useFeelRoot, joinRefs, Feel, FeelProvider, inheritFeel, movementOff, pulseSuccess, type ActionStatus, useAction, prefetch, clearPrefetched, prefetchProps, rubber, zoomOf, rubberGive } from "./feel";
 
 // accessibility
 export { type AccessibilityMenuLabels, accessibilityMenuLabels, type AccessibilityMenuLabelsInput, type AccessibilityMenuIcons, accessibilityMenuIcons, type AccessibilityMenuProps, AccessibilityMenu } from "./components/accessibility/AccessibilityMenu";
@@ -36,7 +38,7 @@ export { type StackedLink, type StackedLayoutLabels, stackedLayoutLabels, type S
 export { type StackedListIcons, stackedListIcons, type StackedListLabels, stackedListLabels, type StackedRow, StackedList } from "./components/app-shells/StackedList";
 
 // buttons
-export { type ButtonVariant, type ButtonSize, type ButtonShape, type ButtonIcons, buttonIcons, type ButtonProps, type ButtonLinkProps, Button } from "./components/buttons/Button";
+export { type ButtonVariant, type ButtonSize, type ButtonShape, type ButtonIcons, type ButtonLabels, buttonLabels, buttonIcons, type ButtonProps, type ButtonLinkProps, Button } from "./components/buttons/Button";
 export { ButtonGroup } from "./components/buttons/ButtonGroup";
 export { type CopyButtonLabels, copyButtonLabels, type CopyButtonIcons, copyButtonIcons, CopyButton } from "./components/buttons/CopyButton";
 export { type HoldButtonLabels, holdButtonLabels, HoldButton } from "./components/buttons/HoldButton";
@@ -57,7 +59,7 @@ export { type TiltCardProps, TiltCard, TiltLayer } from "./components/cards/Tilt
 // charts
 export { type AreaSeries, type AreaChartProps, AreaChart } from "./components/charts/AreaChart";
 export { type BarDatum, type BarChartProps, BarChart } from "./components/charts/BarChart";
-export { type ChartA11yLabels, chartA11yLabels, type ChartA11yProps, useChartA11y, type ChartA11y, summariseSeries, summariseParts, PATTERN_COUNT, cvd, patternStyle, ChartPatternDefs, patternUrl, type MarkerShape, markerShape, markerClip, MarkerGlyph, MarkerSwatch, type ChartTable, ChartDataTable, ChartShell, rovingNext } from "./components/charts/ChartA11y";
+export { type ChartA11yLabels, chartA11yLabels, type ChartA11yProps, useChartA11y, type ChartA11y, summariseSeries, summariseParts, PATTERN_COUNT, cvd, patternStyle, ChartPatternDefs, patternUrl, type MarkerShape, markerShape, markerClip, MarkerGlyph, MarkerSwatch, type ChartTable, ChartDataTable, ChartShell, rovingNext, PointLabels } from "./components/charts/ChartA11y";
 export { type DonutSegment, type DonutChartLabels, donutChartLabels, type DonutChartProps, DonutChart } from "./components/charts/DonutChart";
 export { type FunnelStage, FunnelChart } from "./components/charts/FunnelChart";
 export { type GaugeChartProps, GaugeChart } from "./components/charts/GaugeChart";
@@ -217,7 +219,7 @@ export { type TypeToConfirmDialogLabels, typeToConfirmDialogLabels, type TypeToC
 // pickers
 export { type Booking, type BookingSlotsLabels, type BookingSlotsIcons, bookingSlotsIcons, bookingSlotsLabels, BookingSlots } from "./components/pickers/BookingSlots";
 export { type CascaderOption, type CascaderLabels, cascaderLabels, type CascaderIcons, cascaderIcons, type CascaderProps, Cascader } from "./components/pickers/Cascader";
-export { type ChipOption, type ChipFilterIcons, chipFilterIcons, type ChipFilterProps, ChipFilter } from "./components/pickers/ChipFilter";
+export { type ChipFilterLabels, chipFilterLabels, type ChipOption, type ChipFilterIcons, chipFilterIcons, type ChipFilterProps, ChipFilter } from "./components/pickers/ChipFilter";
 export { type ComboboxOption, type ComboboxLabels, type ComboboxIcons, comboboxIcons, comboboxLabels, type ComboboxProps, Highlight, Combobox } from "./components/pickers/Combobox";
 export { startOfDay, addDays, addMonths, sameDay, formatDate, type CalendarLabels, calendarLabels, type CalendarIcons, calendarIcons, type DateRange, type CalendarProps, Calendar, type DatePickerLabels, datePickerLabels, type DatePickerIcons, datePickerIcons, type DatePickerProps, DatePicker, type RangePreset, type DateRangePickerLabels, dateRangePickerLabels, type DateRangePickerIcons, dateRangePickerIcons, type DateRangePickerProps, DateRangePicker } from "./components/pickers/DatePicker";
 export { type FileDropzoneIcons, fileDropzoneIcons, type FileDropzoneLabels, fileDropzoneLabels, type UploadFn, type FileDropzoneProps, formatBytes, FileDropzone } from "./components/pickers/FileDropzone";
@@ -239,7 +241,7 @@ export { type ThemeToggleLabels, themeToggleLabels, ThemeToggle, type ThemeSwitc
 export { type Placement as AnchoredPlacement, type AnchoredLayerProps, panelClass, optionClass, AnchoredLayer, RowHighlight, SwapText } from "./components/shared/Anchored";
 export { type FieldLabels, fieldLabels, Field, inputSizes, inputBox } from "./components/shared/Field";
 export { usePrefersReducedMotion, useOnScreen, useLoop } from "./components/shared/useLoop";
-export { Portal, useScrollLock, useModalLayer, useDismiss, useMediaQuery, useIsPhone, type Side, type Align, type Placement as OverlayPlacement, computePlacement, useAnchored, originFor } from "./components/shared/useOverlay";
+export { Portal, useScrollLock, useModalLayer, useDismiss, useMediaQuery, useRoomy, useIsPhone, type Side, type Align, type Placement as OverlayPlacement, computePlacement, useAnchored, originFor } from "./components/shared/useOverlay";
 
 // status
 export { type BadgeTone, type BadgeProps, Badge } from "./components/status/Badge";

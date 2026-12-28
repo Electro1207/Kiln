@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { cn } from "../../cn";
 import { easeInOut } from "../../motion";
 import { ChartPatternDefs, ChartShell, chartA11yLabels, cvd, patternUrl, useChartA11y, type ChartA11yLabels, type ChartA11yProps } from "./ChartA11y";
+import { useFeelProps } from "../../feel";
 
 export type SankeyNode = { id: string; label: string; column: number };
 export type SankeyLink = { from: string; to: string; value: number };
@@ -12,15 +13,16 @@ export type SankeyLink = { from: string; to: string; value: number };
  * that flows. Hover a node or a band and everything not connected to it steps
  * back; the last thing hovered stays lit until the pointer leaves the chart.
  */
-export function SankeyChart({
-  nodes, links, title, height = 320, format = (v) => v.toLocaleString("en-US"), className, labels, accessibilityFeatures, tableToggle,
-}: {
-  nodes: SankeyNode[]; links: SankeyLink[]; title: string; height?: number; format?: (v: number) => string; className?: string;
+export function SankeyChart(kilnProps: {
+  /** The nodes to draw. */ nodes: SankeyNode[]; /** The flows: where from, where to and how much. */ links: SankeyLink[]; title: string; height?: number; format?: (v: number) => string; className?: string;
   /** Override the accessibility text (table button, summary). Merged over `chartA11yLabels`. */
   labels?: Partial<ChartA11yLabels>;
 } & ChartA11yProps) {
+  const [{
+  nodes, links, title, height = 320, format = (v: number) => v.toLocaleString("en-US"), className, labels, accessibilityFeatures, tableToggle,
+}, feel] = useFeelProps(kilnProps);
   const l = { ...chartA11yLabels, ...labels };
-  const ca = useChartA11y({ accessibilityFeatures, tableToggle });
+  const ca = useChartA11y({ accessibilityFeatures, tableToggle, ...feel });
   const pid = `${ca.uid}-p`;
   const hc = ca.a11y.highContrast;
   const still = ca.a11y.calm || ca.a11y.reduceMotion || ca.a11y.noFlashing;

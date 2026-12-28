@@ -5,6 +5,7 @@ import { cn } from "../../cn";
 import { fade, spring, springFirm, springSnappy, springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { announce } from "../accessibility/announce";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Icons used by FileDropzone. Pass a partial via `icons` to replace them. */
 export interface FileDropzoneIcons {
@@ -90,9 +91,9 @@ export type FileDropzoneProps = {
   accept?: string;
   /** Largest file in bytes. */
   maxSize?: number;
-  multiple?: boolean;
+  /** Takes several files at once. */ multiple?: boolean;
   label?: string;
-  onComplete?: (file: File) => void;
+  /** Called with each file once it has uploaded. */ onComplete?: (file: File) => void;
   /** Override any UI text. Merged over `fileDropzoneLabels`. */
   labels?: Partial<FileDropzoneLabels>;
   /** Replace any built-in icon. Merged over `fileDropzoneIcons`. */
@@ -100,7 +101,7 @@ export type FileDropzoneProps = {
   className?: string;
   /** Accessibility features to add for this dropzone only (`calm` and `reduceMotion` stop the cloud lifting and the files sliding in; adds to the person's settings, never removes them). */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 type Item = { id: string; file: File; progress: number; state: "uploading" | "done" | "error"; error?: string };
 
@@ -136,7 +137,8 @@ function matchesAccept(file: File, accept?: string) {
 }
 
 /** A drop area and file picker with type and size checks, and a list of the chosen files. */
-export function FileDropzone({
+export function FileDropzone(kilnProps: FileDropzoneProps) {
+  const [{
   upload = simulated,
   accept,
   maxSize,
@@ -147,8 +149,8 @@ export function FileDropzone({
   icons,
   className,
   accessibilityFeatures,
-}: FileDropzoneProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+}, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion;
   const l = { ...fileDropzoneLabels, ...labels };
   const ic = useMemo(() => ({ ...fileDropzoneIcons, ...icons }), [icons]);
@@ -278,7 +280,7 @@ export function FileDropzone({
                 layout={still ? false : "position"}
                 initial={{ opacity: 0, y: still ? 0 : -8, scale: still ? 1 : 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, scale: still ? 1 : 0.96, transition: { duration: 0.16 } }}
+                exit={{ opacity: 0, scale: still ? 1 : 0.97, transition: { duration: 0.16 } }}
                 transition={spring}
                 className="flex items-center gap-3 rounded-card bg-surface p-3"
               >
@@ -308,7 +310,7 @@ export function FileDropzone({
                 <span className="grid size-7 shrink-0 [&>*]:[grid-area:1/1]">
                 <AnimatePresence initial={false}>
                   {it.state === "done" ? (
-                    <motion.span key="ok" initial={{ opacity: 0, scale: still ? 1 : 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ opacity: fade, scale: springSnappy }} className="grid size-7 place-items-center rounded-full bg-positive-soft text-positive [&>svg]:size-3.5 [&>svg]:[stroke-width:3]" aria-label={l.uploaded}>
+                    <motion.span key="ok" initial={{ opacity: 0, scale: still ? 1 : 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ opacity: fade, scale: springSnappy }} className="grid size-7 place-items-center rounded-full bg-positive-soft text-positive [&>svg]:size-3.5 [&>svg]:[stroke-width:3]" aria-label={l.uploaded}>
                       {ic.done}
                     </motion.span>
                   ) : it.state === "error" && matchesAccept(it.file, accept) && !(maxSize && it.file.size > maxSize) ? (

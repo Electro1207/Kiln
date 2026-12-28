@@ -4,6 +4,7 @@ import { Menu, X } from "lucide-react";
 import { cn } from "../../cn";
 import { easeOut, fade, springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type StackedLink = { id: string; label: string };
 
@@ -28,10 +29,10 @@ export interface StackedLayoutIcons {
 export const stackedLayoutIcons: StackedLayoutIcons = { menu: <Menu />, close: <X /> };
 
 export type StackedLayoutProps = {
-  brand: ReactNode;
-  links: StackedLink[];
+  /** Your logo or name, at the start of the bar. */ brand: ReactNode;
+  /** The links in the top bar. */ links: StackedLink[];
   value: string;
-  onNavigate: (id: string) => void;
+  /** Called with the link that was pressed, for a client-side router. */ onNavigate: (id: string) => void;
   /** Right side of the bar: notifications, account. */
   actions?: ReactNode;
   /** Sits under the bar on the ground colour: usually a PageHeading. */
@@ -45,15 +46,16 @@ export type StackedLayoutProps = {
   icons?: Partial<StackedLayoutIcons>;
   /** Accessibility features to add for this layout only (`reduceMotion` and `calm` stop the menu panel sliding; `largeTargets` and `strongFocus` apply to its links). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * Stacked application layout: one top bar, the page heading on the ground, then
  * the content on a sheet. Below 768px of its own width the links fold into a
  * panel under the bar.
  */
-export function StackedLayout({ brand, links, value, onNavigate, actions, header, children, height = 640, className, labels, icons, accessibilityFeatures }: StackedLayoutProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function StackedLayout(kilnProps: StackedLayoutProps) {
+  const [{ brand, links, value, onNavigate, actions, header, children, height = 640, className, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...stackedLayoutLabels, ...labels };
   const ic = useMemo(() => ({ ...stackedLayoutIcons, ...icons }), [icons]);
   const [open, setOpen] = useState(false);
@@ -146,7 +148,7 @@ export function StackedLayout({ brand, links, value, onNavigate, actions, header
           )}
         </AnimatePresence>
       </header>
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 k-scroll overflow-y-auto">
         {header && <div className="px-4 pb-5 pt-4 @3xl:px-6 @3xl:pt-6">{header}</div>}
         <div className="min-h-full rounded-t-sheet border border-b-0 border-line bg-surface @3xl:mx-2">{children}</div>
       </div>

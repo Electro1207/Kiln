@@ -3,19 +3,20 @@ import { animate, useInView, useReducedMotion } from "motion/react";
 import { cn } from "../../cn";
 import { SectionHeading } from "../app-shells/PageHeading";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type StatItem = { label: string; value: number; format?: Intl.NumberFormatOptions; prefix?: string; suffix?: string; note?: string };
 
 export type StatsSectionProps = {
   title: ReactNode;
   description?: ReactNode;
-  stats: StatItem[];
+  /** The figures, each with a label. */ stats: StatItem[];
   /** BCP 47 locale for number formatting. Default "en-GB". */
   locale?: string;
   className?: string;
   /** Accessibility features to add for this section only. Calm, reduced motion and no flashing show each final figure at once instead of counting up. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** Counts up once when it first comes into view. Writes text directly, so React doesn't re-render per frame. */
 function CountUp({ item, locale, still }: { item: StatItem; locale?: string; still: boolean }) {
@@ -54,8 +55,9 @@ function CountUp({ item, locale, still }: { item: StatItem; locale?: string; sti
 }
 
 /** A heading and a row of large figures. */
-export function StatsSection({ title, description, stats, locale, className, accessibilityFeatures }: StatsSectionProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function StatsSection(kilnProps: StatsSectionProps) {
+  const [{ title, description, stats, locale, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion || a11y.noFlashing;
   return (
     <section {...rootProps} className={cn("@container w-full", className)}>

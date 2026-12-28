@@ -5,6 +5,7 @@ import { cn } from "../../cn";
 import { useControllable } from "../../controllable";
 import { fade, springSnappy, springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type TreeNode = { id: string; name: string; icon?: ReactNode; children?: TreeNode[]; meta?: string };
 
@@ -36,7 +37,7 @@ export const treeViewIcons: TreeViewIcons = {
 };
 
 export type TreeViewProps = {
-  nodes: TreeNode[];
+  /** The nodes to draw. */ nodes: TreeNode[];
   /** Controlled selected node id, or `null` for none. Leave out to let the tree keep its own. */
   selected?: string | null;
   /** Where the uncontrolled selection starts. Default none. */
@@ -55,7 +56,7 @@ export type TreeViewProps = {
   className?: string;
   /** Accessibility features to add for this tree only (`reduceMotion` and `calm` open and close folders at once). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 type Flat = { node: TreeNode; level: number; parent: string | null; setSize: number; pos: number };
 
@@ -71,10 +72,11 @@ function fileIcon(name: string): "fileImage" | "fileCode" | "fileText" | "file" 
  * steps in, Left closes or steps out, Home/End jump, * opens siblings,
  * Enter/Space selects, and typing jumps to a name.
  */
-export function TreeView({
+export function TreeView(kilnProps: TreeViewProps) {
+  const [{
   nodes, selected: selectedProp, defaultSelected = null, onSelect, expanded: expandedProp, defaultExpanded = [], onExpandedChange, label, icons, className, accessibilityFeatures,
-}: TreeViewProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+}, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion;
   const ic = useMemo(() => ({ ...treeViewIcons, ...icons }), [icons]);
   const id = useId();
@@ -201,8 +203,8 @@ export function TreeView({
             <span className="grid size-4 shrink-0 place-items-center text-muted [&>*]:[grid-area:1/1]">
               {isFolder ? (
                 <>
-                  <motion.span initial={false} animate={{ opacity: open ? 0 : 1 }} transition={fade} className="grid [&>svg]:size-4">{ic.folder}</motion.span>
-                  <motion.span initial={false} animate={{ opacity: open ? 1 : 0 }} transition={fade} className="grid [&>svg]:size-4">{ic.folderOpen}</motion.span>
+                  <span data-on={!open || undefined} className="k-swap grid [&>svg]:size-4">{ic.folder}</span>
+                  <span data-on={open || undefined} className="k-swap grid [&>svg]:size-4">{ic.folderOpen}</span>
                 </>
               ) : node.icon ? (
                 <span className="grid [&>svg]:size-4">{node.icon}</span>
@@ -236,7 +238,7 @@ export function TreeView({
     });
 
   return (
-    <ul {...rootProps} ref={rootRef} id={id} role="tree" aria-label={label} onKeyDown={onKey} className={cn("flex flex-col text-ink", className)}>
+    <ul {...rootProps} ref={joinRefs(rootProps.ref, rootRef)}  id={id} role="tree" aria-label={label} onKeyDown={onKey} className={cn("flex flex-col text-ink", className)}>
       {renderLevel(nodes, 1)}
     </ul>
   );

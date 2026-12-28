@@ -3,6 +3,7 @@ import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { cn } from "../../cn";
 import { springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type MagneticProps = {
   children: ReactNode;
@@ -18,14 +19,15 @@ export type MagneticProps = {
    * AccessibilityScope: "all", "none", a profile name, a list of profiles, or single features. Reduced motion keeps the button still.
    */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * Wrap a button and it leans gently towards the pointer, then settles back.
  * The pull starts in a margin around it, so it reacts before you arrive.
  */
-export function Magnetic({ children, strength = 0.3, max = 10, zone = 28, className, accessibilityFeatures }: MagneticProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function Magnetic(kilnProps: MagneticProps) {
+  const [{ children, strength = 0.3, max = 10, zone = 28, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.reduceMotion;
   const inner = useRef<HTMLDivElement>(null);
   const dx = useMotionValue(0);

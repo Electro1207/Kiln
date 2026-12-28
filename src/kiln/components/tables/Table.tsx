@@ -5,6 +5,7 @@ import { cn } from "../../cn";
 import { useControllable } from "../../controllable";
 import { easeOut, springSnappy } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by Table. Pass a partial via `labels` to translate or reword. */
 export interface TableLabels {
@@ -40,10 +41,10 @@ export type Column<T> = {
 };
 
 export type TableProps<T> = {
-  rows: T[];
-  columns: Column<T>[];
-  rowKey: (row: T) => string;
-  selectable?: boolean;
+  /** The rows, in the order to show them. */ rows: T[];
+  /** The columns: heading, how to draw a cell, and whether it sorts. */ columns: Column<T>[];
+  /** A stable, unique key for a row. */ rowKey: (row: T) => string;
+  /** Adds a tick box to each row. */ selectable?: boolean;
   /** Controlled selected row ids. Leave out to let the table keep its own. */
   selected?: Set<string>;
   /** Where uncontrolled selection starts. Default none. */
@@ -56,7 +57,7 @@ export type TableProps<T> = {
   defaultSort?: TableSort;
   /** Called with the new sort, controlled or not. */
   onSortChange?: (next: TableSort) => void;
-  caption?: string;
+  /** Name of the table for screen readers. */ caption?: string;
   /** Max height before the body scrolls under a sticky header. */
   maxHeight?: number;
   className?: string;
@@ -66,7 +67,7 @@ export type TableProps<T> = {
   icons?: Partial<TableIcons>;
   /** Accessibility features to add for this one only (`calm` and `reduceMotion` re-sort without the gliding rows; the sorted column is also marked with an arrow and `aria-sort`, and a selected row with a tick). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** The column being sorted and its direction, or `null` for the original order. */
 export type TableSort = { key: string; dir: "asc" | "desc" } | null;
@@ -107,7 +108,8 @@ export function useRowFlip(body: RefObject<HTMLElement | null>, order: string, s
 }
 
 /** A data table with sortable columns, optional row selection and a sticky header. */
-export function Table<T>({
+export function Table<T>(kilnProps: TableProps<T>) {
+  const [{
   rows,
   columns,
   rowKey,
@@ -124,8 +126,8 @@ export function Table<T>({
   labels,
   icons,
   accessibilityFeatures,
-}: TableProps<T>) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+}, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion;
   const l = { ...tableLabels, ...labels };
   const ic = useMemo(() => ({ ...tableIcons, ...icons }), [icons]);
@@ -165,7 +167,7 @@ export function Table<T>({
   return (
     <div
       {...rootProps}
-      className={cn("relative w-full overflow-auto rounded-card border border-line bg-surface", className)}
+      className={cn("relative w-full k-scroll overflow-auto rounded-card border border-line bg-surface", className)}
       style={{ ...rootProps.style, maxHeight }}
       tabIndex={0}
       role="region"
@@ -258,7 +260,7 @@ export function Table<T>({
 }
 
 /** Fill changes colour; the tick and the dash share one cell and cross-fade. */
-export function TickBox({ checked, mixed, onChange, label, icons }: { checked: boolean; mixed?: boolean; onChange: () => void; label: string; icons?: Pick<TableIcons, "check" | "indeterminate"> }) {
+export function TickBox({ checked, mixed, onChange, label, icons }: { checked: boolean; /** Shows a dash: some are on, not all. */ mixed?: boolean; onChange: () => void; label: string; icons?: Pick<TableIcons, "check" | "indeterminate"> }) {
   const ic = icons ?? tableIcons;
   const on = checked || mixed;
   return (
@@ -268,19 +270,18 @@ export function TickBox({ checked, mixed, onChange, label, icons }: { checked: b
       aria-checked={mixed ? "mixed" : checked}
       aria-label={label}
       onClick={onChange}
-      whileTap={{ scale: 0.88 }}
       transition={springSnappy}
       className={cn(
         "grid size-[18px] place-items-center rounded-[5px] border align-middle transition-[background-color,border-color] duration-200 ease-out-soft [&>*]:[grid-area:1/1]",
         on ? "border-btn-primary bg-btn-primary text-btn-primary-ink" : "border-line-strong bg-surface hover:border-faint",
       )}
     >
-      <motion.span className="inline-flex [&>svg]:size-3 [&>svg]:[stroke-width:3]" initial={false} animate={{ opacity: checked && !mixed ? 1 : 0, scale: checked && !mixed ? 1 : 0.8 }} transition={springSnappy}>
+      <span className="k-swap inline-flex [&>svg]:size-3 [&>svg]:[stroke-width:3]" data-on={(checked && !mixed) || undefined}>
         {ic.check}
-      </motion.span>
-      <motion.span className="inline-flex [&>svg]:size-3 [&>svg]:[stroke-width:3]" initial={false} animate={{ opacity: mixed ? 1 : 0, scale: mixed ? 1 : 0.8 }} transition={springSnappy}>
+      </span>
+      <span className="k-swap inline-flex [&>svg]:size-3 [&>svg]:[stroke-width:3]" data-on={mixed || undefined}>
         {ic.indeterminate}
-      </motion.span>
+      </span>
     </motion.button>
   );
 }

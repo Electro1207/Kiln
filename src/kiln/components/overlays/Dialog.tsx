@@ -5,6 +5,7 @@ import { cn } from "../../cn";
 import { easeOut, fade, springFirm, springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { Portal, useIsPhone, useModalLayer } from "../shared/useOverlay";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 /** Text used by Dialog. Pass a partial via `labels` to translate or reword. */
 export interface DialogLabels {
@@ -42,7 +43,7 @@ export type DialogProps = {
   className?: string;
   /** Accessibility features to add for this dialog only (`reduceMotion` swaps the slide or scale for a fade; `highContrast` and `strongFocus` come from the page-wide styles). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const widths = { sm: "sm:max-w-sm", md: "sm:max-w-md", lg: "sm:max-w-2xl" };
 
@@ -58,7 +59,8 @@ export function Dialog(props: DialogProps) {
   );
 }
 
-function DialogLayer({
+function DialogLayer(kilnProps: DialogProps) {
+  const [{
   onOpenChange,
   title,
   description,
@@ -72,8 +74,8 @@ function DialogLayer({
   icons,
   className,
   accessibilityFeatures,
-}: DialogProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+}, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.reduceMotion;
   const l = { ...dialogLabels, ...labels };
   const ic = useMemo(() => ({ ...dialogIcons, ...icons }), [icons]);
@@ -101,14 +103,13 @@ function DialogLayer({
         onClick={close}
       />
       <motion.div
-        ref={ref}
         role={role}
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
         tabIndex={-1}
-        {...rootProps}
-        initial={still ? { opacity: 0 } : phone ? { y: "100%" } : { opacity: 0, scale: 0.96, y: 8 }}
+        {...rootProps} ref={joinRefs(rootProps.ref, ref)}
+        initial={still ? { opacity: 0 } : phone ? { y: "100%" } : { opacity: 0, scale: 0.97, y: 8 }}
         animate={still ? { opacity: 1 } : phone ? { y: 0 } : { opacity: 1, scale: 1, y: 0 }}
         exit={
           still
@@ -157,14 +158,13 @@ function DialogLayer({
               type="button"
               aria-label={l.close}
               onClick={() => onOpenChange(false)}
-              whileTap={{ scale: 0.9 }}
               className="-mr-2 -mt-1 grid size-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-raised hover:text-ink [&>svg]:size-4"
             >
               {ic.close}
             </motion.button>
           )}
         </div>
-        {children != null && <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-4 sm:px-6">{children}</div>}
+        {children != null && <div className="min-h-0 flex-1 k-scroll overflow-y-auto px-5 pt-4 sm:px-6">{children}</div>}
         {footer && (
           <div className="flex flex-col-reverse gap-2 px-5 pb-5 pt-5 sm:flex-row sm:justify-end sm:px-6 sm:pb-6 [&>*]:w-full sm:[&>*]:w-auto">
             {footer}

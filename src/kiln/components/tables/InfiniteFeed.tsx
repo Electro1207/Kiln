@@ -4,6 +4,7 @@ import { cn } from "../../cn";
 import { fade } from "../../motion";
 import { Skeleton } from "../status/Skeleton";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 /** Text used by InfiniteFeed. Pass a partial via `labels` to translate or reword. */
 export interface InfiniteFeedLabels {
@@ -19,20 +20,20 @@ export const infiniteFeedLabels: InfiniteFeedLabels = { error: "Couldn’t load 
 export type InfiniteFeedProps<T> = {
   /** Return the next page after `cursor` (null for the first). Return `next: null` at the end. */
   load: (cursor: string | null) => Promise<{ items: T[]; next: string | null }>;
-  getKey: (item: T) => string;
-  renderItem: (item: T) => ReactNode;
+  /** A stable, unique key for an item. */ getKey: (item: T) => string;
+  /** Draws one item. */ renderItem: (item: T) => ReactNode;
   /** Skeleton rows shown while a page loads. */
   skeleton?: ReactNode;
   /** Visible height of the scrolling box in px. */
   height: number;
   label: string;
-  endText?: ReactNode;
+  /** Shown when there is nothing more to load. */ endText?: ReactNode;
   className?: string;
   /** Override any UI text. Merged over `infiniteFeedLabels`. */
   labels?: Partial<InfiniteFeedLabels>;
   /** Accessibility features to add for this feed only (adds to the person's settings). */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 function DefaultSkeleton() {
   return (
@@ -52,8 +53,9 @@ function DefaultSkeleton() {
  * below what you are reading, skeleton rows hold their place while they load,
  * and each new page fades in, so the scroll position never jumps.
  */
-export function InfiniteFeed<T>({ load, getKey, renderItem, skeleton, height, label, endText = "That’s everything.", className, labels, accessibilityFeatures }: InfiniteFeedProps<T>) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function InfiniteFeed<T>(kilnProps: InfiniteFeedProps<T>) {
+  const [{ load, getKey, renderItem, skeleton, height, label, endText = "That’s everything.", className, labels, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...infiniteFeedLabels, ...labels };
   const [pages, setPages] = useState<T[][]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -94,12 +96,11 @@ export function InfiniteFeed<T>({ load, getKey, renderItem, skeleton, height, la
 
   return (
     <div
-      {...rootProps}
-      ref={boxRef}
+      {...rootProps} ref={joinRefs(rootProps.ref, boxRef)}
       role="feed"
       aria-label={label}
       aria-busy={loading}
-      className={cn("overflow-y-auto overscroll-contain rounded-card", className)}
+      className={cn("k-scroll overflow-y-auto overscroll-contain rounded-card", className)}
       style={{ ...rootProps.style, height, overflowAnchor: "none" }}
     >
       <div className="flex flex-col gap-2 p-2">

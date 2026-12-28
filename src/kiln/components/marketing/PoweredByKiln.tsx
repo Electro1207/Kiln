@@ -1,6 +1,7 @@
 import { type ReactNode } from "react";
 import { cn } from "../../cn";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by PoweredByKiln. Pass a partial via `labels` to translate or reword. */
 export interface PoweredByKilnLabels {
@@ -25,7 +26,7 @@ export type PoweredByKilnProps = {
   labels?: Partial<PoweredByKilnLabels>;
   /** Accessibility features to add for this credit only. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** The Kiln mark: a rounded K on the accent, the same as the site's favicon. */
 export function KilnMark({ className }: { className?: string }) {
@@ -41,8 +42,9 @@ export function KilnMark({ className }: { className?: string }) {
  * A small credit that says a site was built with Kiln, for a footer or an about page. It takes the
  * colour of the text around it, so it sits on any background; the mark tips up on hover.
  */
-export function PoweredByKiln({ href = "https://usekiln.pages.dev", version, size = "sm", mark, className, labels, accessibilityFeatures }: PoweredByKilnProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function PoweredByKiln(kilnProps: PoweredByKilnProps) {
+  const [{ href = "https://usekiln.pages.dev", version, size = "sm", mark, className, labels, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...poweredByKilnLabels, ...labels };
   return (
     <a

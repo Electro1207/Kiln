@@ -4,6 +4,7 @@ import { cn } from "../../cn";
 import { fade } from "../../motion";
 import { useControllable, type Size } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type RadioOption<T extends string> = { value: T; label: ReactNode; description?: ReactNode; aside?: ReactNode; disabled?: boolean };
 
@@ -26,20 +27,21 @@ export type RadioGroupProps<T extends string> = {
   defaultValue?: T;
   onChange?: (v: T) => void;
   variant?: "list" | "card";
-  columns?: 1 | 2 | 3;
+  /** How many columns there are when there is room. */ columns?: 1 | 2 | 3;
   size?: Size;
   /** Hide the visible label but keep it as the accessible name. */
   hideLabel?: boolean;
   className?: string;
   /** Accessibility features to add for this group only. The choice is a filled dot (and a border on card tiles), never colour alone; `highContrast`, `largeTargets` and `strongFocus` are answered by the page CSS. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** A group of radio options with arrow-key navigation. Controlled with `value` + `onChange`, or uncontrolled with `defaultValue`. */
-export function RadioGroup<T extends string>({
+export function RadioGroup<T extends string>(kilnProps: RadioGroupProps<T>) {
+  const [{
   label, options, value: valueProp, defaultValue, onChange: onChangeProp, variant = "list", columns = 1, size = "md", hideLabel, className, accessibilityFeatures,
-}: RadioGroupProps<T>) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+}, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const [value, onChange] = useControllable<T>(valueProp, (defaultValue ?? options.find((o) => !o.disabled)?.value) as T, onChangeProp);
   const sz = radioSizes[size];
   const id = useId();
@@ -56,10 +58,10 @@ export function RadioGroup<T extends string>({
     refs.current[n]?.focus();
   };
 
-  const cols = columns === 3 ? "sm:grid-cols-3" : columns === 2 ? "sm:grid-cols-2" : "";
+  const cols = columns === 3 ? "@xl:grid-cols-3" : columns === 2 ? "@xl:grid-cols-2" : "";
 
   return (
-    <div {...rootProps} role="radiogroup" aria-labelledby={`${id}-l`} className={cn("flex flex-col gap-3", className)}>
+    <div {...rootProps} role="radiogroup" aria-labelledby={`${id}-l`} className={cn("flex flex-col gap-3", cols && "@container w-full", className)}>
       <span id={`${id}-l`} className={cn("font-medium text-ink", sz.text, hideLabel && "sr-only")}>{label}</span>
       <div className={cn("grid gap-3", variant === "card" && "isolate", cols)}>
         {options.map((o, i) => {

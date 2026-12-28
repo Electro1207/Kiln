@@ -7,6 +7,7 @@ import { easeOut, fade, springSoft } from "../../motion";
 import { Avatar } from "../data-display/Avatar";
 import { useLoop } from "../shared/useLoop";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type ChatMessage = {
   id: string;
@@ -46,7 +47,7 @@ export interface ChatThreadIcons {
 export const chatThreadIcons: ChatThreadIcons = { latest: <ArrowDown />, send: <ArrowUp /> };
 
 export type ChatThreadProps = {
-  messages: ChatMessage[];
+  /** The messages, oldest first. */ messages: ChatMessage[];
   /** The author name that is "me": right-aligned, filled bubbles. */
   me: string;
   /** Name of whoever is typing right now, or null. */
@@ -57,7 +58,7 @@ export type ChatThreadProps = {
   defaultValue?: string;
   /** Called with the new draft text, controlled or not. */
   onChange?: (text: string) => void;
-  onSend?: (text: string) => void;
+  /** Called with the message when it is sent. */ onSend?: (text: string) => void;
   /** Height of the scrolling area. Default 420px. */
   height?: number;
   placeholder?: string;
@@ -68,7 +69,7 @@ export type ChatThreadProps = {
   icons?: Partial<ChatThreadIcons>;
   /** Accessibility features to add for this component only (`calm`, `reduceMotion` and `noFlashing` hold the typing dots still and make scrolling jump instead of glide). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** Messages from one author closer together than this share one group. */
 const GROUP_MINUTES = 5;
@@ -119,8 +120,9 @@ function groupMessages(messages: ChatMessage[]): Group[] {
  * rise in from the composer. If you have scrolled up when something arrives,
  * a pill offers to take you down to it instead of yanking the view.
  */
-export function ChatThread({ messages, me, typing, value, defaultValue = "", onChange, onSend, height = 420, placeholder = "Message", className, labels, icons, accessibilityFeatures }: ChatThreadProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function ChatThread(kilnProps: ChatThreadProps) {
+  const [{ messages, me, typing, value, defaultValue = "", onChange, onSend, height = 420, placeholder = "Message", className, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion || a11y.noFlashing;
   const l = { ...chatThreadLabels, ...labels };
   const ic = useMemo(() => ({ ...chatThreadIcons, ...icons }), [icons]);
@@ -181,7 +183,7 @@ export function ChatThread({ messages, me, typing, value, defaultValue = "", onC
         role="log"
         aria-live="polite"
         aria-label={l.messages}
-        className="overflow-y-auto overscroll-contain px-4 pb-3 pt-4"
+        className="k-scroll overflow-y-auto overscroll-contain px-4 pb-3 pt-4"
         style={{ height }}
       >
         {groups.map((g) => {
@@ -284,7 +286,6 @@ export function ChatThread({ messages, me, typing, value, defaultValue = "", onC
           type="submit"
           aria-label={l.send}
           disabled={!draft.trim()}
-          whileTap={{ scale: 0.9 }}
           transition={springSoft}
           className="grid size-10 shrink-0 place-items-center rounded-full bg-btn-primary text-btn-primary-ink transition-[background-color,opacity] hover:bg-btn-primary-hover disabled:opacity-40 [&>svg]:size-[18px] [&>svg]:stroke-[2.25]"
         >

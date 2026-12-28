@@ -29,12 +29,12 @@ export const easeOut = [0.22, 1, 0.36, 1] as const;
 export const easeInOut = [0.65, 0, 0.35, 1] as const;
 export const fade: Transition = { duration: 0.2, ease: easeOut };
 
-/** Press feedback for anything clickable. */
+/** Press feedback for your own Motion elements. Buttons inside Kiln components get it from feel.tsx already. */
 export const press = { scale: 0.97 };
 
 /** Popover / menu entrance: grows from its anchor. */
 export const popVariants: Variants = {
-  hidden: { opacity: 0, scale: 0.96, y: -4 },
+  hidden: { opacity: 0, scale: 0.97, y: -4 },
   visible: { opacity: 1, scale: 1, y: 0, transition: springSnappy },
   exit: { opacity: 0, scale: 0.98, y: -2, transition: { duration: 0.14, ease: easeOut } },
 };
@@ -116,7 +116,7 @@ const serverTier = (): MotionTier => "full";
 const MotionTierContext = createContext<MotionTier | "auto">("auto");
 
 /** Forces the tier for everything inside ("auto", the default, detects it). */
-export function MotionTierProvider({ tier: forced = "auto", children }: { tier?: MotionTier | "auto"; children?: ReactNode }) {
+export function MotionTierProvider({ tier: forced = "auto", children }: { /** Forces full or lighter motion; `auto` decides by the device. */ tier?: MotionTier | "auto"; children?: ReactNode }) {
   return createElement(MotionTierContext.Provider, { value: forced }, children);
 }
 

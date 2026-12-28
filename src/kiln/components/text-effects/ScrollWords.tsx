@@ -2,9 +2,10 @@ import { useMemo, useRef, type ElementType, type RefObject } from "react";
 import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { cn } from "../../cn";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type ScrollWordsProps = {
-  text: string;
+  /** The text to show. */ text: string;
   /** Element to render. Default `p`. */
   as?: ElementType;
   /** Opacity of a word not yet reached, 0 to 1. Default 0.2. */
@@ -23,7 +24,7 @@ export type ScrollWordsProps = {
    * Reduced motion shows the whole paragraph fully lit.
    */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * A paragraph that lights up word by word as it is scrolled, as if someone were
@@ -31,15 +32,16 @@ export type ScrollWordsProps = {
  * costs no React renders, and the words never move, so nothing reflows. Screen
  * readers get the plain sentence; with reduced motion it is fully lit.
  */
-export function ScrollWords({ text, as: Tag = "p", dim = 0.2, line = 0.55, container, className, accessibilityFeatures }: ScrollWordsProps) {
+export function ScrollWords(kilnProps: ScrollWordsProps) {
+  const [{ text, as: Tag = "p", dim = 0.2, line = 0.55, container, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
   const ref = useRef<HTMLElement>(null);
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const reduce = a11y.reduceMotion;
   const words = useMemo(() => text.split(/\s+/).filter(Boolean), [text]);
   const { scrollYProgress } = useScroll({ target: ref, container, offset: ["start 0.9", `end ${line}`] });
   const n = words.length;
   return (
-    <Tag ref={ref} className={cn(className)} {...rootProps}>
+    <Tag className={cn(className)} {...rootProps} ref={joinRefs(rootProps.ref, ref)}>
       {words.map((w, i) => (
         <Word key={i} p={scrollYProgress} from={i / n} to={(i + 1) / n} dim={reduce ? 1 : dim}>
           {w}

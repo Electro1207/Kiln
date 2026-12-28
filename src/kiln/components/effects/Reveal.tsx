@@ -3,6 +3,7 @@ import { useInView } from "motion/react";
 import { cn } from "../../cn";
 import { easeOut } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type RevealProps = {
   children: ReactNode;
@@ -22,7 +23,7 @@ export type RevealProps = {
    * AccessibilityScope: "all", "none", a profile name, a list of profiles, or single features. Reduced motion shows the content in place, with no rise or fade.
    */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const DURATION = 720;
 
@@ -32,10 +33,11 @@ const DURATION = 720;
  * it stays on the compositor however many are on the page. With reduced
  * motion the content is simply there.
  */
-export function Reveal({ children, as: Tag = "div", from = "bottom", distance = 24, delay = 0, repeat, className, accessibilityFeatures }: RevealProps) {
+export function Reveal(kilnProps: RevealProps) {
+  const [{ children, as: Tag = "div", from = "bottom", distance = 24, delay = 0, repeat, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: !repeat, amount: 0.2, margin: "0px 0px -8% 0px" });
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const reduce = a11y.reduceMotion;
   const dx = from === "left" ? -distance : from === "right" ? distance : 0;
   const dy = from === "bottom" ? distance : from === "top" ? -distance : 0;
@@ -63,7 +65,7 @@ export function Reveal({ children, as: Tag = "div", from = "bottom", distance = 
   }, [inView, reduce, hidden, delay]);
 
   return (
-    <Tag ref={ref} className={cn(className)} {...rootProps}>
+    <Tag className={cn(className)} {...rootProps} ref={joinRefs(rootProps.ref, ref)}>
       {children}
     </Tag>
   );

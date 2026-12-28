@@ -5,6 +5,7 @@ import { cn } from "../../cn";
 import { easeOut, fade, springFirm } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { announce } from "../accessibility/announce";
+import { CONTROL_FIT, useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type ConnectionState = "online" | "offline";
 
@@ -41,7 +42,7 @@ export type ConnectionStatusProps = Omit<HTMLAttributes<HTMLDivElement>, "childr
   icons?: Partial<ConnectionStatusIcons>;
   /** Accessibility features to add for this pill only. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 function useBrowserOnline(enabled: boolean): ConnectionState {
   const [on, setOn] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
@@ -64,12 +65,13 @@ function useBrowserOnline(enabled: boolean): ConnectionState {
  * "Back online" for a moment before it fades away. Screen readers get a polite announcement.
  */
 export const ConnectionStatus = forwardRef<HTMLDivElement, ConnectionStatusProps>(function ConnectionStatus(
-  { status: statusProp, onStatusChange, recoveredFor = 2400, position = "fixed", labels, icons, accessibilityFeatures, className, style, ...rest },
+  kilnProps,
   ref,
 ) {
+  const [{ status: statusProp, onStatusChange, recoveredFor = 2400, position = "fixed", labels, icons, accessibilityFeatures, className, style, ...rest }, feel] = useFeelProps(kilnProps);
   const l = { ...connectionStatusLabels, ...labels };
   const ic = useMemo(() => ({ ...connectionStatusIcons, ...icons }), [icons]);
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel, CONTROL_FIT);
   const browser = useBrowserOnline(statusProp === undefined);
   const status = statusProp ?? browser;
   // "Back online" shows only on the way back from offline; derived while rendering, not in an effect.
@@ -106,9 +108,8 @@ export const ConnectionStatus = forwardRef<HTMLDivElement, ConnectionStatusProps
 
   return (
     <div
-      ref={ref}
       {...rest}
-      {...rootProps}
+      {...rootProps} ref={joinRefs(rootProps.ref, ref)}
       className={cn("pointer-events-none inset-x-0 top-3 z-[60] flex justify-center px-4", position === "fixed" ? "fixed" : "absolute", className)}
       style={{ ...rootProps.style, ...style }}
     >

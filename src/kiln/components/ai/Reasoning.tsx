@@ -6,6 +6,7 @@ import { useControllable } from "../../controllable";
 import { fade, springFirm } from "../../motion";
 import { useLoop } from "../shared/useLoop";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by Reasoning. Pass a partial via `labels` to translate or reword. */
 export interface ReasoningLabels {
@@ -49,15 +50,16 @@ export type ReasoningProps = {
   icons?: Partial<ReasoningIcons>;
   /** Accessibility features to add here. `calm` and `reduceMotion` stop the breathing label and fold the panel without animating. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * The model's working, folded behind one line. While it thinks the line
  * breathes and the panel is open; when it is done it reads "Thought for 6
  * seconds" and folds shut, one click from reopening.
  */
-export function Reasoning({ thinking, seconds, children, autoCollapse = true, open: openProp, defaultOpen, onOpenChange, className, labels, icons, accessibilityFeatures }: ReasoningProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function Reasoning(kilnProps: ReasoningProps) {
+  const [{ thinking, seconds, children, autoCollapse = true, open: openProp, defaultOpen, onOpenChange, className, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion;
   const l = { ...reasoningLabels, ...labels };
   const ic = useMemo(() => ({ ...reasoningIcons, ...icons }), [icons]);

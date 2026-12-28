@@ -11,6 +11,7 @@ import { Button } from "../buttons/Button";
 import { Avatar } from "../data-display/Avatar";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { announce } from "../accessibility/announce";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type Booking = { start: Date; minutes: number; name: string; email: string; notes: string; timeZone: string };
 
@@ -121,11 +122,9 @@ const stepFor = (still: boolean) => ({
  * A scheduler: pick a length, a day and a time (shown in the visitor's own
  * time zone), then confirm with a name and email.
  */
-export function BookingSlots({
-  title, host, description, durations = [15, 30, 60], getSlots, min, max, onBook, locale, labels, icons, className, accessibilityFeatures,
-}: {
+export function BookingSlots(kilnProps: {
   title: string;
-  host: { name: string; avatar?: string; role?: string };
+  /** Who the meeting is with. */ host: { name: string; avatar?: string; role?: string };
   description?: ReactNode;
   /** Meeting lengths in minutes. */
   durations?: number[];
@@ -133,7 +132,7 @@ export function BookingSlots({
   getSlots: (day: Date, minutes: number) => Date[];
   min?: Date;
   max?: Date;
-  onBook: (b: Booking) => Promise<void>;
+  /** Called with the details. Return a promise and the button waits for it. */ onBook: (b: Booking) => Promise<void>;
   /** BCP 47 locale for dates and times. Default: the browser's. */
   locale?: string;
   /** Override any UI text. Merged over `bookingSlotsLabels`. */
@@ -143,8 +142,11 @@ export function BookingSlots({
   className?: string;
   /** Accessibility features to add for this scheduler only (`calm` and `reduceMotion` swap the sliding steps for a fade; `screenReaderHints` announces how many times a day has; adds to the person's settings, never removes them). */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{
+  title, host, description, durations = [15, 30, 60], getSlots, min, max, onBook, locale, labels, icons, className, accessibilityFeatures,
+}, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const step = stepFor(a11y.calm || a11y.reduceMotion);
   const l = { ...bookingSlotsLabels, ...labels };
   const ic = useMemo(() => ({ ...bookingSlotsIcons, ...icons }), [icons]);
@@ -203,10 +205,10 @@ export function BookingSlots({
   );
 
   return (
-    <div {...rootProps} className={cn("w-full overflow-hidden rounded-sheet bg-surface", className)}>
+    <div {...rootProps} className={cn("@container w-full overflow-hidden rounded-sheet bg-surface", className)}>
       <AnimatePresence initial={false} mode="wait">
         {stage === "pick" && (
-          <motion.div key="pick" {...step} className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,240px)_auto_minmax(0,220px)] lg:gap-8">
+          <motion.div key="pick" {...step} className="grid grid-cols-1 gap-6 p-4 @sm:p-5 @xl:p-6 @4xl:grid-cols-[minmax(0,240px)_auto_minmax(0,220px)] @4xl:gap-8">
             <div className="flex flex-col gap-5">
               {summary}
               <SegmentedControl label={l.length} fullWidth value={String(minutes)} onChange={(v) => { setMinutes(Number(v)); setSlot(null); }}
@@ -224,13 +226,13 @@ export function BookingSlots({
               className="justify-self-center"
             />
             <div className="flex min-w-0 flex-col gap-3">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-medium text-ink">{day ? new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short" }).format(day) : l.pickDay}</p>
                 <SegmentedControl size="sm" label={l.clock} value={clock} onChange={setClock} options={[{ value: "12h", label: l.clock12 }, { value: "24h", label: l.clock24 }]} />
               </div>
               <AnimatePresence initial={false} mode="wait">
                 <motion.div key={(day?.toDateString() ?? "none") + minutes} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.2 } }} exit={{ opacity: 0, transition: { duration: 0.1 } }}
-                  className="flex max-h-[296px] flex-col gap-2 overflow-y-auto pr-1">
+                  className="flex max-h-[296px] flex-col gap-2 k-scroll overflow-y-auto pr-1">
                   {!day && <p className="rounded-card bg-raised px-4 py-6 text-center text-[0.8125rem] text-muted">{l.chooseDay}</p>}
                   {day && slots.length === 0 && <p className="rounded-card bg-raised px-4 py-6 text-center text-[0.8125rem] text-muted">{l.noSlots}</p>}
                   {slots.map((s) => {
@@ -251,7 +253,7 @@ export function BookingSlots({
         )}
 
         {stage === "details" && (
-          <motion.div key="details" {...step} className="grid gap-6 p-5 sm:p-6 md:grid-cols-[minmax(0,260px)_minmax(0,1fr)] md:gap-10">
+          <motion.div key="details" {...step} className="grid grid-cols-1 gap-6 p-4 @sm:p-5 @xl:p-6 @2xl:grid-cols-[minmax(0,260px)_minmax(0,1fr)] @2xl:gap-10">
             {summary}
             <form onSubmit={submit} noValidate className="flex flex-col gap-4">
               <TextField accessibilityFeatures={accessibilityFeatures} label={l.name} autoComplete="name" value={form.name} error={errors.name} onChange={(e) => { setForm((f) => ({ ...f, name: e.target.value })); setErrors((x) => ({ ...x, name: undefined })); }} />

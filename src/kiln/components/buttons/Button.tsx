@@ -1,8 +1,10 @@
-import { forwardRef, useMemo, type ReactElement, type ReactNode, type Ref, type RefAttributes } from "react";
+import { forwardRef, useCallback, useEffect, useMemo, useRef, type MouseEvent, type ReactElement, type ReactNode, type Ref, type RefAttributes } from "react";
 import { AnimatePresence, MotionConfig, motion, type HTMLMotionProps } from "motion/react";
 import { cn } from "../../cn";
-import { press, spring, springSnappy, useMotionTier } from "../../motion";
+import { spring, springSnappy, useMotionTier } from "../../motion";
+import { announce } from "../accessibility/announce";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { joinRefs, pulseSuccess, useFeelProps, useAction, type FeelProps } from "../../feel";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "outline" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
@@ -13,12 +15,25 @@ export type ButtonShape = "theme" | "pill" | "square";
 export interface ButtonIcons {
   /** Shown while `loading`; it spins. */
   spinner: ReactNode;
+  /** The tick shown once the action has worked. */
+  done: ReactNode;
 }
+/** Every piece of text Button adds itself. Pass a partial via `labels` to translate. */
+export interface ButtonLabels {
+  /** Said to screen readers when the action has worked. */
+  done: string;
+}
+export const buttonLabels: ButtonLabels = { done: "Done" };
 export const buttonIcons: ButtonIcons = {
   spinner: (
     <svg viewBox="0 0 16 16">
       <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2" />
       <path d="M14 8a6 6 0 0 0-6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  ),
+  done: (
+    <svg viewBox="0 0 16 16">
+      <path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
 };
@@ -29,6 +44,8 @@ type ButtonOwnProps = {
   /** Corners: `theme` (default) uses `--k-radius-control`, `pill` is fully round, `square` has none. */
   shape?: ButtonShape;
   loading?: boolean;
+  /** Shows the tick and pulses. Only needed when you drive the state yourself: an `onClick` that returns a promise does it all alone. */
+  success?: boolean;
   /** Icon before the label. */
   leading?: ReactNode;
   /** Icon after the label. */
@@ -36,9 +53,11 @@ type ButtonOwnProps = {
   children?: ReactNode;
   /** Replace any built-in icon. Merged over `buttonIcons`. */
   icons?: Partial<ButtonIcons>;
+  /** Override any UI text. Merged over `buttonLabels`. */
+  labels?: Partial<ButtonLabels>;
   /** Accessibility features to add for this button only. `calm`, `reduceMotion` and `noFlashing` drop the blur while loading (the fade stays); `largeTargets` and `strongFocus` are answered by the page CSS. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 export type ButtonProps = Omit<HTMLMotionProps<"button">, "children"> & ButtonOwnProps & { href?: undefined };
 
@@ -71,18 +90,31 @@ type ButtonComponent = {
   (props: ButtonLinkProps & RefAttributes<HTMLAnchorElement>): ReactElement | null;
 };
 
-/** The main action. Five variants, three sizes, optional icons and a loading state that keeps its width. Extra props and `ref` go to the `<button>`; with `href` it is an `<a>` that looks the same. */
+/** The main action. Five variants, three sizes, optional icons, and loading and success states that keep its width: return a promise from `onClick` and both run by themselves. Extra props and `ref` go to the `<button>`; with `href` it is an `<a>` that looks the same. */
 export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps | ButtonLinkProps>(function Button(
-  { variant = "primary", size = "md", shape = "theme", loading = false, leading, trailing, children, className, icons, accessibilityFeatures, ...rest },
+  kilnProps,
   ref,
 ) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const [{ variant = "primary", size = "md", shape = "theme", loading: loadingProp = false, success = false, leading, trailing, children, className, icons, labels, accessibilityFeatures, ...rest }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const ic = useMemo(() => ({ ...buttonIcons, ...icons }), [icons]);
   const link = typeof rest.href === "string";
+  const say = labels?.done ?? buttonLabels.done;
+  // An onClick that returns a promise drives the spinner and the tick by itself.
+  const [status, act] = useAction(rest.onClick as ((e: MouseEvent<HTMLElement>) => unknown) | undefined, () => announce(say));
+  const loading = loadingProp || status === "pending";
+  const done = !loading && (success || status === "success");
+  const node = useRef<HTMLElement | null>(null);
+  const self = useCallback((el: Element | null) => { node.current = el as HTMLElement | null; }, []);
+  useEffect(() => {
+    if (!success) return;
+    pulseSuccess(node.current);
+    announce(say);
+  }, [success, say]);
   const { disabled, ...buttonRest } = rest as Omit<ButtonProps, keyof ButtonOwnProps>;
-  const inert = (!link && Boolean(disabled)) || loading;
+  const inert = (!link && Boolean(disabled)) || loadingProp;
   const classes = cn(
-    "relative inline-flex select-none items-center justify-center whitespace-nowrap font-medium",
+    "k-press k-touch relative inline-flex select-none items-center justify-center whitespace-nowrap font-medium",
     shapes[shape],
     "transition-[background-color,color,opacity,border-color] duration-200 ease-out-soft",
     !link && disabled && "opacity-50",
@@ -98,20 +130,20 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
     <>
       <motion.span
         className={cn("inline-flex items-center", sizes[size].split(" ").find((c) => c.startsWith("gap-")))}
-        animate={loading ? { opacity: 0, scale: 0.92, ...(lite ? {} : { filter: "blur(2px)" }) } : { opacity: 1, scale: 1, ...(lite ? {} : { filter: "blur(0px)" }) }}
+        animate={loading || done ? { opacity: 0, scale: 0.97, ...(lite ? {} : { filter: "blur(2px)" }) } : { opacity: 1, scale: 1, ...(lite ? {} : { filter: "blur(0px)" }) }}
         transition={spring}
       >
         {leading && <span className="inline-flex shrink-0 [&>svg]:size-4">{leading}</span>}
-        {children}
+        {typeof children === "string" ? <span className="truncate">{children}</span> : children}
         {trailing && <span className="inline-flex shrink-0 [&>svg]:size-4">{trailing}</span>}
       </motion.span>
       <AnimatePresence>
         {loading && (
           <motion.span
             key="spin"
-            initial={{ opacity: 0, scale: 0.6 }}
+            initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.6 }}
+            exit={{ opacity: 0, scale: 0.97 }}
             transition={springSnappy}
             className="absolute inset-0 grid place-items-center"
           >
@@ -119,6 +151,7 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
           </motion.span>
         )}
       </AnimatePresence>
+      <span className="k-swap absolute inset-0 grid place-items-center [&>svg]:size-4" data-on={done || undefined} aria-hidden>{ic.done}</span>
     </>
   );
 
@@ -127,13 +160,11 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
     const { external, ...anchor } = rest as Omit<ButtonLinkProps, keyof ButtonOwnProps>;
     return wrap(
       <motion.a
-        ref={ref as Ref<HTMLAnchorElement>}
-        whileTap={inert ? undefined : press}
         transition={springSnappy}
         aria-busy={loading || undefined}
         {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
         className={classes}
-        {...rootProps}
+        {...rootProps} ref={joinRefs(rootProps.ref, joinRefs(self, ref as Ref<HTMLAnchorElement>))}
         {...anchor}
         style={{ ...rootProps.style, ...anchor.style }}
       >
@@ -143,14 +174,13 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
   }
   return wrap(
     <motion.button
-      ref={ref as Ref<HTMLButtonElement>}
-      whileTap={inert ? undefined : press}
       transition={springSnappy}
       disabled={inert}
       aria-busy={loading || undefined}
       className={classes}
-      {...rootProps}
+      {...rootProps} ref={joinRefs(rootProps.ref, joinRefs(self, ref as Ref<HTMLButtonElement>))}
       {...buttonRest}
+      onClick={act as typeof buttonRest.onClick}
       style={{ ...rootProps.style, ...buttonRest.style }}
     >
       {content}

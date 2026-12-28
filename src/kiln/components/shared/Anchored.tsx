@@ -19,6 +19,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { cn } from "../../cn";
 import { easeOut, fade, springSoft } from "../../motion";
+import { inheritFeel } from "../../feel";
 
 export type Placement = "bottom-start" | "bottom" | "bottom-end" | "right-start";
 type Side = "top" | "bottom" | "left" | "right";
@@ -99,6 +100,7 @@ function Layer({
   const setRefs = (el: HTMLDivElement | null) => {
     ref.current = el;
     if (layerRef) layerRef.current = el;
+    if (el && typeof anchor !== "function") inheritFeel(anchor.current, el);
   };
 
   const update = useCallback(() => {
@@ -194,7 +196,8 @@ function Layer({
     <motion.div
       ref={setRefs}
       data-kiln-layer={groupId}
-      initial={{ opacity: 0, scale: 0.96 }}
+      data-k=""
+      initial={{ opacity: 0, scale: 0.97 }}
       animate={{ opacity: 1, scale: 1, transition: springSoft }}
       exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.13, ease: easeOut } }}
       onKeyDown={onKeyDown}

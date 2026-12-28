@@ -3,6 +3,7 @@ import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { cn } from "../../cn";
 import { springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type TiltCardProps = {
   children: ReactNode;
@@ -16,14 +17,15 @@ export type TiltCardProps = {
    * AccessibilityScope: "all", "none", a profile name, a list of profiles, or single features. Reduced motion keeps the card flat.
    */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * A card that leans towards the pointer in 3D and settles flat when it leaves.
  * Wrap inner pieces in TiltLayer to float them above the surface.
  */
-export function TiltCard({ children, max = 8, className, cardClassName, accessibilityFeatures }: TiltCardProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function TiltCard(kilnProps: TiltCardProps) {
+  const [{ children, max = 8, className, cardClassName, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.reduceMotion;
   const px = useMotionValue(0);
   const py = useMotionValue(0);
@@ -64,7 +66,7 @@ export function TiltCard({ children, max = 8, className, cardClassName, accessib
 }
 
 /** A piece of the card lifted towards the viewer by `depth` px. */
-export function TiltLayer({ depth = 24, children, className }: { depth?: number; children: ReactNode; className?: string }) {
+export function TiltLayer({ depth = 24, children, className }: { /** How far the layer floats above the card, in pixels. */ depth?: number; children: ReactNode; className?: string }) {
   return (
     <div className={className} style={{ transform: `translateZ(${depth}px)`, transformStyle: "preserve-3d" }}>
       {children}

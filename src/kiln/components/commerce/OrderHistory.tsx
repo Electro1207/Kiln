@@ -7,6 +7,7 @@ import { Badge, type BadgeTone } from "../status/Badge";
 import { Button } from "../buttons/Button";
 import { formatMoney, type ProductImage } from "./commerce";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type OrderStatus = "processing" | "shipped" | "delivered" | "cancelled";
 
@@ -93,10 +94,10 @@ export interface OrderHistoryIcons {
 }
 export const orderHistoryIcons: OrderHistoryIcons = { track: <Truck />, expand: <ChevronDown />, reorder: <RotateCcw />, added: <Check /> };
 
-export function OrderHistory({ orders, onReorder, currency = "USD", locale, labels, icons, accessibilityFeatures }: {
-  orders: Order[];
-  onReorder: (order: Order) => Promise<void> | void;
-  currency?: string;
+export function OrderHistory(kilnProps: {
+  /** The orders, in the order to show them. */ orders: Order[];
+  /** Called when "buy again" is pressed. Return a promise and the button waits for it. */ onReorder: (order: Order) => Promise<void> | void;
+  /** ISO 4217 code, e.g. `"EUR"`. */ currency?: string;
   /** BCP 47 locale for dates. Defaults to "en-US". */
   locale?: string;
   /** Override any UI text. Merged over `orderHistoryLabels`. */
@@ -105,19 +106,21 @@ export function OrderHistory({ orders, onReorder, currency = "USD", locale, labe
   icons?: Partial<OrderHistoryIcons>;
   /** Accessibility features to add for this list only. Calm and reduced motion open tracking without the height fold; colour-safe adds a tick to finished steps. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{ orders, onReorder, currency = "USD", locale, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...orderHistoryLabels, ...labels };
   const ic = useMemo(() => ({ ...orderHistoryIcons, ...icons }), [icons]);
   return (
-    <ul {...rootProps} className="flex w-full flex-col gap-4">
+    <ul {...rootProps} className="@container flex w-full flex-col gap-4">
       {orders.map((o) => <OrderCard key={o.id} order={o} onReorder={onReorder} currency={currency} locale={locale} l={l} ic={ic} accessibilityFeatures={accessibilityFeatures} />)}
     </ul>
   );
 }
 
-function OrderCard({ order: o, onReorder, currency, locale, l, ic, accessibilityFeatures }: { accessibilityFeatures?: AccessibilityFeaturesProp; order: Order; onReorder: (o: Order) => Promise<void> | void; currency: string; locale?: string; l: OrderHistoryLabels; ic: OrderHistoryIcons }) {
-  const { a11y } = useA11yProps(accessibilityFeatures);
+function OrderCard(kilnProps: { accessibilityFeatures?: AccessibilityFeaturesProp; order: Order; onReorder: (o: Order) => Promise<void> | void; currency: string; locale?: string; l: OrderHistoryLabels; ic: OrderHistoryIcons } & FeelProps) {
+  const [{ order: o, onReorder, currency, locale, l, ic, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.reduceMotion || a11y.calm;
   const [open, setOpen] = useState(false);
   const [re, setRe] = useState<"idle" | "busy" | "done">("idle");
@@ -137,7 +140,7 @@ function OrderCard({ order: o, onReorder, currency, locale, l, ic, accessibility
 
   return (
     <li className="overflow-hidden rounded-sheet bg-surface">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 pt-4 sm:px-5 sm:pt-5">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 pt-4 @xl:px-5 @xl:pt-5">
         <dl className="flex flex-wrap gap-x-8 gap-y-2 text-[0.8125rem]">
           <div><dt className="text-muted">{l.order}</dt><dd className="font-medium text-ink tabular">{o.id}</dd></div>
           <div><dt className="text-muted">{l.placed}</dt><dd className="text-ink">{date(o.placed)}</dd></div>
@@ -146,7 +149,7 @@ function OrderCard({ order: o, onReorder, currency, locale, l, ic, accessibility
         <Badge tone={tone} dot>{l.status[o.status]}</Badge>
       </div>
 
-      <ul className="flex flex-col gap-3 px-4 py-4 sm:px-5" aria-label={l.itemsCount(count)}>
+      <ul className="flex flex-col gap-3 px-4 py-4 @xl:px-5" aria-label={l.itemsCount(count)}>
         {o.items.map((it) => (
           <li key={it.name + (it.variant ?? "")} className="flex items-center gap-3">
             <img decoding="async" src={it.image.src} alt={it.image.alt} className={cn("size-14 shrink-0 rounded-[10px] bg-raised object-cover", o.status === "cancelled" && "opacity-60")} />
@@ -158,7 +161,7 @@ function OrderCard({ order: o, onReorder, currency, locale, l, ic, accessibility
         ))}
       </ul>
 
-      <div className="flex flex-wrap gap-2 px-4 pb-4 sm:px-5">
+      <div className="flex flex-wrap gap-2 px-4 pb-4 @xl:px-5">
         {o.tracking && o.status !== "cancelled" && (
           <Button size="sm" variant="secondary" leading={ic.track} aria-expanded={open} onClick={() => setOpen((v) => !v)}
             trailing={<motion.span initial={false} animate={{ rotate: open ? 180 : 0 }} transition={springSnappy} className="grid [&>svg]:size-6">{ic.expand}</motion.span>}>
@@ -182,7 +185,7 @@ function OrderCard({ order: o, onReorder, currency, locale, l, ic, accessibility
           // One-off height fold of a single panel, inside a contained card (allowed exception); opacity only when still.
           <motion.div key="track" initial={still ? { opacity: 0 } : { height: 0, opacity: 0 }} animate={still ? { opacity: 1 } : { height: "auto", opacity: 1 }} exit={still ? { opacity: 0 } : { height: 0, opacity: 0 }}
             transition={{ height: { duration: 0.32, ease: easeOut }, opacity: fade }} className="overflow-hidden">
-            <div className="mx-4 mb-4 rounded-card bg-raised p-4 sm:mx-5">
+            <div className="mx-4 mb-4 rounded-card bg-raised p-4 @xl:mx-5">
               {o.carrier && <p className="mb-3 text-[0.8125rem] text-muted">{o.carrier}</p>}
               <ol className="flex flex-col">
                 {o.tracking.map((step, i) => {

@@ -3,6 +3,7 @@ import { motion, useMotionValue } from "motion/react";
 import { cn } from "../../cn";
 import { fade } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by HeatStrip. Pass a partial via `labels` to translate or reword. */
 export interface HeatStripLabels {
@@ -37,7 +38,7 @@ export type HeatStripProps = {
   labels?: Partial<HeatStripLabels>;
   /** Accessibility features to add for this strip only (`calm`, `reduceMotion` and `noFlashing` skip the entrance; `highContrast` makes the lightest days and the ring solid). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const LEVELS = [0, 0.25, 0.5, 0.75, 1];
 const LEVELS_HC = [0, 0.5, 0.7, 0.85, 1];
@@ -61,8 +62,9 @@ const fmt = (iso: string, locale = "en-GB") => {
  * hover; the ring is positioned through motion values and only the readout
  * re-renders. The entrance runs on the compositor (Web Animations), not React.
  */
-export function HeatStrip({ days, unit, locale, className, labels, accessibilityFeatures }: HeatStripProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function HeatStrip(kilnProps: HeatStripProps) {
+  const [{ days, unit, locale, className, labels, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion || a11y.noFlashing;
   const levels = a11y.highContrast ? LEVELS_HC : LEVELS;
   // Stable, so the memoised cells don't re-render on every hover.
@@ -102,7 +104,7 @@ export function HeatStrip({ days, unit, locale, className, labels, accessibility
           {cur ? cur.count : total} {unit}
         </span>
       </div>
-      <div className="-m-1 overflow-x-auto p-1">
+      <div className="-m-1 k-scroll overflow-x-auto p-1">
         <div
           ref={grid}
           className="relative flex w-max touch-pan-x"
@@ -131,7 +133,7 @@ export function HeatStrip({ days, unit, locale, className, labels, accessibility
           />
         </div>
       </div>
-      <div className="flex items-center gap-1.5 self-end text-[0.6875rem] text-muted" aria-hidden>
+      <div className="flex max-w-full flex-wrap items-center justify-end gap-1.5 self-end text-[0.6875rem] text-muted" aria-hidden>
         {l.fewer}
         {levels.map((lv, i) => (
           <span key={i} className={cn("size-2.5 rounded-[3px]", i === 0 ? "bg-active" : "bg-accent")} style={{ opacity: i === 0 ? 1 : lv }} />

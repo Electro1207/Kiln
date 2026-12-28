@@ -5,6 +5,7 @@ import { cn } from "../../cn";
 import { fade, springSnappy } from "../../motion";
 import { useControllable, type Size } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 const searchSizes: Record<Size, string> = {
   sm: "k-ctl-sm px-3",
@@ -46,7 +47,7 @@ export const SearchField = forwardRef<HTMLInputElement, Omit<InputHTMLAttributes
   /** Controlled text. Leave out and use `defaultValue` to let the field keep its own. */
   value?: string;
   defaultValue?: string;
-  onValueChange?: (v: string) => void;
+  /** Called with the new text. */ onValueChange?: (v: string) => void;
   /** A key hint shown at rest, e.g. "/" or "Ctrl K". */
   shortcut?: string;
   /** Swap the magnifier for a spinner while results load. */
@@ -58,8 +59,9 @@ export const SearchField = forwardRef<HTMLInputElement, Omit<InputHTMLAttributes
   icons?: Partial<SearchFieldIcons>;
   /** Accessibility features to add for this field only (`calm` stops the loading spinner and the clear button pop; adds to the person's settings). */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}>(function SearchField({ value: valueProp, defaultValue = "", onValueChange: onValueProp, shortcut, loading, size = "md", className, placeholder: placeholderProp, labels, icons, accessibilityFeatures, ...rest }, ref) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps>(function SearchField(kilnProps, ref) {
+  const [{ value: valueProp, defaultValue = "", onValueChange: onValueProp, shortcut, loading, size = "md", className, placeholder: placeholderProp, labels, icons, accessibilityFeatures, ...rest }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion;
   const l = { ...searchFieldLabels, ...labels };
   const ic = { ...searchFieldIcons, ...icons };
@@ -101,7 +103,7 @@ export const SearchField = forwardRef<HTMLInputElement, Omit<InputHTMLAttributes
         <AnimatePresence initial={false}>
           {value && (
             <motion.button key="x" type="button" aria-label={l.clear} onClick={() => onValueChange("")}
-              initial={{ opacity: 0, scale: still ? 1 : 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: still ? 1 : 0.7 }} transition={springSnappy}
+              initial={{ opacity: 0, scale: still ? 1 : 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: still ? 1 : 0.97 }} transition={springSnappy}
               className="grid size-5 place-items-center rounded-full bg-active text-muted hover:text-ink [&>svg]:size-3 [&>svg]:[stroke-width:2.5]">
               {ic.clear}
             </motion.button>

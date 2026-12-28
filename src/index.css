@@ -1,2 +1,6 @@
 @import "tailwindcss";
 @import "./kiln/kiln.css";
+
+/* The playground's Height slider: it sizes the controls themselves, so what follows is Kiln's own scaling. */
+[data-play-height] [data-play-fit] { height: var(--play-h) !important; }
+[data-play-height] [data-play-fit="square"] { width: var(--play-h) !important; }

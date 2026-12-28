@@ -2,9 +2,10 @@ import { forwardRef, useEffect, useRef, type HTMLAttributes, type RefObject } fr
 import { motion } from "motion/react";
 import { Pause, Play } from "lucide-react";
 import { cn } from "../../cn";
-import { fade, press, springSnappy } from "../../motion";
+import { fade, springSnappy } from "../../motion";
 import { useControllable, type Size } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 /** Text used by AudioSpectrum. Pass a partial via `labels` to translate or reword. */
 export interface AudioSpectrumLabels {
@@ -26,8 +27,8 @@ export type AudioSpectrumProps = Omit<HTMLAttributes<HTMLDivElement>, "children"
   stream?: MediaStream | null;
   /** Whether `src` is playing. Leave out to let it keep its own. */
   playing?: boolean;
-  defaultPlaying?: boolean;
-  onPlayingChange?: (playing: boolean) => void;
+  /** Whether it starts playing. */ defaultPlaying?: boolean;
+  /** Called when it starts or stops. */ onPlayingChange?: (playing: boolean) => void;
   /** How many bars. Default 32. */
   bars?: number;
   /** `bars` grow up from the floor; `mirrored` grows both ways from the middle. Default bars. */
@@ -51,7 +52,7 @@ export type AudioSpectrumProps = Omit<HTMLAttributes<HTMLDivElement>, "children"
   decorative?: boolean;
   /** Accessibility features to add for this meter only (`calm`, `reduceMotion` and `noFlashing` swap the moving bars for one still level bar; `highContrast` makes the peak caps solid). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const MIN = 0.04;
 const LOW = 40;
@@ -89,14 +90,15 @@ function graphFor(el: HTMLMediaElement) {
  * microphone (`stream`). Each bar is only a transform written straight to the DOM, so nothing re-renders while it plays.
  */
 export const AudioSpectrum = forwardRef<HTMLDivElement, AudioSpectrumProps>(function AudioSpectrum(
-  {
-    src, media, stream, playing: playingProp, defaultPlaying = false, onPlayingChange, bars = 32, variant = "bars", size = "md", showPeaks = true,
-    smoothing = 0.7, fftSize = 2048, crossOrigin = "anonymous", labels, decorative = false, accessibilityFeatures, className, style, ...rest
-  },
+  kilnProps,
   ref,
 ) {
+  const [{
+    src, media, stream, playing: playingProp, defaultPlaying = false, onPlayingChange, bars = 32, variant = "bars", size = "md", showPeaks = true,
+    smoothing = 0.7, fftSize = 2048, crossOrigin = "anonymous", labels, decorative = false, accessibilityFeatures, className, style, ...rest
+  }, feel] = useFeelProps(kilnProps);
   const l = { ...audioSpectrumLabels, ...labels };
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   // Bars that change many times a second count as motion and, for some people, as flicker: all three get the still level.
   const calm = a11y.calm || a11y.reduceMotion || a11y.noFlashing;
   const meterA11y = decorative ? { "aria-hidden": true } : { role: "img", "aria-label": l.meter };
@@ -302,7 +304,7 @@ export const AudioSpectrum = forwardRef<HTMLDivElement, AudioSpectrumProps>(func
 
   const barStyle = { transform: `scaleY(${MIN})` };
   return (
-    <div ref={ref} {...rest} {...rootProps} className={cn("flex min-w-0 items-center gap-3", className)} style={{ ...rootProps.style, ...style }}>
+    <div {...rest} {...rootProps} ref={joinRefs(rootProps.ref, ref)} className={cn("flex min-w-0 items-center gap-3", className)} style={{ ...rootProps.style, ...style }}>
       {own && (
         <>
           <audio
@@ -316,7 +318,6 @@ export const AudioSpectrum = forwardRef<HTMLDivElement, AudioSpectrumProps>(func
           <motion.button
             type="button"
             aria-label={playing ? l.pause : l.play}
-            whileTap={press}
             transition={springSnappy}
             onClick={() => {
               void ctxRef.current?.resume();

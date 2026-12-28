@@ -2,7 +2,8 @@ import { useRef, useState } from "react";
 import { motion } from "motion/react";
 import { easeInOut, fade, springFirm } from "../../motion";
 import { announce } from "../accessibility/announce";
-import { ChartPatternDefs, ChartShell, chartA11yLabels, cvd, markerClip, markerShape, patternUrl, rovingNext, summariseSeries, useChartA11y, type ChartA11yLabels, type ChartA11yProps } from "./ChartA11y";
+import { PointLabels, ChartPatternDefs, ChartShell, chartA11yLabels, cvd, markerClip, markerShape, patternUrl, rovingNext, summariseSeries, useChartA11y, type ChartA11yLabels, type ChartA11yProps } from "./ChartA11y";
+import { useFeelProps } from "../../feel";
 
 export type AreaSeries = { name: string; values: number[] };
 
@@ -24,9 +25,10 @@ const STRENGTH = [0.9, 0.5, 0.26, 0.14];
  * Stacked areas, revealed by a wipe. The cursor comes from the pointer over the
  * whole plot (or the arrow keys) and the readout lists every layer and the total.
  */
-export function AreaChart({ labels, series, title, height = 220, format = String, className, a11yLabels, accessibilityFeatures, tableToggle }: AreaChartProps) {
+export function AreaChart(kilnProps: AreaChartProps) {
+  const [{ labels, series, title, height = 220, format = String, className, a11yLabels, accessibilityFeatures, tableToggle }, feel] = useFeelProps(kilnProps);
   const l = { ...chartA11yLabels, ...a11yLabels };
-  const ca = useChartA11y({ accessibilityFeatures, tableToggle });
+  const ca = useChartA11y({ accessibilityFeatures, tableToggle, ...feel });
   // One-off entrances (draw, grow, fade in) are skipped under calm, reduced motion and no flashing.
   const still = ca.a11y.calm || ca.a11y.reduceMotion || ca.a11y.noFlashing;
   const pid = `${ca.uid}-p`;
@@ -184,9 +186,7 @@ export function AreaChart({ labels, series, title, height = 220, format = String
           ))}
         </motion.div>
       </div>
-      <div className="flex justify-between text-[0.6875rem] text-muted" aria-hidden>
-        {labels.map((l, i) => (i % Math.ceil((n - 1) / 4) === 0 || i === n - 1 ? <span key={l} className="whitespace-nowrap">{l}</span> : null))}
-      </div>
+      <PointLabels labels={labels} />
     </ChartShell>
   );
 }

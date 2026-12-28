@@ -4,10 +4,11 @@ import { X } from "lucide-react";
 import { cn } from "../../cn";
 import { easeOut, springFirm } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type BannerProps = {
   open: boolean;
-  onDismiss?: () => void;
+  /** Called when it is dismissed. Leave out for no close button. */ onDismiss?: () => void;
   children: ReactNode;
   /** A link or small button at the end of the line. */
   action?: ReactNode;
@@ -20,7 +21,7 @@ export type BannerProps = {
   className?: string;
   /** Accessibility features to add for this banner only (`reduceMotion` makes it fade in with the space instead of sliding down; `highContrast` and `strongFocus` come from the page-wide styles). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** Icons used by Banner. Pass a partial via `icons` to swap any of them. */
 export interface BannerIcons {
@@ -49,8 +50,9 @@ const tones = {
  * space opens as the bar slides down into it, and closes the same way, so the
  * page below moves once and smoothly.
  */
-export function Banner({ open, onDismiss, children, action, tone = "inverse", labels, icons, className, accessibilityFeatures }: BannerProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function Banner(kilnProps: BannerProps) {
+  const [{ open, onDismiss, children, action, tone = "inverse", labels, icons, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...bannerLabels, ...labels };
   const ic = useMemo(() => ({ ...bannerIcons, ...icons }), [icons]);
   return (
@@ -73,20 +75,22 @@ export function Banner({ open, onDismiss, children, action, tone = "inverse", la
             animate={a11y.reduceMotion ? { opacity: 1 } : { y: 0 }}
             exit={a11y.reduceMotion ? { opacity: 0, transition: { duration: 0.2, ease: easeOut } } : { y: "-100%", transition: { duration: 0.26, ease: easeOut } }}
             transition={springFirm}
-            className={cn("relative flex min-h-11 items-center gap-3 px-4 py-2 text-[0.84375rem] leading-5 sm:justify-center", onDismiss && "sm:px-12", tones[tone], className)}
+            className={cn("@container relative text-[0.84375rem] leading-5", tones[tone], className)}
           >
-            <p className="min-w-0 flex-1 sm:flex-none">{children}</p>
+            <div className={cn("flex min-h-11 items-center gap-3 px-4 py-2 @xl:justify-center", onDismiss && "@xl:px-12")}>
+            <p className="min-w-0 flex-1 @xl:flex-none">{children}</p>
             {action && <span className="shrink-0">{action}</span>}
             {onDismiss && (
               <button
                 type="button"
                 aria-label={l.dismiss}
                 onClick={onDismiss}
-                className="k-hit -mr-1.5 grid size-7 shrink-0 place-items-center rounded-full [&>svg]:size-4 opacity-70 transition-opacity hover:opacity-100 sm:absolute sm:right-3"
+                className="k-hit -mr-1.5 grid size-7 shrink-0 place-items-center rounded-full [&>svg]:size-4 opacity-70 transition-opacity hover:opacity-100 @xl:absolute @xl:right-3"
               >
                 {ic.close}
               </button>
             )}
+            </div>
           </motion.div>
         </motion.div>
       )}

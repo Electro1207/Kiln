@@ -3,6 +3,7 @@ import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { cn } from "../../cn";
 import { easeOut, springFirm, springSnappy } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { CONTROL_FIT, useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by HoldButton. Pass a partial via `labels` to translate or reword. */
 export interface HoldButtonLabels {
@@ -33,22 +34,23 @@ const textSwap = (show: boolean) => (show ? { duration: 0.18, delay: 0.08, ease:
  * Works with the pointer and with Space or Enter held. Under `extendedTime` there is nothing to hold:
  * the first press arms it ("Press again to confirm", a few seconds) and the second press confirms.
  */
-export function HoldButton({
-  children, onConfirm, duration = 1.2, className, tone = "danger", doneLabel: doneLabelProp, labels, accessibilityFeatures,
-}: {
+export function HoldButton(kilnProps: {
   children: ReactNode;
-  onConfirm: () => void;
+  /** Called once it has been held for the full time. */ onConfirm: () => void;
   /** Seconds to hold. */
   duration?: number;
   className?: string;
   tone?: "danger" | "primary";
-  doneLabel?: ReactNode;
+  /** Text shown once it is confirmed. */ doneLabel?: ReactNode;
   /** Override any UI text. Merged over `holdButtonLabels`. */
   labels?: Partial<HoldButtonLabels>;
   /** Accessibility features to add here. `extendedTime` replaces holding with press, then press again. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{
+  children, onConfirm, duration = 1.2, className, tone = "danger", doneLabel: doneLabelProp, labels, accessibilityFeatures,
+}, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel, CONTROL_FIT);
   const twoStep = a11y.extendedTime;
   const [armed, setArmed] = useState(false);
   const l = { ...holdButtonLabels, ...labels };
@@ -125,7 +127,6 @@ export function HoldButton({
       onKeyDown={twoStep ? undefined : (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); start(); } else if (e.key === "Escape") cancel(); }}
       onKeyUp={twoStep ? undefined : (e) => { if (e.key === " " || e.key === "Enter") cancel(); }}
       onContextMenu={(e) => e.preventDefault()}
-      whileTap={{ scale: 0.97 }}
       transition={springSnappy}
       aria-description={twoStep ? l.pressAgainHint : l.holdHint}
       {...rootProps}

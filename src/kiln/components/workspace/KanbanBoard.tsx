@@ -9,6 +9,7 @@ import { SwapText } from "../shared/Anchored";
 import { DropdownMenu, type MenuEntry } from "../menus/DropdownMenu";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { announce } from "../accessibility/announce";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type KanbanTone = "neutral" | "info" | "positive" | "warning" | "negative";
 export type KanbanCard = { id: string; title: string; tag?: { label: string; tone?: KanbanTone }; assignee?: string; meta?: string };
@@ -30,7 +31,7 @@ export type KanbanBoardProps = {
   className?: string;
   /** Accessibility features to add for this board only (adds to the person's settings). */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** Text used by KanbanBoard. Pass a partial via `labels` to translate or reword. */
 export interface KanbanBoardLabels {
@@ -158,8 +159,9 @@ function DefaultCard({ card }: { card: KanbanCard }) {
  * Columns of cards. Drag a card within or between columns (a long press
  * starts the drag on touch), or use its menu to move it from the keyboard.
  */
-export function KanbanBoard({ columns: columnsProp, defaultColumns, onChange: onChangeProp, renderCard, labels, icons, className, accessibilityFeatures }: KanbanBoardProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function KanbanBoard(kilnProps: KanbanBoardProps) {
+  const [{ columns: columnsProp, defaultColumns, onChange: onChangeProp, renderCard, labels, icons, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const helpId = useId();
   const [columns, onChange] = useControllable<KanbanColumn[]>(columnsProp, defaultColumns ?? [], onChangeProp);
   const l = { ...kanbanBoardLabels, ...labels };
@@ -380,7 +382,7 @@ export function KanbanBoard({ columns: columnsProp, defaultColumns, onChange: on
   ];
 
   return (
-    <div {...rootProps} ref={boardRef} className={cn("flex w-full gap-3 overflow-x-auto pb-2", drag && "select-none", className)}>
+    <div {...rootProps} ref={joinRefs(rootProps.ref, boardRef)}  className={cn("flex w-full gap-3 k-scroll overflow-x-auto pb-2", drag && "select-none", className)}>
       <span id={helpId} className="sr-only">{l.instructions}</span>
       {columns.map((col) => {
         const shown = col.cards.filter((c) => c.id !== drag?.card.id);

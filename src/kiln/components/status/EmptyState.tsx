@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { cn } from "../../cn";
 import { staggerChild, staggerParent } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type EmptyStateProps = {
   /** A picture or icon. Defaults to a drawn empty shelf. */
@@ -15,11 +16,12 @@ export type EmptyStateProps = {
   className?: string;
   /** Accessibility features to add for this message only (`calm` and `reduceMotion` show it at once and hold the tipping pot still). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** What a list, search or page shows when it has nothing yet: what happened and the one thing to do next. */
-export function EmptyState({ art, title, description, action, className, accessibilityFeatures }: EmptyStateProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function EmptyState(kilnProps: EmptyStateProps) {
+  const [{ art, title, description, action, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion;
   return (
     <motion.div

@@ -4,6 +4,7 @@ import { cn } from "../../cn";
 import { useControllable } from "../../controllable";
 import { easeOut, fade } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 /** Text used by FeatureTabs. Pass a partial via `labels` to translate or reword. */
 export interface FeatureTabsLabels {
@@ -15,7 +16,7 @@ export const featureTabsLabels: FeatureTabsLabels = { features: "Features" };
 export type Feature = { id: string; title: string; body: string; media: ReactNode };
 
 export type FeatureTabsProps = {
-  features: Feature[];
+  /** The features, each with its text and picture. */ features: Feature[];
   /** Controlled index of the chosen feature. Leave out to let the tabs keep their own. */
   value?: number;
   /** Where the uncontrolled tabs start. Default 0. */
@@ -32,15 +33,16 @@ export type FeatureTabsProps = {
    * AccessibilityScope: "all", "none", a profile name, a list of profiles, or single features. Reduced motion and calm turn auto-advance off, so the feature changes only when someone picks it.
    */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * A list of features beside one picture panel. The panel cross-fades to the
  * chosen feature; it advances on its own, with a progress bar that pauses
  * while the pointer or focus is inside, and stops for good once someone picks.
  */
-export function FeatureTabs({ features, value, defaultValue = 0, onChange, interval = 6, labels, className, accessibilityFeatures }: FeatureTabsProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function FeatureTabs(kilnProps: FeatureTabsProps) {
+  const [{ features, value, defaultValue = 0, onChange, interval = 6, labels, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...featureTabsLabels, ...labels };
   const id = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -84,15 +86,14 @@ export function FeatureTabs({ features, value, defaultValue = 0, onChange, inter
 
   return (
     <div
-      ref={rootRef}
-      {...rootProps}
+      {...rootProps} ref={joinRefs(rootProps.ref, rootRef)}
       onPointerEnter={() => setPaused(true)}
       onPointerLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={(e) => !rootRef.current?.contains(e.relatedTarget as Node) && setPaused(false)}
       className={cn("@container w-full", className)}
     >
-      <div className="grid gap-6 @3xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] @3xl:gap-10">
+      <div className="grid grid-cols-1 gap-6 @3xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] @3xl:gap-10">
         <div role="tablist" aria-orientation="vertical" aria-label={l.features} onKeyDown={onKey} className="order-2 flex flex-col gap-1 @3xl:order-1">
           {features.map((f, i) => {
             const on = i === active;

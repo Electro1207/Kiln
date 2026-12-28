@@ -3,25 +3,26 @@ import { animate, motion, useMotionValue, useMotionValueEvent, useTransform } fr
 import { cn } from "../../cn";
 import { springFirm } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type ResizablePanelsProps = {
-  first: ReactNode;
-  second: ReactNode;
-  direction?: "horizontal" | "vertical";
+  /** What is in the first pane. */ first: ReactNode;
+  /** What is in the second pane. */ second: ReactNode;
+  /** Side by side, or one above the other. */ direction?: "horizontal" | "vertical";
   /** Share of the first panel, 0–100. */
   defaultSize?: number;
   /** Smallest size of each panel in px. */
   minFirst?: number;
-  minSecond?: number;
+  /** Smallest the second pane may be, in pixels. */ minSecond?: number;
   /** Accessible name of the divider. Wins over `labels.resize`. */
   label?: string;
   /** Override any UI text. Merged over `resizablePanelsLabels`. */
   labels?: Partial<ResizablePanelsLabels>;
-  onResize?: (percent: number) => void;
+  /** Called with the size of the first pane, in percent. */ onResize?: (percent: number) => void;
   className?: string;
   /** Accessibility features to add for these panels only (adds to the person's settings). */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** Text used by ResizablePanels. Pass a partial via `labels` to translate or reword. */
 export interface ResizablePanelsLabels {
@@ -34,7 +35,8 @@ export const resizablePanelsLabels: ResizablePanelsLabels = { resize: "Resize pa
  * Two panels with a draggable divider. Arrow keys move it by 2% (Shift: 10%),
  * Home and End go to the limits, and a double-click resets it.
  */
-export function ResizablePanels({
+export function ResizablePanels(kilnProps: ResizablePanelsProps) {
+  const [{
   first,
   second,
   direction = "horizontal",
@@ -46,8 +48,8 @@ export function ResizablePanels({
   onResize,
   className,
   accessibilityFeatures,
-}: ResizablePanelsProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+}, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const glide = (to: number) => (a11y.reduceMotion || a11y.calm ? size.set(to) : animate(size, to, springFirm));
   const l = { ...resizablePanelsLabels, ...labels };
   const id = useId();
@@ -110,8 +112,8 @@ export function ResizablePanels({
   };
 
   return (
-    <div {...rootProps} ref={boxRef} className={cn("flex h-full w-full min-h-0 min-w-0 overflow-hidden", horizontal ? "flex-row" : "flex-col", className)}>
-      <motion.div id={`${id}-a`} className="min-h-0 min-w-0 shrink-0 overflow-auto" style={{ flexBasis: basis }}>
+    <div {...rootProps} ref={joinRefs(rootProps.ref, boxRef)}  className={cn("flex h-full w-full min-h-0 min-w-0 overflow-hidden", horizontal ? "flex-row" : "flex-col", className)}>
+      <motion.div id={`${id}-a`} className="min-h-0 min-w-0 shrink-0 k-scroll overflow-auto" style={{ flexBasis: basis }}>
         {first}
       </motion.div>
       <div
@@ -152,7 +154,7 @@ export function ResizablePanels({
           )}
         />
       </div>
-      <div className="min-h-0 min-w-0 flex-1 overflow-auto">{second}</div>
+      <div className="min-h-0 min-w-0 flex-1 k-scroll overflow-auto">{second}</div>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { useRef, type CSSProperties, type ReactNode, type RefObject } from "reac
 import { motion, useScroll, useTransform } from "motion/react";
 import { cn } from "../../cn";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type ParallaxProps = {
   children: ReactNode;
@@ -25,7 +26,7 @@ export type ParallaxProps = {
    * AccessibilityScope: "all", "none", a profile name, a list of profiles, or single features. Reduced motion keeps the layer still.
    */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * Moves its content at a different speed from the page, so layers at different
@@ -33,9 +34,10 @@ export type ParallaxProps = {
  * scrolling never re-renders React, and only transform changes. With reduced
  * motion it stays still.
  */
-export function Parallax({ children, as = "div", distance = 80, axis = "y", rotate = 0, container, className, style, accessibilityFeatures }: ParallaxProps) {
+export function Parallax(kilnProps: ParallaxProps) {
+  const [{ children, as = "div", distance = 80, axis = "y", rotate = 0, container, className, style, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
   const ref = useRef<HTMLElement>(null);
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const reduce = a11y.reduceMotion;
   const { scrollYProgress } = useScroll({ target: ref, container, offset: ["start end", "end start"] });
   const d = reduce ? 0 : distance;
@@ -44,8 +46,7 @@ export function Parallax({ children, as = "div", distance = 80, axis = "y", rota
   const Tag = motion[as];
   return (
     <Tag
-      ref={ref as never}
-      {...rootProps}
+      {...rootProps} ref={joinRefs(rootProps.ref, ref as never)}
       className={cn("will-change-transform", className)}
       style={{ ...rootProps.style, ...style, [axis]: shift, rotate: rotate ? turn : undefined }}
     >

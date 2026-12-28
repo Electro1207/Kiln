@@ -6,6 +6,7 @@ import { fade, springSnappy } from "../../motion";
 import { useControllable, type Size } from "../../controllable";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { AnchoredLayer, RowHighlight, SwapText, optionClass } from "../shared/Anchored";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type CascaderOption = { value: string; label: string; children?: CascaderOption[]; disabled?: boolean };
 
@@ -64,7 +65,7 @@ export type CascaderProps = {
   icons?: Partial<CascaderIcons>;
   /** Turn accessibility features on for this component only. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** Walk `path` down the tree; returns the node at each step, or stops at the first id that is missing. */
 function nodesAlong(options: CascaderOption[], path: string[]): CascaderOption[] {
@@ -82,12 +83,13 @@ const firstEnabled = (list: CascaderOption[]) => list.find((o) => !o.disabled);
 
 /** Pick one leaf of a tree in side-by-side columns: country, then region, then city. */
 export const Cascader = forwardRef<HTMLButtonElement, CascaderProps>(function Cascader(
-  { options, value: valueProp, defaultValue = null, onChange, open: openProp, defaultOpen = false, onOpenChange, placeholder, label, "aria-label": ariaLabel, size = "md", disabled, separator = " / ", className, triggerClassName, labels, icons, accessibilityFeatures },
+  kilnProps,
   ref,
 ) {
+  const [{ options, value: valueProp, defaultValue = null, onChange, open: openProp, defaultOpen = false, onOpenChange, placeholder, label, "aria-label": ariaLabel, size = "md", disabled, separator = " / ", className, triggerClassName, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
   const l = { ...cascaderLabels, ...labels };
   const ic = useMemo(() => ({ ...cascaderIcons, ...icons }), [icons]);
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const id = useId();
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -237,7 +239,7 @@ export const Cascader = forwardRef<HTMLButtonElement, CascaderProps>(function Ca
         tabIndex={-1}
         aria-activedescendant={activeId}
         onKeyDown={onKey}
-        className="flex max-w-[calc(100vw-16px)] overflow-x-auto p-0"
+        className="flex max-w-[calc(100vw-16px)] k-scroll overflow-x-auto p-0"
       >
         {columns.map((c, depth) => (
           <motion.div
@@ -246,7 +248,7 @@ export const Cascader = forwardRef<HTMLButtonElement, CascaderProps>(function Ca
             initial={depth === 0 ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={fade}
-            className={cn("max-h-72 min-w-40 shrink-0 overflow-y-auto p-1", depth > 0 && "border-l border-line")}
+            className={cn("max-h-72 min-w-40 shrink-0 k-scroll overflow-y-auto p-1", depth > 0 && "border-l border-line")}
           >
             {c.rows.length === 0 && <p className="px-2.5 py-2 text-sm text-muted">{l.empty}</p>}
             {c.rows.map((o) => {
@@ -272,7 +274,7 @@ export const Cascader = forwardRef<HTMLButtonElement, CascaderProps>(function Ca
                   {branch ? (
                     <span className="grid text-muted [&>svg]:size-4" aria-hidden>{ic.branch}</span>
                   ) : (
-                    <motion.span aria-hidden initial={false} animate={{ opacity: onPath ? 1 : 0 }} transition={fade} className="grid text-accent [&>svg]:size-4 [&>svg]:[stroke-width:2.5]">{ic.check}</motion.span>
+                    <span aria-hidden data-on={onPath || undefined} className="k-swap grid text-accent [&>svg]:size-4 [&>svg]:[stroke-width:2.5]">{ic.check}</span>
                   )}
                 </div>
               );

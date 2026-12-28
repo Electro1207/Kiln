@@ -290,8 +290,8 @@ Look here first, then open the file for props. `a11y.tsx` (in `kiln/`, next to `
 - `ScrollArea` — An overlay scrollbar that fades in while you scroll, plus thin token-coloured native scrollbars everywhere
 - `Separator` — A line between things, drawn in from the centre, with or without a label
 - `Colorway` — One part of a page in its own colours: pass a ground, an ink and an accent (or a whole colorway), and every component inside follows
-- `ColorwayPicker` — Swatches that recolour the page (ThemeProvider's `colorways`) or anything you handle; the new colours open as a circle from the swatch
-- `ThemeToggle` (ThemeToggle, ThemeSwitcher) — Switches light and dark; the new theme opens as a circle from the button
+- `ColorwayPicker` — Swatches that recolour the page (ThemeProvider's `colorways`) or anything you handle; the new colours spread like ink from the swatch
+- `ThemeToggle` (ThemeToggle, ThemeSwitcher) — Switches light and dark; the new theme spreads like ink from the button
 
 ### `status/`
 - `Badge` — Short statuses and counts, and a presence dot that breathes when something is live
@@ -362,7 +362,7 @@ Shared helpers (imported by many, not components): `components/shared/` has `Anc
 
 ## 3. Copy a single component into a project
 
-Take the component file plus every local file it imports, transitively, keeping the folder layout (relative imports like `../../cn` depend on it). Always also have `cn.ts`, `motion.ts`, `controllable.ts`, `theme.tsx`, `colorway.ts`, `tokens.css`, `kiln.css` once. Run from the project root; replace the path with the component's:
+Take the component file plus every local file it imports, transitively, keeping the folder layout (relative imports like `../../cn` depend on it). Always also have `cn.ts`, `motion.ts`, `feel.tsx`, `a11y.tsx`, `controllable.ts`, `theme.tsx`, `colorway.ts`, `tokens.css`, `kiln.css` once. Run from the project root; replace the path with the component's:
 
 ```bash
 deps(){ for r in $(grep -ohE 'from "\.[^"]+"' "$1" | cut -d'"' -f2); do p=$(realpath -m "$(dirname "$1")/$r"); for e in .tsx .ts ""; do [ -f "$p$e" ] && { grep -qx "$p$e" "$K" || { echo "$p$e" | tee -a "$K"; deps "$p$e"; }; break; }; done; done; }
@@ -398,6 +398,18 @@ It prints every local dependency (not the file itself). Copy those into the same
 9. **Every link and button does something real.** Open a Dialog or Sheet, show a toast, change state, navigate to a real route, or link to a real URL with `target="_blank" rel="noreferrer"`. No `href="#"`, no empty `onClick`, no dead buttons.
 10. **Icons** come from `lucide-react`, passed to `leading`, `trailing` or `icon` props. Never edit a component's source to change an icon it draws itself (a close X, a chevron, a tone icon, a star): pass `icons={{ close: <Cross /> }}` (`Partial<XIcons>`, defaults exported as `xIcons`). A dedicated `icon`/`leading`/`trailing` prop wins over `icons`. Any element works; it is sized and coloured by the component's wrapper, so don't pass size props. Full list in `docs/API.md`, section 8. The theme toggle's sun and moon is the one exception (an animated morph).
 
+### Feel props (every component, all on by default)
+
+`pressFeedback` (bool or number), `successPulse`, `iconBlur`, `rubberBand` (bool or number), `hitArea`, `quiet` (off by default), `primaryColor`, `secondaryColor`, `scale` (`"dynamic"` | `"static"` | number). Write one only to change it. They inherit: on a `Card` they reach everything inside. `<Feel …>` sets them for a part of a page, `<FeelProvider …>` for all of it (both in `feel.tsx`).
+
+- **Async buttons:** `<Button onClick={save}>` where `save` returns a promise. Don't write `loading` state, a tick or a success toast; the button does it. `successPulse={false}` if the action closes its container.
+- **Colour one component:** `primaryColor="#0f766e"`, not `className` colours.
+- **Bigger control:** set its height; text and icons follow and stay inside. `scale="static"` to size them yourself. Cards, charts and sections keep the page's text size and rearrange by the width of their own box.
+- **Bigger whole:** `scale={1.25}` is a multiplier, not px, and a maximum: it stops where something would leave its box.
+- **Your own scroll area:** add `className="k-scroll"` for the rubber band.
+- **Skeletons** only while really loading; prefer `{...prefetchProps(key, load)}` on the link so none is needed.
+- **One loud action per area;** mark the rest `variant="secondary"` or `quiet`.
+
 ## 5. Motion rules
 
 Import presets from `kiln/motion.ts`; do not write spring numbers.
@@ -409,12 +421,14 @@ Import presets from `kiln/motion.ts`; do not write spring numbers.
 | `springSnappy` | Tiny marks: tick, chevron, icon swap. Zero overshoot |
 | `springBouncy` | Deliberate rewards only (a rating star). Rare |
 | `fade` | Opacity-only changes |
-| `press` | `whileTap` feedback (`scale: 0.97`) |
+| `press` | `whileTap` for your own Motion elements. Buttons in Kiln components press by themselves; don't add it to them |
 
 Also `springLand` (typed character landing), `easeOut`/`easeInOut` (tween curves), `popVariants` (menu entrance), `staggerParent`/`staggerChild`.
 
 - Animate **`transform` and `opacity` only** (`x`, `y`, `scale`, `rotate`, `opacity`). Never tween `width`, `height`, `top`, `left`, `margin`, `padding`. One-off height fold on a single element (accordion, alert dismiss) is the only exception.
-- **No `filter: blur()` in motion** (repainted every frame). Existing presets that blur do so on one small element only; don't add blur elsewhere.
+- **Nothing grows from 0:** entrances start at `scale: 0.97`.
+- **Icon swaps use `k-swap`** (two children of one grid cell, `data-on` on the visible one), never a hand-written fade.
+- **No `filter: blur()` in motion** (repainted every frame). `k-swap` and existing presets that blur do so on one small element only; don't add blur elsewhere.
 - **Never animate `x` and `width` of the same element together** (two engines desync and stutter). Scale a full-size element with `scaleX` from `transformOrigin` instead.
 - **Selection and hover indicators never travel.** A highlight, pill, ring, underline or tab marker belongs to each item and fades out on the old one and in on the new (`animate={{ opacity: on ? 1 : 0 }}`, `transition={fade}`, `initial={false}`, `pointer-events-none`). Content sits above it with `relative z-[1]`. Things that physically move (switch thumbs, slider handles, carousels, drawers, drag and drop) still travel.
 - `layoutId` is only for shared-element morphs (a card opening into its detail view, a lightbox). Never for indicators.
@@ -483,7 +497,8 @@ Any image, video or audio must be free to use: CC0, public domain, Unsplash lice
 Only when nothing in section 2 fits, even composed.
 
 1. **Location**: `kiln/components/<folder>/<Name>.tsx`, one component per file, PascalCase, in the folder whose purpose matches (section 2). Shared helper used by several folders goes in `components/shared/`.
-2. **Imports**: `cn` from `../../cn`, presets from `../../motion`, `Size` and `useControllable` from `../../controllable`. Other Kiln components by relative path. Nothing outside `kiln/`.
+2. **Feel**: type the props `& FeelProps`, start with `const [{ …props }, feel] = useFeelProps(kilnProps)` and call `useA11yProps(accessibilityFeatures, feel, FIT)`, where FIT is `CONTROL_FIT` (or `{ height: 40 }` when the height is fixed); leave it out for anything that is not a control; if the root has its own ref, `ref={joinRefs(rootProps.ref, ref)}` after the spread. Scroll areas get `k-scroll`.
+   **Imports**: `cn` from `../../cn`, presets from `../../motion`, `Size` and `useControllable` from `../../controllable`. Other Kiln components by relative path. Nothing outside `kiln/`.
 3. **Props**: export a typed `NameProps`; one-line JSDoc on the component and on every non-obvious prop; a default for every prop it can guess. Stateful: controllable via `useControllable` with the names in rule 7. A control takes `size?: Size` (default `md`) using `k-ctl-sm|md|lg`. `className` goes on the root (appended after the component's own classes); spread `...rest` onto the root element and `forwardRef` when it renders one meaningful element. Optional `label`/`aria-label` as in rule 8.
 4. **Both themes**: tokens only, check light and dark. Floating things get `shadow-float`; nothing else has a shadow.
 5. **Accessibility is required, not optional.** Every new component ships with it, the same day: roles, labels, focus-visible, arrows/Enter/Esc as the pattern requires; an `accessibilityFeatures` prop read with `useA11yProps` (spread `rootProps` on the root); and it honours every feature in section 10 that applies to what it does (anything that moves on its own: `calm`, `reduceMotion`, `noFlashing`; lines and marks: `highContrast`; colour that carries meaning: `colourSafe`; timers: `extendedTime`). Purely visual parts that repeat what other controls say are `aria-hidden` (or offer a `decorative` prop). Add its entry to `src/gallery/a11y-meta/` for the gallery's accessibility view. A component is not done without these.

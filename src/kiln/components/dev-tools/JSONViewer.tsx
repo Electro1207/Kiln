@@ -5,6 +5,7 @@ import { cn } from "../../cn";
 import { useControllable } from "../../controllable";
 import { fade, springSnappy } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 
@@ -100,9 +101,7 @@ function Leaf({ value, q }: { value: Json; q: string }) {
  * A JSON document as a tree. Branches fold and unfold; every row can copy its
  * path or its value; search marks matches and opens the branches that hold them.
  */
-export function JSONViewer({
-  data: input, title, defaultDepth = 1, expanded, defaultExpanded, onExpandedChange, query: queryProp, defaultQuery = "", onQueryChange, className, labels, icons, accessibilityFeatures,
-}: {
+export function JSONViewer(kilnProps: {
   data: unknown;
   title?: string;
   /** How many levels start open when `defaultExpanded` is not given. */
@@ -126,8 +125,11 @@ export function JSONViewer({
   icons?: Partial<JSONViewerIcons>;
   /** Accessibility features to add for this viewer only (`reduceMotion` and `calm` turn the caret without animating). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-}) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+} & FeelProps) {
+  const [{
+  data: input, title, defaultDepth = 1, expanded, defaultExpanded, onExpandedChange, query: queryProp, defaultQuery = "", onQueryChange, className, labels, icons, accessibilityFeatures,
+}, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = useMemo(() => ({ ...jsonViewerLabels, ...labels }), [labels]);
   const ic = useMemo(() => ({ ...jsonViewerIcons, ...icons }), [icons]);
   const data = input as Json;
@@ -260,7 +262,7 @@ export function JSONViewer({
             if (btn) { e.preventDefault(); btn.focus(); }
           }
         }}
-        className="relative max-h-[420px] overflow-auto p-2 font-mono text-[0.78125rem] leading-6"
+        className="relative max-h-[420px] k-scroll overflow-auto p-2 font-mono text-[0.78125rem] leading-6"
         initial={false}
         animate={{ opacity: 1 }}
         transition={fade}

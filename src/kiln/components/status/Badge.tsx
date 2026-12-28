@@ -2,6 +2,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import type { Size } from "../../controllable";
 import { cn } from "../../cn";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelFit, type FeelProps } from "../../feel";
 
 export type BadgeTone = "neutral" | "accent" | "positive" | "negative" | "warning" | "info";
 
@@ -15,8 +16,9 @@ export type BadgeProps = HTMLAttributes<HTMLSpanElement> & {
   children: ReactNode;
   /** Accessibility features to add here. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
+const FITS: Record<Size, FeelFit> = { sm: { height: 20 }, md: { height: 24 }, lg: { height: 28 } };
 const badgeSizes: Record<Size, string> = {
   sm: "h-5 px-2 text-[0.7188rem]",
   md: "h-6 px-2.5 text-xs",
@@ -53,8 +55,9 @@ const dotColour: Record<BadgeTone, string> = {
 };
 
 /** A short status or count. */
-export function Badge({ tone = "neutral", variant = "soft", dot, size = "md", children, className, accessibilityFeatures, style, ...rest }: BadgeProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function Badge(kilnProps: BadgeProps) {
+  const [{ tone = "neutral", variant = "soft", dot, size = "md", children, className, accessibilityFeatures, style, ...rest }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel, FITS[size]);
   return (
     <span
       {...rest}

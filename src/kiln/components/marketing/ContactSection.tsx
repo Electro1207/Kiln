@@ -8,6 +8,7 @@ import { Select } from "../pickers/Select";
 import { TextField } from "../text-input/TextField";
 import { Textarea } from "../text-input/Textarea";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by ContactSection. Pass a partial via `labels` to translate or reword. */
 export interface ContactSectionLabels {
@@ -75,8 +76,8 @@ export type ContactValues = { name: string; email: string; topic: string | null;
 export type ContactSectionProps = {
   title: ReactNode;
   description?: ReactNode;
-  offices: Office[];
-  topics: { value: string; label: string }[];
+  /** Your offices, with address and phone. */ offices: Office[];
+  /** What a message can be about. */ topics: { value: string; label: string }[];
   /** Resolve when sent; reject with an Error to show its message. */
   onSend?: (v: ContactValues) => Promise<void>;
   /** Override any UI text. Merged over `contactSectionLabels`. */
@@ -86,13 +87,14 @@ export type ContactSectionProps = {
   className?: string;
   /** Accessibility features to add for this section only. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /** Offices on one side, a short form on the other. Errors show once you try to send. */
-export function ContactSection({ title, description, offices, topics, onSend = () => wait(1000), labels, icons, className, accessibilityFeatures }: ContactSectionProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function ContactSection(kilnProps: ContactSectionProps) {
+  const [{ title, description, offices, topics, onSend = () => wait(1000), labels, icons, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...contactSectionLabels, ...labels };
   const ic = { ...contactSectionIcons, ...icons };
   const [v, setV] = useState<ContactValues>({ name: "", email: "", topic: null, message: "" });
@@ -126,11 +128,11 @@ export function ContactSection({ title, description, offices, topics, onSend = (
 
   return (
     <section {...rootProps} className={cn("@container w-full", className)}>
-      <div className="grid gap-10 @4xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @4xl:gap-12">
+      <div className="grid grid-cols-1 gap-10 @4xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @4xl:gap-12">
         <div>
           <h2 className="text-2xl font-semibold tracking-[-0.02em] text-ink text-balance @2xl:text-[1.75rem]">{title}</h2>
           {description && <p className="mt-3 text-[0.9375rem] leading-relaxed text-ink">{description}</p>}
-          <ul className="mt-8 grid gap-4 @xl:grid-cols-2 @4xl:grid-cols-1">
+          <ul className="mt-8 grid grid-cols-1 gap-4 @xl:grid-cols-2 @4xl:grid-cols-1">
             {offices.map((o) => (
               <li key={o.city} className="rounded-card bg-surface p-5">
                 <p className="text-[0.9375rem] font-medium text-ink">{o.city}</p>
@@ -182,7 +184,7 @@ export function ContactSection({ title, description, offices, topics, onSend = (
                 exit={{ opacity: 0, y: -8, transition: { duration: 0.16, ease: easeOut } }}
                 className="flex flex-col gap-5"
               >
-                <div className="grid gap-5 @xl:grid-cols-2">
+                <div className="grid grid-cols-1 gap-5 @xl:grid-cols-2">
                   <TextField label={l.name} autoComplete="name" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} error={show("name")} />
                   <TextField label={l.email} type="email" autoComplete="email" value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} error={show("email")} />
                 </div>

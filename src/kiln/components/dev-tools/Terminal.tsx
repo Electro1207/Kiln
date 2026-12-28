@@ -4,6 +4,7 @@ import { ArrowDown } from "lucide-react";
 import { cn } from "../../cn";
 import { fade, springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type TermTone = "plain" | "muted" | "green" | "red" | "yellow" | "blue" | "bold";
 /** One line of output: a list of coloured spans, like ANSI escapes. */
@@ -31,8 +32,8 @@ export interface TerminalLabels {
 export const terminalLabels: TerminalLabels = { output: "Terminal output", command: "Command", jumpToLatest: "Jump to latest" };
 
 export type TerminalProps = {
-  lines: TermLine[];
-  prompt?: string;
+  /** The lines, in order. */ lines: TermLine[];
+  /** Text before the cursor, e.g. `"$"`. */ prompt?: string;
   /** Text being typed at the prompt right now (for scripted demos). */
   typing?: string;
   /** Called when the person presses Enter on a command. */
@@ -46,7 +47,7 @@ export type TerminalProps = {
   icons?: Partial<TerminalIcons>;
   /** Accessibility features to add for this terminal only (`calm`, `reduceMotion` and `noFlashing` keep the caret solid instead of blinking and make the jump scroll instant). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 export interface TerminalIcons {
   /** Jump-to-latest pill. */
@@ -59,8 +60,9 @@ export const terminalIcons: TerminalIcons = { latest: <ArrowDown /> };
  * a real input. It follows new output while you are at the bottom; scroll up and
  * it stays put, with a button to jump back to the latest line.
  */
-export function Terminal({ lines, prompt = "$", typing, onCommand, title, height = 340, className, labels, icons, accessibilityFeatures }: TerminalProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function Terminal(kilnProps: TerminalProps) {
+  const [{ lines, prompt = "$", typing, onCommand, title, height = 340, className, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion || a11y.noFlashing;
   const lb = { ...terminalLabels, ...labels };
   const ic = useMemo(() => ({ ...terminalIcons, ...icons }), [icons]);
@@ -102,7 +104,7 @@ export function Terminal({ lines, prompt = "$", typing, onCommand, title, height
         role="log"
         aria-live="polite"
         aria-label={title ?? lb.output}
-        className="overflow-y-auto px-4 py-3 font-mono text-[0.8125rem] leading-[21px] [contain:strict]"
+        className="k-scroll overflow-y-auto px-4 py-3 font-mono text-[0.8125rem] leading-[21px] [contain:strict]"
         style={{ height }}
         onClick={() => input.current?.focus()}
       >

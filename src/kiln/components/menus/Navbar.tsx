@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { cn } from "../../cn";
 import { easeOut, spring, fade } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 export type NavLink = { label: string; href: string };
 
@@ -16,15 +17,15 @@ export interface NavbarLabels {
 export const navbarLabels: NavbarLabels = { closeMenu: "Close menu", openMenu: "Open menu" };
 
 export type NavbarProps = {
-  brand: ReactNode;
-  links: NavLink[];
+  /** Your logo or name, at the start of the bar. */ brand: ReactNode;
+  /** The links in the bar. */ links: NavLink[];
   /** The one action on the right, usually a Button. */
   action?: ReactNode;
   /** Small controls that stay in the bar at every width, beside the menu button on a phone (a theme switch, a search button). */
   utility?: ReactNode;
   /** Href of the current page. */
   current?: string;
-  onNavigate?: (href: string) => void;
+  /** Called with the link that was pressed, for a client-side router. */ onNavigate?: (href: string) => void;
   /** Keep the phone menu inside the bar's own box (for previews) instead of covering the screen. */
   contained?: boolean;
   /** Override any UI text. Merged over `navbarLabels`. */
@@ -32,10 +33,10 @@ export type NavbarProps = {
   className?: string;
   /** Accessibility features for this bar only. Hover and menu motion follow `reduceMotion` and `calm`; the rest (high contrast, large targets, text size) is page-wide. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** Menu button whose two lines turn into a cross. */
-export function MenuToggle({ open, onClick, controls, labels }: { open: boolean; onClick: () => void; controls?: string; labels?: Partial<NavbarLabels> }) {
+export function MenuToggle({ open, onClick, controls, labels }: { open: boolean; onClick: () => void; /** Id of the menu it opens. */ controls?: string; labels?: Partial<NavbarLabels> }) {
   const l = { ...navbarLabels, ...labels };
   return (
     <button
@@ -63,8 +64,9 @@ export function MenuToggle({ open, onClick, controls, labels }: { open: boolean;
 }
 
 /** Wordmark, a few links and one action. Below 640px of its own width the links fold into a menu. */
-export function Navbar({ brand, links, action, utility, current, onNavigate, contained, labels, className, accessibilityFeatures }: NavbarProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+export function Navbar(kilnProps: NavbarProps) {
+  const [{ brand, links, action, utility, current, onNavigate, contained, labels, className, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const id = useId();
   const [open, setOpen] = useState(false);
   const [hover, setHover] = useState<string | null>(null);
@@ -138,7 +140,7 @@ export function Navbar({ brand, links, action, utility, current, onNavigate, con
             exit={{ opacity: 0, y: -8, transition: { duration: 0.18, ease: easeOut } }}
             className={cn(
               "z-50 bg-surface px-4 pb-6 pt-2 @2xl:hidden",
-              contained ? "absolute inset-x-0 top-16 rounded-b-card shadow-float" : "fixed inset-x-0 bottom-0 top-16 overflow-y-auto",
+              contained ? "absolute inset-x-0 top-16 rounded-b-card shadow-float" : "fixed inset-x-0 bottom-0 top-16 k-scroll overflow-y-auto",
             )}
           >
             <motion.ul

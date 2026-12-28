@@ -4,7 +4,8 @@ import { Check, ClipboardCheck, Package, PackageCheck, Truck } from "lucide-reac
 import { cn } from "../../cn";
 import { fade, springFirm } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
-import { useMediaQuery } from "../shared/useOverlay";
+import { useRoomy } from "../shared/useOverlay";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type ShipmentStep = {
   /** Unique id, used by `current`. */
@@ -69,7 +70,7 @@ export type ShipmentTrackerProps = Omit<HTMLAttributes<HTMLOListElement>, "child
   icons?: Partial<ShipmentTrackerIcons>;
   /** Accessibility features to add for this tracker only. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** One part of the line between two dots. Fills along its length with a spring that stops dead. */
 function Segment({ filled, vertical, hidden }: { filled: boolean; vertical: boolean; hidden?: boolean }) {
@@ -122,26 +123,26 @@ function Dot({ state, icon, check }: { state: "done" | "current" | "upcoming"; i
 /**
  * Where a parcel is: ordered, shipped, out for delivery, delivered, with the time of each.
  * The line fills towards the current step with a spring, the current step is marked with
- * `aria-current="step"`, and on a phone it runs top to bottom.
+ * `aria-current="step"`, and in a narrow space it runs top to bottom.
  */
 export const ShipmentTracker = forwardRef<HTMLOListElement, ShipmentTrackerProps>(function ShipmentTracker(
-  { steps = shipmentSteps, current, orientation = "auto", labels, icons, accessibilityFeatures, className, style, ...rest },
+  kilnProps,
   ref,
 ) {
+  const [{ steps = shipmentSteps, current, orientation = "auto", labels, icons, accessibilityFeatures, className, style, ...rest }, feel] = useFeelProps(kilnProps);
   const l = { ...shipmentTrackerLabels, ...labels, state: { ...shipmentTrackerLabels.state, ...labels?.state } };
   const ic = useMemo(() => ({ ...shipmentTrackerIcons, ...icons }), [icons]);
-  const { rootProps } = useA11yProps(accessibilityFeatures);
-  const wide = useMediaQuery("(min-width: 640px)");
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
+  const [wide, box] = useRoomy(520);
   const vertical = orientation === "vertical" || (orientation === "auto" && !wide);
   const at = typeof current === "number" ? current : Math.max(0, steps.findIndex((s) => s.id === current));
   const last = steps.length - 1;
 
   return (
     <ol
-      ref={ref}
       aria-label={l.list}
       {...rest}
-      {...rootProps}
+      {...rootProps} ref={joinRefs(joinRefs(rootProps.ref, box), ref)}
       className={cn("flex w-full", vertical ? "flex-col" : "items-start", className)}
       style={{ ...rootProps.style, ...style }}
     >

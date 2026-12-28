@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { cn } from "../../cn";
 import { fade, springFirm } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by MultiStepLoader. Pass a partial via `labels` to translate or reword. */
 export interface MultiStepLoaderLabels {
@@ -30,7 +31,7 @@ export const multiStepLoaderIcons: MultiStepLoaderIcons = {
 };
 
 export type MultiStepLoaderProps = {
-  steps: string[];
+  /** What each step says, in order. */ steps: string[];
   /** Index of the step in progress; steps before it are done. steps.length means all done. */
   current: number;
   className?: string;
@@ -40,15 +41,16 @@ export type MultiStepLoaderProps = {
   icons?: Partial<MultiStepLoaderIcons>;
   /** Accessibility features to add here. The loader never advances by itself (`current` is yours), so `extendedTime` changes nothing; `calm` and `reduceMotion` fill the line without animating. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * A checklist that completes itself: each step's mark turns from waiting to
  * working to done, and a line fills down the list as it goes. Marks fade
  * between states in one cell; only the line moves.
  */
-export function MultiStepLoader({ steps, current, className, labels, icons, accessibilityFeatures }: MultiStepLoaderProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function MultiStepLoader(kilnProps: MultiStepLoaderProps) {
+  const [{ steps, current, className, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion;
   const l = { ...multiStepLoaderLabels, ...labels };
   const ic = { ...multiStepLoaderIcons, ...icons };
@@ -81,14 +83,12 @@ export function MultiStepLoader({ steps, current, className, labels, icons, acce
               <motion.span initial={false} animate={{ opacity: state === "active" ? 1 : 0 }} transition={fade} className="grid size-5 place-items-center rounded-full bg-surface">
                 <span className={cn("grid size-5 place-items-center text-accent [&>svg]:size-5", state === "active" && !still && "animate-spin")} aria-hidden>{ic.spinner}</span>
               </motion.span>
-              <motion.span
-                initial={false}
-                animate={{ opacity: state === "done" ? 1 : 0 }}
-                transition={fade}
-                className="grid size-5 place-items-center rounded-full bg-btn-primary text-btn-primary-ink [&>svg]:size-3 [&>svg]:[stroke-width:3]"
+              <span
+                data-on={state === "done" || undefined}
+                className="k-swap grid size-5 place-items-center rounded-full bg-btn-primary text-btn-primary-ink [&>svg]:size-3 [&>svg]:[stroke-width:3]"
               >
                 {ic.check}
-              </motion.span>
+              </span>
             </span>
             <span className={cn("text-sm leading-5 transition-colors duration-300", state === "waiting" ? "text-faint" : state === "active" ? "text-ink" : "text-muted")}>
               {label}

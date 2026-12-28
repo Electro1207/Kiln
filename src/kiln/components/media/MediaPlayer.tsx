@@ -6,6 +6,7 @@ import { useControllable } from "../../controllable";
 import { easeInOut, fade, springSnappy, springSoft } from "../../motion";
 import { Slider } from "../choice-controls/Slider";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by MediaPlayer. Pass a partial via `labels` to translate or reword. */
 export interface MediaPlayerLabels {
@@ -84,10 +85,10 @@ export const mediaPlayerIcons: MediaPlayerIcons = {
 
 export type MediaPlayerProps = {
   title: string;
-  artist: string;
+  /** Name under the title. */ artist: string;
   /** Length in seconds. The file's own length wins once it loads. */
   duration: number;
-  cover?: { src: string; alt: string };
+  /** Cover picture. */ cover?: { src: string; alt: string };
   /**
    * A real audio file (a video file works too; only its sound plays). Without
    * one the player runs a silent clock of `duration` seconds, so the controls
@@ -135,7 +136,7 @@ export type MediaPlayerProps = {
   defaultCurrentTime?: number;
   /** Fires on every seek and about once a second while playing, with the exact position in seconds. */
   onTimeChange?: (time: number) => void;
-};
+} & FeelProps;
 
 const fmt = (s: number) => {
   const t = Math.max(0, Math.floor(s));
@@ -155,14 +156,15 @@ const PAUSE = ["M6 5 L10 5 L10 19 L6 19 Z", "M14 5 L18 5 L18 19 L14 19 Z"];
  * it moves on transforms: the played part of the waveform is revealed by two
  * opposite translations, never by changing a width.
  */
-export function MediaPlayer({
+export function MediaPlayer(kilnProps: MediaPlayerProps) {
+  const [{
   title, artist, duration, cover, src, peaks, labels, icons, className, accessibilityFeatures,
   playing: playingProp, defaultPlaying = false, onPlayingChange,
   volume: volumeProp, defaultVolume = 70, onVolumeChange,
   muted: mutedProp, defaultMuted = false, onMutedChange,
   currentTime, defaultCurrentTime = 0, onTimeChange,
-}: MediaPlayerProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+}, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const still = a11y.calm || a11y.reduceMotion || a11y.noFlashing;
   const l = { ...mediaPlayerLabels, ...labels };
   const ic = useMemo(() => ({ ...mediaPlayerIcons, ...icons }), [icons]);
@@ -294,7 +296,7 @@ export function MediaPlayer({
   return (
     <div
       {...rootProps}
-      className={cn("w-full min-w-0 rounded-[20px] border border-line bg-surface p-4 sm:p-5", className)}
+      className={cn("@container w-full min-w-0 rounded-[20px] border border-line bg-surface p-4 @xl:p-5", className)}
       role="group"
       aria-label={l.player(title, artist)}
     >
@@ -313,7 +315,7 @@ export function MediaPlayer({
 
       <div className="flex items-center gap-4">
         {cover && (
-          <div className="relative size-[76px] shrink-0 sm:size-[96px]">
+          <div className="relative size-[76px] shrink-0 @xl:size-[96px]">
             <motion.img
               decoding="async"
               src={cover.src}
@@ -400,7 +402,6 @@ export function MediaPlayer({
             type="button"
             onClick={() => setRate(nextRate)}
             aria-label={l.speed(rate, nextRate)}
-            whileTap={{ scale: 0.94 }}
             transition={springSnappy}
             className="h-8 min-w-12 rounded-full bg-raised px-2.5 text-[0.8125rem] font-semibold tabular text-ink transition-colors duration-200 hover:bg-active"
           >
@@ -416,7 +417,6 @@ export function MediaPlayer({
             type="button"
             onClick={toggle}
             aria-label={playing ? l.pause : l.play}
-            whileTap={{ scale: 0.92 }}
             transition={springSnappy}
             className="grid size-14 place-items-center rounded-full bg-btn-primary text-btn-primary-ink transition-colors duration-200 hover:bg-btn-primary-hover [&>svg]:size-6"
           >
@@ -428,12 +428,12 @@ export function MediaPlayer({
               </svg>
             ) : (
               <span className="grid [&>*]:[grid-area:1/1] [&_svg]:size-6" aria-hidden>
-                <motion.span className="grid place-items-center" initial={false} animate={{ opacity: playing ? 0 : 1 }} transition={fade}>
+                <span className="k-swap grid place-items-center" data-on={!playing || undefined}>
                   {ic.play ?? <PlayShape paths={PLAY} />}
-                </motion.span>
-                <motion.span className="grid place-items-center" initial={false} animate={{ opacity: playing ? 1 : 0 }} transition={fade}>
+                </span>
+                <span className="k-swap grid place-items-center" data-on={playing || undefined}>
                   {ic.pause ?? <PlayShape paths={PAUSE} />}
-                </motion.span>
+                </span>
               </span>
             )}
           </motion.button>
@@ -457,7 +457,7 @@ export function MediaPlayer({
             </span>
           </RoundBtn>
           <Slider
-            className="hidden w-20 sm:block"
+            className="hidden w-20 @xl:block"
             ariaLabel={l.volume}
             value={[vol]}
             onChange={([v]) => {
@@ -515,7 +515,6 @@ function RoundBtn({ label, onClick, children, iconClass }: { label: string; onCl
       type="button"
       aria-label={label}
       onClick={onClick}
-      whileTap={{ scale: 0.9 }}
       transition={springSnappy}
       className={cn("grid size-10 place-items-center rounded-full text-muted transition-colors duration-200 hover:bg-raised hover:text-ink", iconClass)}
     >

@@ -4,6 +4,7 @@ import { ArrowDown } from "lucide-react";
 import { cn } from "../../cn";
 import { springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { CONTROL_FIT, useFeelProps, type FeelProps } from "../../feel";
 
 /** Text used by ScrollHint. Pass a partial via `labels` to translate or reword. */
 export interface ScrollHintLabels {
@@ -33,15 +34,16 @@ export type ScrollHintProps = {
   icons?: Partial<ScrollHintIcons>;
   /** Accessibility features for this hint only. `calm` and `reduceMotion` hold the arrow still and make the scroll instant. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /**
  * The quiet invitation at the foot of a first screen: a line of text and an arrow that nudges down
  * every couple of seconds. It is a real button: pressed, it scrolls smoothly to `target` (instantly
  * with reduced motion, and the arrow then stays still). Position it yourself.
  */
-export function ScrollHint({ target, onClick, show = true, className, labels, icons, accessibilityFeatures }: ScrollHintProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+export function ScrollHint(kilnProps: ScrollHintProps) {
+  const [{ target, onClick, show = true, className, labels, icons, accessibilityFeatures }, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel, CONTROL_FIT);
   const l = { ...scrollHintLabels, ...labels };
   const ic = { ...scrollHintIcons, ...icons };
   return (

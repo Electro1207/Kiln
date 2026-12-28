@@ -7,6 +7,7 @@ import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
 import { AnchoredLayer, RowHighlight, SwapText, optionClass } from "../shared/Anchored";
 import { DropdownMenu } from "../menus/DropdownMenu";
 import { useControllable } from "../../controllable";
+import { useFeelProps, type FeelProps } from "../../feel";
 
 /** Icons used by FilterBar. Pass a partial via `icons` to swap any of them. */
 export interface FilterBarIcons {
@@ -41,24 +42,24 @@ export type SortOption = { id: string; label: string };
 export type SavedView = { id: string; label: string; query?: string; filters: FilterValues; sort?: string };
 
 export type FilterBarProps = {
-  fields: FilterField[];
+  /** What can be filtered, and how. */ fields: FilterField[];
   /** Active filters by field id; leave out to let the bar keep them. */
   filters?: FilterValues;
   /** Starting filters when uncontrolled. */
   defaultFilters?: FilterValues;
-  onFiltersChange?: (f: FilterValues) => void;
+  /** Called with every filter that is set. */ onFiltersChange?: (f: FilterValues) => void;
   /** Search text; leave out to let the bar keep it. */
   query?: string;
   /** Starting search text when uncontrolled. */
   defaultQuery?: string;
-  onQueryChange?: (q: string) => void;
-  sorts?: SortOption[];
+  /** Called with the search text. */ onQueryChange?: (q: string) => void;
+  /** The ways to sort. */ sorts?: SortOption[];
   /** Chosen sort id; leave out to let the bar keep it. */
   sort?: string;
   /** Starting sort id when uncontrolled. */
   defaultSort?: string;
-  onSortChange?: (id: string) => void;
-  views?: SavedView[];
+  /** Called with the id of the sort picked. */ onSortChange?: (id: string) => void;
+  /** Saved sets of filters. */ views?: SavedView[];
   /** Shown after the controls, e.g. "12 results". */
   summary?: string;
   /** Search field label and placeholder. Wins over `labels.search`. */
@@ -70,7 +71,7 @@ export type FilterBarProps = {
   className?: string;
   /** Accessibility features to add for this component only. Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** Text used by FilterBar. Pass a partial via `labels` to translate or reword. */
 export interface FilterBarLabels {
@@ -205,11 +206,12 @@ function FilterChip({ field, value, onChange, onRemove, autoOpen, l, ic }: {
  * Search, filter chips with their own editors, a sort menu and saved views.
  * Each active filter is a chip; "Clear all" appears once anything is set.
  */
-export function FilterBar({
+export function FilterBar(kilnProps: FilterBarProps) {
+  const [{
   fields, filters: filtersProp, defaultFilters = {}, onFiltersChange, query: queryProp, defaultQuery = "", onQueryChange,
   sorts, sort: sortProp, defaultSort, onSortChange, views, summary, searchLabel, labels, icons, className, accessibilityFeatures,
-}: FilterBarProps) {
-  const { rootProps } = useA11yProps(accessibilityFeatures);
+}, feel] = useFeelProps(kilnProps);
+  const { rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...filterBarLabels, ...labels };
   const ic = { ...filterBarIcons, ...icons };
   const search = searchLabel ?? l.search;
@@ -242,7 +244,7 @@ export function FilterBar({
   return (
     <div {...rootProps} className={cn("flex w-full flex-col gap-3", className)}>
       {views && views.length > 0 && (
-        <div role="tablist" aria-label={l.savedViews} className="flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div role="tablist" aria-label={l.savedViews} className="flex gap-1 k-scroll overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {views.map((v) => {
             const on = currentView?.id === v.id;
             return (
@@ -304,9 +306,9 @@ export function FilterBar({
               <motion.span
                 key={fid}
                 layout="position"
-                initial={{ opacity: 0, scale: 0.94 }}
+                initial={{ opacity: 0, scale: 0.97 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.12 } }}
+                exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.12 } }}
                 transition={springFirm}
                 className="inline-flex"
               >

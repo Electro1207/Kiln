@@ -4,6 +4,7 @@ import { cn } from "../../cn";
 import { easeInOut, fade } from "../../motion";
 import { SwapText } from "../shared/Anchored";
 import { ChartPatternDefs, ChartShell, chartA11yLabels, patternStyle, patternUrl, rovingNext, summariseParts, useChartA11y, type ChartA11yLabels, type ChartA11yProps } from "./ChartA11y";
+import { useFeelProps } from "../../feel";
 
 export type DonutSegment = { label: string; value: number };
 
@@ -21,7 +22,7 @@ export type DonutChartProps = {
   centreLabel?: ReactNode;
   format?: (v: number) => string;
   size?: number;
-  thickness?: number;
+  /** Width of the ring, in pixels. */ thickness?: number;
   className?: string;
   /** Override any UI text. Merged over `donutChartLabels`. */
   labels?: Partial<DonutChartLabels>;
@@ -43,9 +44,10 @@ function arc(cx: number, cy: number, r: number, a0: number, a1: number) {
  * segment comes from the pointer's angle around the centre, so the gaps between
  * segments belong to a segment too and nothing flickers.
  */
-export function DonutChart({ data, title, centreLabel, format = String, size = 200, thickness = 22, className, labels, accessibilityFeatures, tableToggle }: DonutChartProps) {
+export function DonutChart(kilnProps: DonutChartProps) {
+  const [{ data, title, centreLabel, format = String, size = 200, thickness = 22, className, labels, accessibilityFeatures, tableToggle }, feel] = useFeelProps(kilnProps);
   const l = { ...donutChartLabels, ...labels };
-  const ca = useChartA11y({ accessibilityFeatures, tableToggle });
+  const ca = useChartA11y({ accessibilityFeatures, tableToggle, ...feel });
   // One-off entrances (draw, grow, fade in) are skipped under calm, reduced motion and no flashing.
   const still = ca.a11y.calm || ca.a11y.reduceMotion || ca.a11y.noFlashing;
   const pid = `${ca.uid}-p`;
@@ -90,7 +92,7 @@ export function DonutChart({ data, title, centreLabel, format = String, size = 2
       table={{ caption: title, columns: [l.label, l.value, l.share], rows: data.map((d) => [d.label, format(d.value), `${Math.round((d.value / total) * 100)}%`]) }}
       labels={labels}
       className={className}
-      bodyClassName="flex flex-col items-center gap-5 sm:flex-row sm:gap-8"
+      bodyClassName="flex flex-wrap items-center gap-x-8 gap-y-5"
     >
       <div className="relative shrink-0" style={{ width: size, height: size }}>
         <svg
@@ -138,7 +140,7 @@ export function DonutChart({ data, title, centreLabel, format = String, size = 2
           </div>
         </div>
       </div>
-      <ul className="flex min-w-0 flex-col gap-0.5 self-stretch sm:self-center" onPointerLeave={() => setHover(null)} aria-label={`Legend. ${l.keysHint}`}>
+      <ul className="flex min-w-0 max-w-full flex-col gap-0.5" onPointerLeave={() => setHover(null)} aria-label={`Legend. ${l.keysHint}`}>
         {data.map((d, i) => (
           <li key={d.label}>
             <button

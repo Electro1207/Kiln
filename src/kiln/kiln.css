@@ -140,25 +140,52 @@
   ::-webkit-scrollbar-thumb:hover { background-color: var(--k-faint); }
 }
 
-/* Theme switch: the new theme opens as a circle from the toggle.
-   ThemeProvider sets --k-reveal-x / --k-reveal-y before the transition. */
+/* Theme switch: the new theme spreads from the toggle like a drop of ink. theme.tsx draws the blot
+   (or a plain circle, with transition="circle") and animates it on ::view-transition-new(root). */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
-::view-transition-new(root) {
-  animation: kiln-reveal 620ms cubic-bezier(0.65, 0, 0.35, 1) both;
-}
-@keyframes kiln-reveal {
-  from { clip-path: circle(0px at var(--k-reveal-x, 50%) var(--k-reveal-y, 0%)); }
-  to   { clip-path: circle(var(--k-reveal-r, 150vmax) at var(--k-reveal-x, 50%) var(--k-reveal-y, 0%)); }
-}
 
+/* Feel (src/kiln/feel.tsx) ------------------------------------------------- */
+
+/* Two icons in one cell, only one of them on: they cross-fade through a small blur. */
+.k-swap { transition: opacity 180ms ease-out, scale 180ms ease-out, filter 180ms ease-out; }
+.k-swap:not([data-on]) { opacity: 0; scale: 0.97; filter: blur(var(--k-icon-blur, 4px)); pointer-events: none; }
+/* An icon that arrives on its own. */
+.k-icon-in { animation: k-icon-in 180ms ease-out; }
+@keyframes k-icon-in { from { filter: blur(var(--k-icon-blur, 4px)); } }
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-new(root) { animation: none; }
+  .k-swap { transition-duration: 10ms; }
+  .k-swap:not([data-on]) { scale: 1; filter: none; }
+  .k-icon-in { animation: none; }
 }
-:root[data-k-reduce-motion]::view-transition-new(root) { animation: none; }
+[data-k-reduce-motion] .k-swap { transition-duration: 10ms; }
+[data-k-reduce-motion] .k-swap:not([data-on]) { scale: 1; filter: none; }
+
+/* A placeholder keeps its space but stays unseen for a moment, so quick content never flashes one. */
+@keyframes k-hold { from, to { visibility: hidden; } }
+
+/* What is inside a component follows its box (`scale="dynamic"`); feel.tsx sets --k-scale. */
+:where([data-k-fit="height"], .k-press) { max-width: 100%; }
+[data-k-tight] > * { min-width: 0; max-width: 100%; }
+[data-k-scaled=""] > * { zoom: var(--k-scale); }
+[data-k-scaled="text"] > svg { zoom: var(--k-scale); }
+
+/* Fitts: on a touch screen small controls answer in a 44px area, without looking any bigger. */
+@media (pointer: coarse) {
+  .k-touch { position: relative; }
+  .k-touch::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--k-hit, 44px));
+    height: max(100%, var(--k-hit, 44px));
+    translate: -50% -50%;
+  }
+}
 
 .tabular { font-variant-numeric: tabular-nums; }
 

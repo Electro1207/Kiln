@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { cn } from "../../cn";
 import { fade, springSoft } from "../../motion";
 import { useA11yProps, type AccessibilityFeaturesProp } from "../../a11y";
+import { useFeelProps, joinRefs, type FeelProps } from "../../feel";
 
 export type CalendarTone = "accent" | "info" | "positive" | "warning" | "negative";
 
@@ -18,10 +19,10 @@ export type CalendarEvent = {
 export type WeekCalendarProps = {
   /** The days to show, in order (usually seven). */
   days: Date[];
-  events: CalendarEvent[];
+  /** The events to place on the calendar. */ events: CalendarEvent[];
   /** First and last hour on the grid. */
   startHour?: number;
-  endHour?: number;
+  /** Last hour shown, from 0 to 24. */ endHour?: number;
   /** "Now", for the current-time line and today's mark. */
   now?: Date;
   /** Height of one hour, in px. */
@@ -33,11 +34,11 @@ export type WeekCalendarProps = {
   /** Override any UI text. Merged over `weekCalendarLabels`. */
   labels?: Partial<WeekCalendarLabels>;
   onSelect?: (event: CalendarEvent) => void;
-  selectedId?: string | null;
+  /** Id of the event that is selected. */ selectedId?: string | null;
   className?: string;
   /** Accessibility features to add for this calendar only (`highContrast` outlines every event; `reduceMotion` and `calm` stop the fades). Adds to the person's own settings, never removes them. */
   accessibilityFeatures?: AccessibilityFeaturesProp;
-};
+} & FeelProps;
 
 /** Text used by WeekCalendar. Pass a partial via `labels` to translate or reword. */
 export interface WeekCalendarLabels {
@@ -99,10 +100,11 @@ function layoutDay(evts: CalendarEvent[]) {
  * column. Below 640px of its own width it becomes a one-day scheduler with a
  * strip of days to switch between.
  */
-export function WeekCalendar({
+export function WeekCalendar(kilnProps: WeekCalendarProps) {
+  const [{
   days, events, startHour = 7, endHour = 23, now, hourHeight = 48, height = 520, locale = "en-US", labels, onSelect, selectedId, className, accessibilityFeatures,
-}: WeekCalendarProps) {
-  const { a11y, rootProps } = useA11yProps(accessibilityFeatures);
+}, feel] = useFeelProps(kilnProps);
+  const { a11y, rootProps } = useA11yProps(accessibilityFeatures, feel);
   const l = { ...weekCalendarLabels, ...labels };
   const root = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -134,7 +136,7 @@ export function WeekCalendar({
   // [contain:inline-size] on the root: the measured width must never depend on the children it sizes,
   // or a content-sized parent could grow it without end.
   return (
-    <div {...rootProps} ref={root} className={cn("flex w-full min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface [contain:inline-size]", className)}>
+    <div {...rootProps} ref={joinRefs(rootProps.ref, root)}  className={cn("flex w-full min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface [contain:inline-size]", className)}>
       {narrow && (
         <div role="tablist" aria-label={l.day} className="grid grid-cols-7 gap-1 border-b border-line p-2">
           {days.map((d, i) => {
@@ -212,7 +214,7 @@ export function WeekCalendar({
         </div>
       )}
 
-      <div ref={scroller} className="relative overflow-y-auto" style={{ height }}>
+      <div ref={scroller} className="relative k-scroll overflow-y-auto" style={{ height }}>
         <div className="relative grid" style={{ gridTemplateColumns: `56px repeat(${shown.length}, minmax(0, 1fr))`, height: span * hourHeight }}>
           <div className="relative" aria-hidden>
             {Array.from({ length: span }, (_, h) => (
