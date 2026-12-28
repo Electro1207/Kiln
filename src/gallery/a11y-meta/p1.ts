@@ -1,6 +1,15 @@
 import type { A11yMetaMap } from "./types";
 
 export const meta: A11yMetaMap = {
+  "feel": {
+    features: ["reduceMotion", "largeTargets"],
+    keys: [["Enter or Space", "Presses a button with the same shrink a pointer gives"]],
+    notes: [
+      "Reduced motion removes the press, the pulse, the rubber band and the blur; the tick still fades in.",
+      "Success is announced as well as drawn, and the button is never disabled while the tick shows.",
+      "Under large targets the page's 44px rule wins, and dynamic scaling stands aside.",
+    ],
+  },
   "accessibility-menu": {
     features: ["reduceMotion", "largeTargets", "textScale", "strongFocus"],
     pattern: "Dialog (non-modal) with toggle buttons and switches",

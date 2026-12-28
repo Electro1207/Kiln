@@ -182,7 +182,7 @@ export function ModelPickerDemo() {
         <ModelPicker label="Model" models={MODELS} value={value} onChange={setValue} />
         <p className="text-[13px] text-muted">{picked ? `${picked.name} is driving. Type a letter to jump, arrows to move, Enter to choose.` : "Nothing chosen yet."}</p>
       </div>
-      <div className="grid w-full max-w-2xl gap-6 sm:grid-cols-2">
+      <div className="grid grid-cols-1 w-full max-w-2xl gap-6 @xl:grid-cols-2">
         <Variant label="Small, nothing chosen">
           <ModelPicker aria-label="Model, small" size="sm" models={MODELS} placeholder="Pick a ship's computer" />
         </Variant>
@@ -226,7 +226,7 @@ export function UsageMeterDemo() {
           </Button>
         </div>
       </div>
-      <div className="grid w-full max-w-3xl gap-6 sm:grid-cols-3">
+      <div className="grid grid-cols-1 w-full max-w-3xl gap-6 @xl:grid-cols-3">
         <UsageMeter label="Plenty of power" used={42_000} limit={200_000} size="sm" />
         <UsageMeter label="Shields at 88%" used={88_000} limit={100_000} unit="credits" size="sm" />
         <UsageMeter label="Over the limit" used={112_000} limit={100_000} unit="credits" size="sm" />
@@ -284,7 +284,7 @@ export function VoiceInputDemo() {
           <Button size="sm" variant="ghost" onClick={() => setText("Help me, Obi-Wan Kenobi. You're my only hope.")}>Use a sample message</Button>
         </div>
       </div>
-      <div className="grid w-full max-w-xl gap-6 sm:grid-cols-2">
+      <div className="grid grid-cols-1 w-full max-w-xl gap-6 @xl:grid-cols-2">
         <Variant label="Small, with 10 bars">
           <VoiceInput size="sm" bars={10} />
         </Variant>
@@ -319,7 +319,7 @@ export function CouponFieldDemo() {
   const money = (c: number) => `$${(c / 100).toFixed(2)}`;
   return (
     <Stage align="start" className="flex-col gap-8">
-      <div className="grid w-full max-w-3xl gap-8 sm:grid-cols-2">
+      <div className="grid grid-cols-1 w-full max-w-3xl gap-8 @xl:grid-cols-2">
         <div className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5">
           <CouponField
             value={code}
@@ -366,7 +366,7 @@ export function ShipmentTrackerDemo() {
   const last = PARCEL.length - 1;
   return (
     <Stage align="start" className="flex-col gap-8">
-      <div className="flex w-full max-w-3xl flex-col gap-5 rounded-card border border-line bg-surface p-5 sm:p-6">
+      <div className="flex w-full max-w-3xl flex-col gap-5 rounded-card border border-line bg-surface p-5 @xl:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <p className="text-sm font-medium text-ink">Order 1138: one flux capacitor</p>
           <p className="text-[13px] text-muted">{step === last ? "Delivered. Your parcel is back in time." : "On its way to 1955."}</p>

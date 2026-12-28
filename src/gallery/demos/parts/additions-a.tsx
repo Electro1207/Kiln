@@ -409,9 +409,9 @@ export function TableOfContentsDemo() {
   const [at, setAt] = useState("");
   return (
     <Stage align="start" className="flex-col items-stretch gap-3">
-      <div ref={scroller} className="relative h-96 overflow-y-auto rounded-card border border-line bg-surface">
-        <div className="grid gap-6 p-5 sm:grid-cols-[minmax(0,1fr)_13rem]">
-          <div ref={article} className="order-2 flex flex-col gap-5 sm:order-1">
+      <div ref={scroller} className="relative h-96 k-scroll overflow-y-auto rounded-card border border-line bg-surface">
+        <div className="grid grid-cols-1 gap-6 p-5 @xl:grid-cols-[minmax(0,1fr)_13rem]">
+          <div ref={article} className="order-2 flex flex-col gap-5 @xl:order-1">
             <h1 className="text-xl font-semibold text-ink">Jurassic Park field guide</h1>
             {SECTIONS.map((s) => (
               <section key={s.title} className="flex flex-col gap-3">
@@ -427,7 +427,7 @@ export function TableOfContentsDemo() {
               </section>
             ))}
           </div>
-          <div className="order-1 sm:order-2">
+          <div className="order-1 @xl:order-2">
             <TableOfContents container={article} scroller={scroller} offset={24} sticky={wide} top={0} onChange={setAt} />
           </div>
         </div>

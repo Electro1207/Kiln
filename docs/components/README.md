@@ -1,0 +1,30 @@
+# Components
+
+- [Tokens](tokens.md): The colours, type and springs every component is made from. Change them once and the whole library follows.
+- [Primitives](primitives.md): The small pieces underneath everything else: the theme switch, colorways, scrolling, rules and images.
+- [Accessibility](accessibility.md): Let people tune the page to themselves: a menu of profiles, a scope and a prop for developers, a skip link, hidden text and a live announcer.
+- [Buttons & links](buttons.md): Everything you press: buttons, toggles, groups, copy, hold to confirm and links.
+- [Text input](text-input.md): Fields you type into, from a single line to rich text, with codes, phone numbers, money and mentions.
+- [Choice controls](choice.md): Checkboxes, radios, switches, sliders, stars and colours: picking from what is on screen.
+- [Pickers](pickers.md): Choosing from a list that opens: selects, comboboxes, tags, dates, times, slots and files.
+- [Forms](forms.md): Whole forms and the patterns inside them: sign-in, settings, editing in place, uploads and key–value lists.
+- [Menus & bars](menus.md): Getting around an app: bars, sidebars, menus, mega menus and the command palette.
+- [Wayfinding](wayfinding.md): Finding your place inside a page or a flow: tabs, accordions, breadcrumbs, pages and steps.
+- [Overlays](overlays.md): Things that float above the page: dialogs, drawers, popovers, tooltips, hover cards and the lightbox.
+- [Notices](notices.md): Telling people what happened: toasts, alerts, banners, field messages, undo and notifications.
+- [Status & loading](status.md): Badges, progress, spinners, skeletons and empty states: what is going on, and what to do when nothing is.
+- [Guidance](guidance.md): Showing people around: tours, onboarding and the shortcut sheet.
+- [Data display](display.md): Showing facts at a glance: avatars, tags, keys, stats, lists, timelines and code.
+- [Tables & lists](tables.md): Rows of data, from a plain table to a grid you can sort and a list of ten thousand.
+- [Charts](charts.md): Bars, lines, areas, donuts, gauges, funnels, radars, treemaps, heatmaps and flows, drawn in SVG.
+- [Cards](cards.md): Containers for one thing each: plain, pictured, selectable, expanding, tilting, floating and priced.
+- [Media](media.md): Players, carousels and galleries for video, sound and pictures.
+- [App shells](shells.md): Whole-screen layouts: sidebars, stacked pages, headings, grid and stacked lists, a dashboard.
+- [Workspace](workspace.md): Tools people work in all day: trees, boards, sortable lists, panels, calendars, files and filters.
+- [Communication](communication.md): Talking to people: chat, comments, a feed and the composer.
+- [AI interfaces](ai.md): Conversations with a model: prompts, streaming, reasoning, sources, tool calls and suggestions.
+- [Developer tools](devtools.md): For people who read code: diffs, JSON, a terminal and a live log.
+- [Commerce](commerce.md): Selling things: galleries, quick view, the cart, checkout, reviews, filters, orders and invoices.
+- [Marketing](marketing.md): Sections for a public site: heroes, features, stats, pricing calls, FAQs, testimonials, blogs and footers.
+- [Text effects](text-effects.md): Words that arrive, type, rotate and decode, with nothing reflowing around them.
+- [Effects](effects.md): Loops and pointer effects that hum on the compositor: docks, beams, orbits, lists, parallax and scroll stories.

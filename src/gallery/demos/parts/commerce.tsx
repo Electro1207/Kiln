@@ -41,9 +41,9 @@ const TEAPOT = (["front", "back", "lid", "handle", "relief"] as const).map((v) =
 export function GalleryDemo() {
   return (
     <Stage>
-      <div className="grid w-full max-w-3xl items-start gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] md:gap-10">
+      <div className="grid grid-cols-1 w-full max-w-3xl items-start gap-6 @2xl:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] @2xl:gap-10">
         <ProductGallery images={TEAPOT} />
-        <div className="flex flex-col gap-2 md:pt-2">
+        <div className="flex flex-col gap-2 @2xl:pt-2">
           <p className="text-[13px] text-muted">The Mad Hatter collection</p>
           <h4 className="text-xl font-semibold tracking-[-0.01em] text-ink">Six o’clock teapot</h4>
           <p className="text-lg text-ink tabular">{formatMoney(18500)}</p>
@@ -65,7 +65,7 @@ function ProductCard({ p, onQuick }: { p: DemoProduct; onQuick?: () => void }) {
         <img decoding="async" src={thumb(p).src} alt={thumb(p).alt} className="aspect-square w-full object-cover transition-transform duration-500 ease-out-soft group-hover:scale-[1.03]" />
         {p.compareAt && <span className="absolute left-3 top-3 rounded-full bg-btn-danger px-2.5 py-1 text-xs font-medium text-btn-danger-ink">Sale</span>}
         {onQuick && (
-          <span className="absolute inset-x-3 bottom-3 opacity-100 transition-opacity duration-200 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+          <span className="absolute inset-x-3 bottom-3 opacity-100 transition-opacity duration-200 @xl:opacity-0 @xl:group-hover:opacity-100 @xl:group-focus-within:opacity-100">
             <Button size="sm" variant="secondary" leading={<Eye />} className="w-full bg-elevated" onClick={onQuick}>Quick view</Button>
           </span>
         )}
@@ -89,7 +89,7 @@ export function QuickViewDemo() {
   return (
     <Stage className="flex-col">
       <p className="self-end text-[13px] text-muted" aria-live="polite"><ShoppingBag className="mr-1 inline size-4 align-[-3px]" />{inCart} in cart</p>
-      <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-3">
+      <div className="grid w-full grid-cols-1 gap-6 @xl:grid-cols-3">
         {picks.map((p) => <ProductCard key={p.id} p={p} onQuick={() => setOpen(p)} />)}
       </div>
       {open && (
@@ -226,7 +226,7 @@ export function FiltersDemo() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1, transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] } }}
             exit={{ opacity: 0, transition: { duration: 0.1 } }}
-            className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3"
+            className="grid grid-cols-2 gap-x-4 gap-y-6 @2xl:grid-cols-3"
           >
             {results.map((p) => <li key={p.id}><ProductCard p={p} /></li>)}
           </motion.ul>

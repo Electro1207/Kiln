@@ -61,7 +61,7 @@ const SQUADRONS: StackedRow[] = [
 export function AppShellDemo() {
   const [page, setPage] = useState("missions");
   return (
-    <Stage className="p-3 sm:p-6">
+    <Stage className="p-3 @xl:p-6">
       <Frame>
         <AppShell
           height={620}
@@ -151,7 +151,7 @@ const CALLS: StackedRow[] = [
 export function StackedLayoutDemo() {
   const [page, setPage] = useState("dispatch");
   return (
-    <Stage className="p-3 sm:p-6">
+    <Stage className="p-3 @xl:p-6">
       <Frame>
         <StackedLayout
           height={600}
@@ -203,7 +203,7 @@ export function HeadingsDemo() {
     <Stage align="start" className="flex-col gap-8">
       <Variant label="Page heading (on phones the secondary actions fold into a menu)" className="w-full">
         <div className="w-full">
-          <div className="min-w-0 rounded-card bg-surface p-5 sm:p-6">
+          <div className="min-w-0 rounded-card bg-surface p-5 @xl:p-6">
             <PageHeading
               above={<Breadcrumbs items={[{ label: "Warehouse", href: "#/_/stacked-list" }, { label: "Aisle 27", href: "#/_/stacked-list" }, { label: "Crate 9906753" }]} />}
               title="Crate 9906753"
@@ -217,12 +217,12 @@ export function HeadingsDemo() {
         </div>
       </Variant>
       <Variant label="Section heading" className="w-full">
-        <div className="w-full rounded-card bg-surface p-5 sm:p-6">
+        <div className="w-full rounded-card bg-surface p-5 @xl:p-6">
           <SectionHeading title="Top men" description="Who is working on it right now." actions={<Btn size="sm" variant="secondary">Assign</Btn>} />
         </div>
       </Variant>
       <Variant label="Card headings" className="w-full">
-        <div className="grid w-full gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 w-full gap-4 @2xl:grid-cols-2">
           <Card>
             <CardHeading
               leading={<Avatar name="Egon Spengler" />}
@@ -379,7 +379,7 @@ export function CalendarDemo() {
   return (
     <Stage className="flex-col items-stretch">
       <WeekCalendar days={WEEK} events={EVENTS} now={at(12, 21, 47)} startHour={7} endHour={24} height={480} onSelect={setSel} selectedId={sel?.id} />
-      <div className="flex min-h-12 items-center justify-between gap-4 rounded-card bg-surface px-4 py-3 text-sm" aria-live="polite">
+      <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 rounded-card bg-surface px-4 py-3 text-sm" aria-live="polite">
         {sel ? (
           <>
             <span className="min-w-0">
@@ -427,7 +427,7 @@ export function GanttDemo() {
 
 export function DashboardDemo() {
   return (
-    <Stage className="p-3 sm:p-6">
+    <Stage className="p-3 @xl:p-6">
       <div className="@container flex w-full flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>

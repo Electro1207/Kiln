@@ -84,7 +84,7 @@ export function MediaCardDemo() {
           </div>
         )}
       </Dialog>
-      <div className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 w-full gap-4 @xl:grid-cols-2 @4xl:grid-cols-3">
         {STORIES.map((s) => (
           <MediaCard key={s.seed} onClick={() => setStory(s)} image={pic(s.seed)} alt={ALT} meta={s.meta} title={s.title}>
             {s.body}
@@ -116,7 +116,7 @@ export function InteractiveCardDemo() {
 export function StatCardDemo() {
   return (
     <Stage>
-      <div className="grid w-full gap-4 md:grid-cols-[1fr_1.4fr]">
+      <div className="grid grid-cols-1 w-full gap-4 @2xl:grid-cols-[1fr_1.4fr]">
         <Card className="flex flex-col justify-between gap-6">
           <Stat label="Dinosaurs counted" value={244} delta={244 / 238 - 1} invert note="238 expected" />
           <Stat label="Fence charge" value={10000} note="volts, every paddock" />
@@ -187,7 +187,7 @@ export function PricingDemo() {
       <div className="self-center">
         <BillingToggle value={billing} onChange={setBilling} saving="Save up to 20%" />
       </div>
-      <div className="grid w-full gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 w-full gap-4 @4xl:grid-cols-3">
         <PricingCard
           name="Apartment"
           description="For one floor that goes bump in the night."
@@ -327,7 +327,7 @@ export function MasonryDemo() {
 
 export function HeroDemo() {
   return (
-    <Stage className="bg-surface sm:p-10">
+    <Stage className="bg-surface @xl:p-10">
       <Hero
         headingLevel={2}
         title="Printed in the Shire"
@@ -348,7 +348,7 @@ export function HeroDemo() {
 export function FeatureDemo() {
   const [rev, setRev] = useState(false);
   return (
-    <Stage className="flex-col items-stretch bg-surface sm:p-10">
+    <Stage className="flex-col items-stretch bg-surface @xl:p-10">
       <FeatureSplit
         key={String(rev)}
         reverse={rev}
@@ -369,7 +369,7 @@ export function FeatureDemo() {
 
 export function FooterDemo() {
   return (
-    <Stage className="p-0 sm:p-0">
+    <Stage className="p-0 @xl:p-0">
       <Footer
         name="Bag End"
         details={

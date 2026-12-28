@@ -18,7 +18,7 @@ import { cn } from "../../../kiln/cn";
 export function DonutDemo() {
   return (
     <Stage>
-      <div className="w-full max-w-lg rounded-card bg-surface p-5 sm:p-6">
+      <div className="w-full max-w-lg rounded-card bg-surface p-5 @xl:p-6">
         <DonutChart
           tableToggle
           title="The Fellowship of the Ring, by people"
@@ -44,7 +44,7 @@ const AWING = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 6];
 export function AreaDemo() {
   return (
     <Stage>
-      <div className="w-full max-w-2xl rounded-card bg-surface p-5 sm:p-6">
+      <div className="w-full max-w-2xl rounded-card bg-surface p-5 @xl:p-6">
         <AreaChart
           title="Rebel starfighters ready for launch at Yavin 4, by type, over twelve weeks"
           labels={WEEKS}
@@ -87,7 +87,7 @@ export function SparkDemo() {
         <Sparkline values={wy} label={`Weyland-Yutani, last 30 days`} />, {change(wy) >= 0 ? "up" : "down"}{" "}
         <span className="tabular">{Math.abs(change(wy) * 100).toFixed(1)}%</span> on the month. Building better worlds, slowly.
       </p>
-      <div className="mx-auto w-full max-w-xl overflow-x-auto rounded-card border border-line bg-surface">
+      <div className="mx-auto w-full max-w-xl k-scroll overflow-x-auto rounded-card border border-line bg-surface">
         <table className="w-full min-w-[420px] border-separate border-spacing-0 text-sm">
           <caption className="sr-only">Share prices, last 30 days</caption>
           <thead>
@@ -144,7 +144,7 @@ export function GaugeDemo() {
 export function BarDemo() {
   return (
     <Stage>
-      <div className="w-full max-w-xl rounded-card bg-surface p-5 sm:p-6">
+      <div className="w-full max-w-xl rounded-card bg-surface p-5 @xl:p-6">
         <BarChart
           tableToggle
           title="Ghosts captured per month, June to November 1984"
@@ -168,7 +168,7 @@ const PKE_SEDGEWICK = [9, 10, 12, 11, 13, 12, 14, 13, 15, 14, 16, 15];
 export function LineDemo() {
   return (
     <Stage>
-      <div className="w-full max-w-xl rounded-card bg-surface p-5 sm:p-6">
+      <div className="w-full max-w-xl rounded-card bg-surface p-5 @xl:p-6">
         <LineChart
           tableToggle
           title="PKE readings at 55 Central Park West over twelve days, against the Sedgewick Hotel"
@@ -185,7 +185,7 @@ export function LineDemo() {
 export function FunnelDemo() {
   return (
     <Stage>
-      <div className="w-full max-w-2xl rounded-card bg-surface p-5 sm:p-6">
+      <div className="w-full max-w-2xl rounded-card bg-surface p-5 @xl:p-6">
         <FunnelChart
           title="Zion recruitment, 2199: from potential to freed"
           stages={[
@@ -204,7 +204,7 @@ export function FunnelDemo() {
 export function RadarDemo() {
   return (
     <Stage>
-      <div className="w-full max-w-md rounded-card bg-surface p-5 sm:p-6">
+      <div className="w-full max-w-md rounded-card bg-surface p-5 @xl:p-6">
         <RadarChart
           title="Pilot ratings out of 10, Luke Skywalker against Han Solo"
           axes={["Piloting", "Blasters", "The Force", "Diplomacy", "Mechanics", "Luck"]}
@@ -222,7 +222,7 @@ export function RadarDemo() {
 export function TreemapDemo() {
   return (
     <Stage>
-      <div className="w-full max-w-3xl rounded-card bg-surface p-5 sm:p-6">
+      <div className="w-full max-w-3xl rounded-card bg-surface p-5 @xl:p-6">
         <TreemapChart
           title="Death Star budget, billions of credits"
           format={(v) => `${v.toLocaleString("en-US")} bn cr`}
@@ -264,7 +264,7 @@ const SKYNET_YEAR = yearDays();
 export function YearDemo() {
   return (
     <Stage>
-      <div className="w-full max-w-4xl rounded-card bg-surface p-5 sm:p-6">
+      <div className="w-full max-w-4xl rounded-card bg-surface p-5 @xl:p-6">
         <YearHeatmap days={SKYNET_YEAR} unit="commits by humans" locale="en-US" />
       </div>
     </Stage>
@@ -274,7 +274,7 @@ export function YearDemo() {
 export function SankeyDemo() {
   return (
     <Stage>
-      <div className="w-full max-w-4xl rounded-card bg-surface p-5 sm:p-6">
+      <div className="w-full max-w-4xl rounded-card bg-surface p-5 @xl:p-6">
         <SankeyChart
           title="Ghostbusters, Inc., third quarter of 1984: where the money came from and went"
           format={(v) => `$${v.toLocaleString("en-US")}`}

@@ -8,6 +8,7 @@ import { ScrollArea } from "../../../kiln/components/primitives/ScrollArea";
 import { CommandPalette, type CommandItem } from "../../../kiln/components/menus/CommandPalette";
 import { springBouncy, springFirm, springSnappy, springSoft, easeOut } from "../../../kiln/motion";
 import { useTheme } from "../../../kiln/theme";
+export { FeelDemo } from "./feel";
 import { ColorwayPicker } from "../../../kiln/components/primitives/ColorwayPicker";
 import { Colorway } from "../../../kiln/components/primitives/Colorway";
 import type { ColorwayTheme } from "../../../kiln/colorway";
@@ -84,7 +85,7 @@ function TokenSwatch({ t }: { t: (typeof TOKENS)[number] }) {
 
 export function Tokens() {
   return (
-    <Stage align="start" className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 xl:grid-cols-7">
+    <Stage align="start" className="grid grid-cols-2 gap-x-4 gap-y-6 @xl:grid-cols-4 @5xl:grid-cols-7">
       {TOKENS.map((t) => <TokenSwatch key={t.name} t={t} />)}
     </Stage>
   );
@@ -101,7 +102,7 @@ export function Type() {
   return (
     <Stage align="start" className="flex-col gap-6">
       {rows.map((r) => (
-        <div key={r.label} className="grid w-full gap-1 sm:grid-cols-[180px_1fr] sm:items-baseline sm:gap-6">
+        <div key={r.label} className="grid grid-cols-1 w-full gap-1 @xl:grid-cols-[180px_1fr] @xl:items-baseline @xl:gap-6">
           <span className="text-xs text-muted">{r.label}</span>
           <span className={r.size}>{r.text}</span>
         </div>
@@ -136,7 +137,7 @@ export function MotionPresets() {
       </Button>
       <div className="w-full space-y-4">
         {PRESETS.map((p, i) => (
-          <div key={p.name} className="grid gap-2 sm:grid-cols-[200px_1fr] sm:items-center sm:gap-6">
+          <div key={p.name} className="grid grid-cols-1 gap-2 @xl:grid-cols-[200px_1fr] @xl:items-center @xl:gap-6">
             <div>
               <div className="text-[13px] font-medium">{p.name}</div>
               <div className="text-xs text-muted">{p.use}</div>
@@ -196,7 +197,7 @@ export function ScrollDemo() {
         </ScrollArea>
       </Variant>
       <Variant label="Native scrollbar · styled globally in kiln.css" className="w-full max-w-sm">
-        <div className="h-64 w-full overflow-y-auto rounded-card bg-surface p-4">
+        <div className="h-64 w-full k-scroll overflow-y-auto rounded-card bg-surface p-4">
           {CHANGES.map(([d, t]) => (
             <p key={t} className="py-2 text-sm"><span className="mr-3 text-xs text-muted tabular">{d}</span>{t}</p>
           ))}
@@ -251,12 +252,12 @@ const FILM_COLORWAYS: ColorwayTheme[] = [
 function ColorwayCard() {
   return (
     <div className="w-full max-w-sm space-y-4 rounded-card border border-line bg-surface p-5">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-semibold">Flux capacitor</p>
         <Badge tone="positive" dot>Fluxing</Badge>
       </div>
       <Slider label="Gigawatts" min={0} max={2.21} step={0.01} defaultValue={[1.21]} format={(n) => n.toFixed(2)} />
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Btn>Hit 88 mph</Btn>
         <Btn variant="secondary">Park at the mall</Btn>
       </div>
@@ -270,7 +271,7 @@ export function ColorwayPickerDemo() {
   return (
     <Stage className="flex-col items-stretch">
       <ColorwayPicker colorways={FILM_COLORWAYS} value={colorway} onChange={setColorway} labels={{ label: "Recolour this card" }} />
-      <Colorway colorway={chosen} className="grid place-items-center rounded-card p-6 transition-colors duration-300 sm:p-10">
+      <Colorway colorway={chosen} className="grid grid-cols-1 place-items-center rounded-card p-4 transition-colors duration-300 @xl:p-10">
         <ColorwayCard />
       </Colorway>
       <p className="text-sm text-muted">Given to ThemeProvider as <code className="font-mono text-ink">colorways</code>, the same picker recolours the whole page, opening the new colours from the swatch you press.</p>
@@ -280,7 +281,7 @@ export function ColorwayPickerDemo() {
 
 export function ColorwayDemo() {
   return (
-    <Stage align="start" className="grid gap-4 sm:grid-cols-2">
+    <Stage align="start" className="grid grid-cols-1 gap-4 @xl:grid-cols-2">
       <Colorway colors={{ ground: "#14532d", ink: "#ecfdf5", accent: "#86efac" }} className="rounded-card p-5">
         <p className="mb-3 text-sm text-muted">colors: ground, ink and accent</p>
         <ColorwayCard />

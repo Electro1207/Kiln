@@ -7,6 +7,7 @@ import { usePageMeta } from "./seo";
 import { StudioProvider } from "./studio/store";
 import { ThemeStudio } from "./studio/ThemeStudio";
 import { About } from "./About";
+import { Why } from "./Why";
 import { Legal } from "./Legal";
 import { WhatsNew } from "./WhatsNew";
 import { Overview } from "./Overview";
@@ -136,6 +137,7 @@ function Shell() {
     const list: CommandItem[] = [
       { id: "go-overview", label: "Overview", group: "Pages", onSelect: () => go({ page: "overview" }) },
       { id: "go-studio", label: "Theme studio", group: "Pages", keywords: "colours colors palette tokens", onSelect: () => go({ page: "studio" }) },
+      { id: "go-why", label: "Why Kiln", group: "Pages", keywords: "compare free reasons features", onSelect: () => go({ page: "why" }) },
       { id: "go-about", label: "About Kiln", group: "Pages", keywords: "why who contact request", onSelect: () => go({ page: "about" }) },
       { id: "request-feature", label: "Request a feature", group: "Pages", keywords: "github issue idea", onSelect: () => window.open(KILN_LINKS.feature, "_blank", "noreferrer") },
       { id: "open-github", label: "Kiln on GitHub", group: "Pages", keywords: "source repo code", onSelect: () => window.open(KILN_REPO, "_blank", "noreferrer") },
@@ -205,7 +207,7 @@ function Shell() {
           ref={sheet}
           id="main"
           tabIndex={-1}
-          className="relative outline-hidden min-h-0 flex-1 overflow-y-auto overscroll-contain border-line bg-surface lg:mb-2 lg:mr-2 lg:rounded-[16px] lg:border"
+          className="relative outline-hidden min-h-0 flex-1 k-scroll overflow-y-auto overscroll-contain border-line bg-surface lg:mb-2 lg:mr-2 lg:rounded-[16px] lg:border"
           style={{ scrollbarGutter: "stable" }}
         >
           <AnimatePresence mode="wait" initial={false} onExitComplete={() => sheet.current?.scrollTo({ top: 0 })}>
@@ -214,10 +216,11 @@ function Shell() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0, transition: { duration: 0.42, ease: easeOut } }}
               exit={{ opacity: 0, y: -6, transition: { duration: 0.16, ease: easeOut } }}
-              className={route.page === "overview" ? "w-full px-2 pb-6 pt-2" : "mx-auto w-full max-w-[1120px] px-4 pb-24 pt-8 sm:px-8 lg:pt-10"}
+              className={route.page === "overview" || route.page === "why" ? "w-full px-2 pb-6 pt-2" : "mx-auto w-full max-w-[1120px] px-4 pb-24 pt-8 sm:px-8 lg:pt-10"}
             >
               {route.page === "overview" && <Overview onNavigate={go} />}
               {route.page === "studio" && <ThemeStudio />}
+              {route.page === "why" && <Why onNavigate={go} />}
               {route.page === "about" && <About />}
               {route.page === "privacy" && <Legal doc="privacy" />}
               {route.page === "terms" && <Legal doc="terms" />}
@@ -239,6 +242,7 @@ function Shell() {
             <a href={KILN_LINKS.feature} target="_blank" rel="noreferrer" className="hover:text-accent">Request a feature</a>
             <a href={KILN_LINKS.bug} target="_blank" rel="noreferrer" className="hover:text-accent">Report a bug</a>
             <a href={KILN_LINKS.discussions} target="_blank" rel="noreferrer" className="hover:text-accent">Questions and ideas</a>
+            <a href="/why" onClick={(e) => { e.preventDefault(); go({ page: "why" }); }} className="hover:text-accent">Why Kiln</a>
             <a href="/about" onClick={(e) => { e.preventDefault(); go({ page: "about" }); }} className="hover:text-accent">About Kiln</a>
             <a href="/privacy" onClick={(e) => { e.preventDefault(); go({ page: "privacy" }); }} className="hover:text-accent">Privacy</a>
             <a href="/terms" onClick={(e) => { e.preventDefault(); go({ page: "terms" }); }} className="hover:text-accent">Terms</a>

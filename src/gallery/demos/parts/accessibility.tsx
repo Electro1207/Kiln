@@ -98,7 +98,7 @@ export function AccessibilityScopeDemo() {
   return (
     <Stage align="start" className="flex-col items-stretch gap-8">
       <Variant label="Scope: wrap anything, and everything inside follows" className="w-full">
-        <div className="grid w-full gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 w-full gap-4 @2xl:grid-cols-3">
           {SCOPES.map((s) => (
             <div key={s.id} className="min-w-0 rounded-card border border-line bg-surface p-4">
               <code className="text-xs text-muted">{`<AccessibilityScope features=${s.code}>`}</code>
@@ -123,7 +123,7 @@ export function AccessibilityScopeDemo() {
         </div>
       </Variant>
       <Variant label="Prop: one component, same words. Components read it with useA11yProps" className="w-full">
-        <div className="grid w-full gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 w-full gap-4 @2xl:grid-cols-3">
           {SCOPES.map((s) => (
             <div key={s.id} className="min-w-0 space-y-2">
               <code className="text-xs text-muted">{`accessibilityFeatures=${s.code}`}</code>

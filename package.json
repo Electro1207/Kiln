@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/gen-registry.mjs && tsc -b && vite build && node scripts/prerender.mjs",
+    "build": "node scripts/gen-registry.mjs && node scripts/gen-docs.mjs && tsc -b && vite build && node scripts/prerender.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "gen:index": "node scripts/gen-index.mjs",
+    "gen:docs": "node scripts/gen-docs.mjs",
     "gen:registry": "node scripts/gen-registry.mjs",
     "build:lib": "node scripts/build-lib.mjs",
     "check:parity": "node scripts/check-parity.mjs",

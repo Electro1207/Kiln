@@ -22,7 +22,7 @@ export function TextFieldDemo() {
   const check = () => setError(/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email) ? undefined : "That address won't reach 1985. Try marty@hillvalley.com");
   return (
     <Stage className="flex-col" align="start">
-      <div className="grid w-full gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 w-full gap-6 @2xl:grid-cols-2">
         <TextField label="Full name" placeholder="Ellen Ripley" hint="As it appears on your Weyland-Yutani badge." clearable defaultValue="Ellen Ripley" />
         <TextField label="Ship's homepage" leading={<Globe />} placeholder="nostromo.example" optional />
         <div className="flex flex-col gap-3">
@@ -70,7 +70,7 @@ export function PasswordDemo() {
   const [current, setCurrent] = useState("swordfish");
   return (
     <Stage align="start">
-      <div className="grid w-full gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 w-full gap-6 @2xl:grid-cols-2">
         <PasswordField label="Current password" value={current} onValueChange={setCurrent} />
         <PasswordField label="New password" value={pw} onValueChange={setPw} meter placeholder="Try Mellon-Speak-Friend-1!" />
       </div>
@@ -104,7 +104,7 @@ export function CheckboxDemo() {
   const [notify, setNotify] = useState<string[]>(["mentions"]);
   return (
     <Stage align="start">
-      <div className="grid w-full gap-8 md:grid-cols-2">
+      <div className="grid grid-cols-1 w-full gap-8 @2xl:grid-cols-2">
         <div className="flex flex-col gap-4">
           <Checkbox checked={terms} onCheckedChange={setTerms} label="I agree to the InGen waiver" />
           <Checkbox checked={news} onCheckedChange={setNews} label="The Daily Prophet, by owl" description="One delivery every morning before breakfast." />
@@ -165,7 +165,7 @@ export function SwitchDemo() {
   const [c, setC] = useState(true);
   return (
     <Stage align="start" className="flex-col gap-6">
-      <div className="flex items-center gap-5">
+      <div className="flex flex-wrap items-center gap-5">
         <Switch size="sm" checked={a} onCheckedChange={setA} />
         <Switch checked={b} onCheckedChange={setB} />
         <Switch size="lg" checked={c} onCheckedChange={setC} />

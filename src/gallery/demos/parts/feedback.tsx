@@ -105,9 +105,9 @@ export function BannerDemo() {
         </Banner>
         <div className="flex h-12 items-center gap-6 px-4 text-sm">
           <span className="font-semibold">Weyland-Yutani</span>
-          <span className="hidden text-muted sm:inline">Missions</span>
-          <span className="hidden text-muted sm:inline">Crew</span>
-          <span className="hidden text-muted sm:inline">Cargo</span>
+          <span className="hidden text-muted @xl:inline">Missions</span>
+          <span className="hidden text-muted @xl:inline">Crew</span>
+          <span className="hidden text-muted @xl:inline">Cargo</span>
         </div>
         <div className="space-y-2 px-4 pb-6 pt-2">
           <Skeleton shape="text" className="w-1/3" />
@@ -289,7 +289,7 @@ export function EmptyStateDemo() {
           />
         )}
       </div>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap justify-center gap-2">
         <Button size="sm" variant={kind === "droids" ? "primary" : "secondary"} onClick={() => setKind("droids")}>Nothing yet</Button>
         <Button size="sm" variant={kind === "search" ? "primary" : "secondary"} onClick={() => setKind("search")}>No results</Button>
       </div>

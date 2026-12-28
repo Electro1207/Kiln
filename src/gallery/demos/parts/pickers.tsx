@@ -15,7 +15,7 @@ export function SelectDemo() {
   const [side, setSide] = useState<string | null>(null);
   return (
     <Stage>
-      <div className="grid w-full max-w-xl gap-6 sm:grid-cols-2">
+      <div className="grid grid-cols-1 w-full max-w-xl gap-6 @xl:grid-cols-2">
         <Select
           label="Hyperspace route"
           value={route}
@@ -128,7 +128,7 @@ export function DateDemo() {
           <button type="button" onClick={() => setFlux(new Date(1985, 9, 26))} className="text-xs text-muted underline underline-offset-2 hover:text-ink">Reset to October 26, 1985</button>
         </div>
       </Variant>
-      <div className="grid w-full max-w-xl gap-6 sm:grid-cols-2">
+      <div className="grid grid-cols-1 w-full max-w-xl gap-6 @xl:grid-cols-2">
         <DatePicker label="Destination time" value={date} onChange={setDate} />
         <DateRangePicker label="Isla Nublar visit" value={stay} onChange={setStay} min={today} />
       </div>

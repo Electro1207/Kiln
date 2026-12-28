@@ -23,8 +23,10 @@ import { WordRotate } from "../kiln/components/text-effects/WordRotate";
 import { InMotion } from "./InMotion";
 import { Orbit } from "./overview/Orbit";
 import { ParallaxImg } from "./overview/Parallax";
+import { ScalePlay } from "./ScalePlay";
 import { cn } from "../kiln/cn";
 import { easeOut, springSoft } from "../kiln/motion";
+import { revealTheme } from "../kiln/theme";
 
 /* Every tile is a live component. Picking a colorway re-themes the whole site, opening from the swatch pressed. */
 
@@ -46,7 +48,7 @@ function Tile({ i = 0, className, children, as = "div", still }: { i?: number; c
   );
 }
 
-/** Re-fire the site in another colorway: the new colours open as a circle from the swatch. */
+/** Re-fire the site in another colorway: the new colours spread like ink from the swatch. */
 function useRefire() {
   const { setTheme } = useStudio();
   return (theme: StudioTheme, from: HTMLElement) => {
@@ -61,15 +63,7 @@ function useRefire() {
       tag.textContent = liveCss(theme);
       flushSync(() => setTheme(theme));
     };
-    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-    if (!doc.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return apply();
-    const r = from.getBoundingClientRect();
-    const x = r.left + r.width / 2, y = r.top + r.height / 2;
-    const root = document.documentElement;
-    root.style.setProperty("--k-reveal-x", `${x}px`);
-    root.style.setProperty("--k-reveal-y", `${y}px`);
-    root.style.setProperty("--k-reveal-r", `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px`);
-    doc.startViewTransition(apply);
+    revealTheme(from, "ink", apply);
   };
 }
 
@@ -80,6 +74,8 @@ export function Overview({ onNavigate }: { onNavigate: (r: Route) => void }) {
     <div className="space-y-2">
       <Hero total={total} onBrowse={() => first && onNavigate({ page: "category", category: first.id })} onStudio={() => onNavigate({ page: "studio" })} />
       <Orbit total={total} />
+      <FeelTile onNavigate={onNavigate} />
+      <FitTile />
       <CloseUps />
       <InMotion />
       <Stages />
@@ -145,7 +141,36 @@ function Hero({ total, onBrowse, onStudio }: { total: number; onBrowse: () => vo
 }
 
 /* Kiln's ColorwayPicker with the gallery's own handler: a preset re-fires the site through the theme studio. */
-function SiteColorway() {
+const launch = () => new Promise<void>((done) => setTimeout(done, 900));
+
+/** The feel, on one button: press it and it goes through the whole routine. */
+function FeelTile({ onNavigate }: { onNavigate: (r: Route) => void }) {
+  return (
+    <section aria-labelledby="feel-title" className="grid items-center gap-10 rounded-card bg-accent-soft p-6 md:grid-cols-2 md:p-10">
+      <div>
+        <h2 id="feel-title" className="text-[9vw] font-medium leading-[1.02] tracking-[-0.03em] md:text-[clamp(36px,4vw,60px)]">Press it, it answers</h2>
+        <p className="mt-4 max-w-[44ch] text-lg">It gives under your finger, waits, then ticks and pulses once the work is really done. That is one line of code, and every part of it is a prop you can switch off.</p>
+        <Button variant="secondary" className="mt-6" onClick={() => onNavigate({ page: "why" })} trailing={<ArrowRight />}>Why Kiln</Button>
+      </div>
+      <div className="grid min-h-48 place-items-center rounded-card bg-surface p-6">
+        <Button className="h-20" onClick={launch}>Engage</Button>
+      </div>
+    </section>
+  );
+}
+
+/** Dynamic scaling, to pull by hand. */
+function FitTile() {
+  return (
+    <section aria-labelledby="fit-title" className="rounded-card bg-surface p-6 md:p-10">
+      <h2 id="fit-title" className="text-[9vw] font-medium leading-[1.02] tracking-[-0.03em] md:text-[clamp(36px,4vw,60px)]">Fits the box, not the screen</h2>
+      <p className="mb-8 mt-4 max-w-[56ch] text-lg">Pull the corner. Text and icons grow with the control and never spill out. Cards and sections rearrange for the space they get, on a phone or in a sidebar.</p>
+      <ScalePlay />
+    </section>
+  );
+}
+
+export function SiteColorway() {
   const { theme } = useStudio();
   const refire = useRefire();
   const current = PRESETS.find((p) => JSON.stringify(p.theme) === JSON.stringify(theme))?.id;
@@ -350,7 +375,7 @@ function CloseUps() {
         <div data-ui className="absolute left-4 top-4 [zoom:1.6] md:[zoom:2.2]">
           <ThemeToggle />
         </div>
-        <Caption title="Theme toggle" line="The new mode opens as a circle." />
+        <Caption title="Theme toggle" line="The new mode spreads like ink." />
       </Tile>
 
       <Tile i={9} className="col-span-2 row-span-2 bg-ink md:col-span-8 md:row-span-3">

@@ -10,7 +10,9 @@ export function Stage({ children, className, align = "center" }: { children: Rea
   return (
     <div
       className={cn(
-        "flex min-h-40 flex-wrap gap-4 rounded-card bg-raised p-5 sm:p-8",
+        "flex min-h-40 gap-4 rounded-card bg-raised p-5 @xl:p-8",
+        // A column that may wrap lets its items grow wider than the preview.
+        className?.includes("flex-col") ? "flex-nowrap" : "flex-wrap",
         align === "center" ? "items-center justify-center" : "items-start justify-start",
         className,
       )}
@@ -23,7 +25,7 @@ export function Stage({ children, className, align = "center" }: { children: Rea
 /** A labelled group of variants inside a Stage. */
 export function Variant({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
-    <div className={cn("flex min-w-0 flex-col gap-3", className)}>
+    <div className={cn("flex min-w-0 max-w-full flex-col gap-3", className)}>
       <span className="text-xs text-muted">{label}</span>
       <div className="flex flex-wrap items-center gap-3">{children}</div>
     </div>

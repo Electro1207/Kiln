@@ -48,7 +48,7 @@ export function SettingsDemo() {
   const dirty = useMemo(() => JSON.stringify(saved) !== JSON.stringify(draft), [saved, draft]);
   const set = <K extends keyof Ship>(k: K, v: Ship[K]) => setDraft((d) => ({ ...d, [k]: v }));
   return (
-    <Stage align="start" className="relative flex-col gap-10 overflow-hidden pb-24 sm:pb-24">
+    <Stage align="start" className="relative flex-col gap-10 overflow-hidden pb-24 @xl:pb-24">
       <SettingsSection title="Ship" description="Shown on your docking requests and in the Mos Eisley registry.">
         <TextField label="Ship name" value={draft.name} onChange={(e) => set("name", e.target.value)} />
         <TextField label="Captain" value={draft.captain} onChange={(e) => set("captain", e.target.value)} hint="Co-pilots are managed under Crew." />
@@ -128,7 +128,7 @@ export function KeyValueDemo() {
   ]);
   return (
     <Stage align="start">
-      <div className="w-full max-w-2xl rounded-sheet bg-surface p-4 sm:p-5">
+      <div className="w-full max-w-2xl rounded-sheet bg-surface p-4 @xl:p-5">
         <KeyValueEditor rows={rows} onChange={setRows} />
       </div>
     </Stage>
