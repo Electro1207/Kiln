@@ -1,8 +1,8 @@
 {
   "name": "@electro1207/kiln",
-  "version": "1.0.0",
-  "description": "242 free, accessible, animated React components for Tailwind CSS v4 and Motion, in light and dark. No Pro tier. Use the npm package or copy one in.",
-  "keywords": ["react", "react-19", "react-components", "component-library", "ui", "ui-components", "animated-components", "animation", "motion", "framer-motion", "tailwindcss", "tailwind-v4", "shadcn", "shadcn-ui", "shadcn-registry", "design-system", "dark-mode", "typescript", "accessible"],
+  "version": "1.1.0",
+  "description": "243 free, animated React components for Tailwind CSS v4 and Motion, in TypeScript, light and dark. npm package or shadcn registry. MIT, no Pro tier.",
+  "keywords": ["react", "react-19", "react-components", "component-library", "ui", "ui-components", "animated-components", "animation", "motion", "framer-motion", "tailwindcss", "tailwind-v4", "shadcn", "shadcn-ui", "shadcn-registry", "design-system", "dark-mode", "typescript", "accessible", "accessibility", "react-component-library", "tailwind-components", "ui-kit", "container-queries", "responsive", "llms-txt"],
   "license": "MIT",
   "type": "module",
   "homepage": "https://usekiln.pages.dev",

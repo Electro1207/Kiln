@@ -4,6 +4,40 @@ Every release of Kiln, newest first. The npm package and the copy-in registry sh
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-28
+
+How Kiln feels: components that press, confirm, stretch and scale, with nine props to steer it.
+
+### Added
+
+- Nine feel props on every component: `pressFeedback`, `successPulse`, `iconBlur`, `rubberBand`, `hitArea`, `quiet`, `primaryColor`, `secondaryColor` and `scale`. `Feel` sets them for part of a page and `FeelProvider` for all of it. The guide is `docs/FEEL.md`.
+- `Button` and `IconButton` follow the promise your `onClick` returns: a spinner after 150 ms, then a tick, one pulse and a message for screen readers. `Button` also takes `success` and `labels`.
+- Rubber banding on every scroll area and on `Slider`, by wheel, trackpad and touch. macOS and iOS keep their own. Add `k-scroll` to give it to a scroll area of yours.
+- Dynamic scaling: text and icons in a control follow its height and always stay inside it. `scale="static"` turns it off. A number enlarges anything, up to the size at which something would leave its box.
+- Every preview in the gallery is a playground: drag its edge, change its size and colour, and switch the feel props that component answers to.
+- `prefetch`, `prefetchProps` and `clearPrefetched`, so hover and click share one request.
+- `ChipFilter` and `Suggestions` take `maxVisible`. `Skeleton` takes `delay`.
+- `ThemeProvider` takes `transition`: `ink`, `circle` or `none`.
+- A Docs tab on every gallery entry, and the same in `docs/components/`, generated from the source. A Why Kiln page.
+- The npm package now exports `AccessibilityProvider` and the rest of `a11y`, which only copy-in users had.
+
+### Changed
+
+- A new theme or colorway spreads over the page like ink instead of a circle.
+- An `onClick` that returns a promise now shows the spinner and the tick by itself. Pass `successPulse={false}` for no tick.
+- `ChipFilter` folds chips after the eighth behind "+N more", and `Suggestions` shows five. Raise `maxVisible` to see them all.
+- `Skeleton` stays unseen for its first 150 ms.
+- Entrances start at 97% size, never smaller. Icons that change cross-fade through a small blur.
+- About thirty components, among them `Hero`, `FeatureSplit`, `Footer`, `CheckoutForm`, `CategoryFilters`, `ReviewsSummary`, `Invoice`, `BookingSlots`, `TransferList` and `Masonry`, lay themselves out by the width of their own box, not the window. In `Hero`, `FeatureSplit`, `SettingsSection`, `ReviewsSummary`, `CategoryFilters` and `TransferList` the grid is now one element further in, so a `className` that changed its gap or columns no longer reaches it.
+
+### Fixed
+
+- Contents no longer poke out of narrow or enlarged components: every preview is resized and checked by a test.
+- `LineChart` and `AreaChart` labels sit under their own points; they used to drift when the last step was shorter.
+- Play and pause in `Carousel` and `Marquee`, and the icons in `LogStream` and `SignaturePad`, cross-fade like the rest.
+- Every prop has a description, in the source and in the docs.
+- `CopyButton` copies on plain HTTP too, and shows its tick only when something was copied.
+
 ## [1.0.0] - 2026-11-27
 
 The first stable release: 242 components, accessible and checked on every demo. From here the public API (component props, label and icon keys, controlled and uncontrolled behaviour, tokens) follows semantic versioning, so a breaking change only comes in a major version.
@@ -235,7 +269,8 @@ The first release on npm, published with provenance.
 
 - `Switch` and `HeatStrip` fixes, and zero lint warnings.
 
-[Unreleased]: https://github.com/Electro1207/Kiln/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/Electro1207/Kiln/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/Electro1207/Kiln/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Electro1207/Kiln/compare/v0.8.2...v1.0.0
 [0.8.2]: https://github.com/Electro1207/Kiln/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/Electro1207/Kiln/compare/v0.8.0...v0.8.1
