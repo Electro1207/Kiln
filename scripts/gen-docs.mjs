@@ -3,7 +3,7 @@
 //   docs/components/<group>.md      the same, to read on GitHub
 // What it does comes from the component's own JSDoc, the props from its types and default values, how
 // it works from the shared pieces it really uses. Run by `npm run build`; `npm run gen:docs` on its own.
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { parseSync } from "vite";
 
@@ -208,8 +208,10 @@ const outDir = join(root, "src/gallery/docs"), mdDir = join(root, "docs/componen
 for (const d of [outDir, mdDir]) mkdirSync(d, { recursive: true });
 // Only what changed is written, and only what is stale is removed: a running dev server would trip over an empty folder.
 const kept = new Set();
-const put = (path, text) => { kept.add(path); if (!existsSync(path) || readFileSync(path, "utf8") !== text) writeFileSync(path, text); };
-const cell = (t) => t.replace(/\|/g, "\\|").replace(/</g, "&lt;");
+const current = (path) => { try { return readFileSync(path, "utf8"); } catch { return null; } };
+const put = (path, text) => { kept.add(path); if (current(path) !== text) writeFileSync(path, text); };
+const bars = (t) => t.replace(/\\/g, "\\\\").replace(/\|/g, "\\|");
+const cell = (t) => bars(t).replace(/</g, "&lt;");
 let count = 0, props = 0;
 const undocumented = [];
 for (const g of groups) {
@@ -243,7 +245,7 @@ for (const g of groups) {
     for (const p of doc.parts) {
       if (!p.props.length) continue;
       md += `\n### \`${p.name}\`\n\n${p.doc ? `${p.doc}\n\n` : ""}| Prop | Type | Default | |\n| --- | --- | --- | --- |\n`;
-      md += p.props.map((x) => `| \`${x.name}\`${x.required ? " (required)" : ""} | \`${x.type.replace(/\|/g, "\\|")}\` | ${x.def ? `\`${x.def.replace(/\|/g, "\\|")}\`` : ""} | ${cell(x.doc)} |`).join("\n") + "\n";
+      md += p.props.map((x) => `| \`${x.name}\`${x.required ? " (required)" : ""} | \`${bars(x.type)}\` | ${x.def ? `\`${bars(x.def)}\`` : ""} | ${cell(x.doc)} |`).join("\n") + "\n";
     }
     md += `\nSource: [\`${main}\`](../../${main})\n`;
   }
