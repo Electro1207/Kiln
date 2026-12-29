@@ -4,7 +4,7 @@ Every release of Kiln, newest first. The npm package and the copy-in registry sh
 
 ## [Unreleased]
 
-## [1.1.0] - 2026-12-28
+## [1.1.0] - 2026-12-29
 
 How Kiln feels: components that press, confirm, stretch and scale, with nine props to steer it.
 
